@@ -79,7 +79,10 @@ A backend that also gets recordings from the other targets tells them apart by `
 ```kotlin
 RRMobileUpload.start(
     uploadOptions,
-    WebOptions(blockClass = "private", maskTextSelector = ".name"),
+    WebOptions {
+        blockClass = "private"
+        maskTextSelector = ".name"
+    },
 )
 ```
 
@@ -88,7 +91,7 @@ RRMobileUpload.start(
 `eventProcessor` changes each event before it is delivered or sent, rrweb's own and the canvas's alike:
 
 ```kotlin
-WebOptions(eventProcessor = { event -> scrub(event) })
+WebOptions { eventProcessor = { event -> scrub(event) } }
 ```
 
 It cannot drop an event. When it throws, the error goes to `errorHandler` and the event is recorded as it was, so a function that takes data out of events must not fail.
@@ -112,7 +115,7 @@ Compose keeps a hidden copy of the screen as HTML beside its canvas: every text,
 ## Limits
 
 - Start rrweb once: from Kotlin, or in the page.
-- These options of `UploadOptions` are not used on the web: `sessionTimeout`, `maxQueueBytes`, `allowedRedirects`, `domain` and `emit`. rrweb's client has rules of its own. The options for sending that come in the next release, such as `sendInterval`, are not used there either.
+- These options of `UploadOptions` are not used on the web: `sessionTimeout`, `maxQueueBytes`, `allowedRedirects`, `domain` and `emit`. rrweb's client has rules of its own. The options for sending, such as `sendInterval`, are not used there either.
 - `RRMobile.takeFullSnapshot()` works where `RRMobile.record` started rrweb. In the other two ways, ask for one with rrweb's own call.
 - A plugin's `eventProcessor` is not called on the web. Its `observer` works. Use the one in `WebOptions`.
 - After a recording stops and a new one starts, call `setScreenName` again.

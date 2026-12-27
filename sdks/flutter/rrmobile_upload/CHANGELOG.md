@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
 ### Added
 
@@ -9,6 +9,7 @@
 
 ### Changed
 
+- Uses the Android SDK 0.3.0 and the iOS SDK 0.3.0, as the recorder does.
 - A `RegExp` that Dart reads and Android or iOS does not, such as `RegExp(r'(?<card_number>\d{16})')`, matches everything in native content on that platform. It was left out, so what it should hide was recorded. In `maskTextPatterns` it now masks every text of the native content, and in a selector it takes every native view with an identifier. `errorHandler` is told which option it is in, and no longer gets the pattern: look there, and write one that the platform reads.
 
 ### Fixed

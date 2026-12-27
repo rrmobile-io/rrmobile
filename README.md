@@ -50,8 +50,8 @@ To add it yourself, start with the install page. Each install page lists the ver
 
 ```kotlin
 // build.gradle.kts
-implementation("io.rrmobile.android:record-compose:0.2.1") // for an app with Compose screens
-implementation("io.rrmobile.android:upload:0.2.1")
+implementation("io.rrmobile.android:record-compose:0.3.0") // for an app with Compose screens
+implementation("io.rrmobile.android:upload:0.3.0")
 ```
 
 ```kotlin

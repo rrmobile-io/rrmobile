@@ -40,10 +40,10 @@ The recording's options are the ones given in Swift, and they hold for Compose s
 
 ```kotlin
 RRMobile.attach(
-    AttachOptions(
-        maskTextFn = { text, _ -> "*".repeat(text.length) },
-        errorHandler = { error -> println("replay: $error") },
-    ),
+    AttachOptions {
+        maskTextFn = { text, _ -> "*".repeat(text.length) }
+        errorHandler = { error -> println("replay: $error") }
+    },
 )
 ```
 

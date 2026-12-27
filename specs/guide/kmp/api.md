@@ -1,14 +1,14 @@
 ---
 title: Kotlin Multiplatform API
 sidebarTitle: API
-description: Every public call, option and type of the Kotlin Multiplatform SDK 0.2.0, with its signature, its default and the targets that have it.
+description: Every public call, option and type of the Kotlin Multiplatform SDK 0.3.0, with its signature, its default and the targets that have it.
 status: accepted
 order: 6
 ---
 
 # Kotlin Multiplatform API
 
-The public API of the Kotlin Multiplatform SDK 0.2.0. [Record on Kotlin Multiplatform](/guide/kmp/record) shows how it is used.
+The public API of the Kotlin Multiplatform SDK 0.3.0. [Record on Kotlin Multiplatform](/guide/kmp/record) shows how it is used.
 
 | Artifact            | Package                      | What is in it                                                                               |
 | ------------------- | ---------------------------- | ------------------------------------------------------------------------------------------- |
@@ -78,22 +78,22 @@ fun start(
 UploadOptions(serverUrl = "https://replay.example.com/recordings/{recordingId}/events/ws", publicApiKey = "public_key_...")
 ```
 
-| Option                  | Type                                 | Default           | What it is                                                                                                                                                                                |
-| ----------------------- | ------------------------------------ | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `serverUrl`             | `String`                             | required          | Where events are sent: an `http`, `https`, `ws` or `wss` URL. `{recordingId}` is replaced by the ID                                                                                       |
-| `publicApiKey`          | `String`                             | required          | The backend's public, write-only key, sent with every request                                                                                                                             |
-| `meta`                  | `Map<String, Any>`                   | empty             | Added to the recording's metadata when it starts                                                                                                                                          |
-| `sessionTimeout`        | `Long`                               | `1800000`, 30 min | Milliseconds in the background after which the app's return starts a new recording. Not on the web                                                                                        |
-| `maxQueueBytes`         | `Long`                               | `10000000`        | The most the queue of unsent events holds, in bytes of JSON. Not on the web                                                                                                               |
-| `sendInterval`          | `Long`                               | `5000`            | Milliseconds an event waits before it is sent by POST, while the WebSocket is not open. At least 1000. Comes in the next release. Not on the web                                          |
-| `maxRetryInterval`      | `Long`                               | `60000`           | The wait doubles after each request that failed, up to this many milliseconds. At least 1000. Comes in the next release. Not on the web                                                   |
-| `requestTimeout`        | `Long`                               | `30000`           | A request with no answer after this many milliseconds has failed, and is sent again. At least 1000. Comes in the next release. Not on the web                                             |
-| `maxRequestBytes`       | `Long`                               | `65000`           | The most bytes of events in one request. A larger event has a request of its own. Comes in the next release. Not on the web                                                               |
-| `maxSocketMessageBytes` | `Long`                               | `1000000`         | An event with more bytes than this is sent by POST, also while the WebSocket is open. Set it to what your server or proxy takes in one message. Comes in the next release. Not on the web |
-| `record`                | `RecordOptions`                      | `RecordOptions()` | The recorder's options. Its `errorHandler` also gets the uploader's errors                                                                                                                |
-| `emit`                  | `((Event, Boolean, Long?) -> Unit)?` | `null`            | Also gets every event, with its place in the recording. A `recording-meta` event has none. On the web, `start` takes one of its own                                                       |
-| `allowedRedirects`      | `AllowedRedirects`                   | `ANY`             | Which redirects are followed: `ANY`, `SAME_HOST` (same scheme, host and port) or `NONE`. Not on the web                                                                                   |
-| `domain`                | `String?`                            | `null`            | The desktop only: the app's ID for the recording's metadata, such as `com.example.shop`                                                                                                   |
+| Option                  | Type                                 | Default           | What it is                                                                                                                                                     |
+| ----------------------- | ------------------------------------ | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `serverUrl`             | `String`                             | required          | Where events are sent: an `http`, `https`, `ws` or `wss` URL. `{recordingId}` is replaced by the ID                                                            |
+| `publicApiKey`          | `String`                             | required          | The backend's public, write-only key, sent with every request                                                                                                  |
+| `meta`                  | `Map<String, Any>`                   | empty             | Added to the recording's metadata when it starts                                                                                                               |
+| `sessionTimeout`        | `Long`                               | `1800000`, 30 min | Milliseconds in the background after which the app's return starts a new recording. Not on the web                                                             |
+| `maxQueueBytes`         | `Long`                               | `10000000`        | The most the queue of unsent events holds, in bytes of JSON. Not on the web                                                                                    |
+| `sendInterval`          | `Long`                               | `5000`            | Milliseconds an event waits before it is sent by POST, while the WebSocket is not open. At least 1000. Not on the web                                          |
+| `maxRetryInterval`      | `Long`                               | `60000`           | The wait doubles after each request that failed, up to this many milliseconds. At least 1000. Not on the web                                                   |
+| `requestTimeout`        | `Long`                               | `30000`           | A request with no answer after this many milliseconds has failed, and is sent again. At least 1000. Not on the web                                             |
+| `maxRequestBytes`       | `Long`                               | `65000`           | The most bytes of events in one request. A larger event has a request of its own. Not on the web                                                               |
+| `maxSocketMessageBytes` | `Long`                               | `1000000`         | An event with more bytes than this is sent by POST, also while the WebSocket is open. Set it to what your server or proxy takes in one message. Not on the web |
+| `record`                | `RecordOptions`                      | `RecordOptions()` | The recorder's options. Its `errorHandler` also gets the uploader's errors                                                                                     |
+| `emit`                  | `((Event, Boolean, Long?) -> Unit)?` | `null`            | Also gets every event, with its place in the recording. A `recording-meta` event has none. On the web, `start` takes one of its own                            |
+| `allowedRedirects`      | `AllowedRedirects`                   | `ANY`             | Which redirects are followed: `ANY`, `SAME_HOST` (same scheme, host and port) or `NONE`. Not on the web                                                        |
+| `domain`                | `String?`                            | `null`            | The desktop only: the app's ID for the recording's metadata, such as `com.example.shop`                                                                        |
 
 The recorder's `includePii` also decides what the uploader puts in the recording's metadata.
 
@@ -159,31 +159,31 @@ On Android and iOS the common calls also reach a recording that the app started 
 
 ### RecordOptions
 
-Every option has a default. `copy(...)` returns the options with some of them changed.
+Every option has a default. `copy { ... }` returns the options with some of them changed.
 
-| Option                | Type                               | Default      | What it does                                                                                                                                                                |
-| --------------------- | ---------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `plugins`             | `List<RecordPlugin>`               | empty        | Plugins that add events or change them before `emit`: see [RecordPlugin](#recordplugin)                                                                                     |
-| `errorHandler`        | `((Throwable) -> Unit)?`           | `null`       | Gets every error the recorder catches                                                                                                                                       |
-| `checkoutEveryNth`    | `Int?`                             | `null`       | Takes a full snapshot after this many incremental events                                                                                                                    |
-| `checkoutEveryNms`    | `Long?`                            | `null`       | Takes a full snapshot when this many milliseconds have passed since the last one                                                                                            |
-| `maskAllInputs`       | `Boolean`                          | `true`       | Masks the value of every input                                                                                                                                              |
-| `maskInputOptions`    | `Map<InputKind, Boolean>`          | empty        | Which kinds of input are masked, when `maskAllInputs` is `false`                                                                                                            |
-| `maskInputFn`         | `((String, ViewInfo) -> String)?`  | `null`       | Makes an input's masked value. Without it, one `*` per character                                                                                                            |
-| `maskTextFn`          | `((String, ViewInfo) -> String)?`  | `null`       | Makes the masked form of other text. Without it, a `*` for each character but white space                                                                                   |
-| `maskTextKeywords`    | `List<String>`                     | built-in     | Masks a text when a word of its view's test tag is in the list. Empty turns this off                                                                                        |
-| `maskTextPatterns`    | `List<Regex>`                      | built-in     | Masks a text that matches: email addresses, card numbers, phone numbers. Empty turns it off                                                                                 |
-| `blockSelector`       | `List<Any>`                        | empty        | Blocks every view whose test tag matches: a `String` equal to it, or a `Regex`                                                                                              |
-| `ignoreSelector`      | `List<Any>`                        | empty        | Ignores every input whose test tag matches                                                                                                                                  |
-| `maskTextSelector`    | `List<Any>`                        | empty        | Masks every view whose test tag matches, and every view inside it                                                                                                           |
-| `transformImageUrlFn` | `((String, ViewInfo) -> String?)?` | `null`       | Changes the address recorded for a network image. `null` records a placeholder                                                                                              |
-| `includePii`          | `Boolean`                          | `false`      | Puts the device model in every meta event, on Android and iOS                                                                                                               |
-| `sampling`            | `Sampling`                         | `Sampling()` | How often each kind of event is recorded                                                                                                                                    |
-| `inlineIconSize`      | `Int`                              | `36`         | For native views on Android and iOS: an icon in one color, no larger than this many points, is recorded with its pixels. `0` records none                                   |
-| `maxInlineIconLength` | `Int`                              | `10000`      | For native views on Android and iOS: a picture recorded with its pixels is left out when its `data:` address is longer than this many characters. Comes in the next release |
-| `maxDrawingLength`    | `Int`                              | `10000`      | A drawing with more characters of path data than this is recorded without its paths. `0` records no paths. Comes in the next release                                        |
-| `appVersion`          | `String?`                          | `null`       | The app's version for the meta event. On Android and iOS it replaces the one the system knows                                                                               |
-| `appBuild`            | `String?`                          | `null`       | The app's build number for the meta event, the same way                                                                                                                     |
+| Option                | Type                               | Default      | What it does                                                                                                                                     |
+| --------------------- | ---------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `plugins`             | `List<RecordPlugin>`               | empty        | Plugins that add events or change them before `emit`: see [RecordPlugin](#recordplugin)                                                          |
+| `errorHandler`        | `((Throwable) -> Unit)?`           | `null`       | Gets every error the recorder catches                                                                                                            |
+| `checkoutEveryNth`    | `Int?`                             | `null`       | Takes a full snapshot after this many incremental events                                                                                         |
+| `checkoutEveryNms`    | `Long?`                            | `null`       | Takes a full snapshot when this many milliseconds have passed since the last one                                                                 |
+| `maskAllInputs`       | `Boolean`                          | `true`       | Masks the value of every input                                                                                                                   |
+| `maskInputOptions`    | `Map<InputKind, Boolean>`          | empty        | Which kinds of input are masked, when `maskAllInputs` is `false`                                                                                 |
+| `maskInputFn`         | `((String, ViewInfo) -> String)?`  | `null`       | Makes an input's masked value. Without it, one `*` per character                                                                                 |
+| `maskTextFn`          | `((String, ViewInfo) -> String)?`  | `null`       | Makes the masked form of other text. Without it, a `*` for each character but white space                                                        |
+| `maskTextKeywords`    | `List<String>`                     | built-in     | Masks a text when a word of its view's test tag is in the list. Empty turns this off                                                             |
+| `maskTextPatterns`    | `List<Regex>`                      | built-in     | Masks a text that matches: email addresses, card numbers, phone numbers. Empty turns it off                                                      |
+| `blockSelector`       | `List<Any>`                        | empty        | Blocks every view whose test tag matches: a `String` equal to it, or a `Regex`                                                                   |
+| `ignoreSelector`      | `List<Any>`                        | empty        | Ignores every input whose test tag matches                                                                                                       |
+| `maskTextSelector`    | `List<Any>`                        | empty        | Masks every view whose test tag matches, and every view inside it                                                                                |
+| `transformImageUrlFn` | `((String, ViewInfo) -> String?)?` | `null`       | Changes the address recorded for a network image. `null` records a placeholder                                                                   |
+| `includePii`          | `Boolean`                          | `false`      | Puts the device model in every meta event, on Android and iOS                                                                                    |
+| `sampling`            | `Sampling`                         | `Sampling()` | How often each kind of event is recorded                                                                                                         |
+| `inlineIconSize`      | `Int`                              | `36`         | For native views on Android and iOS: an icon in one color, no larger than this many points, is recorded with its pixels. `0` records none        |
+| `maxInlineIconLength` | `Int`                              | `10000`      | For native views on Android and iOS: a picture recorded with its pixels is left out when its `data:` address is longer than this many characters |
+| `maxDrawingLength`    | `Int`                              | `10000`      | A drawing with more characters of path data than this is recorded without its paths. `0` records no paths                                        |
+| `appVersion`          | `String?`                          | `null`       | The app's version for the meta event. On Android and iOS it replaces the one the system knows                                                    |
+| `appBuild`            | `String?`                          | `null`       | The app's build number for the meta event, the same way                                                                                          |
 
 The built-in lists are `RecordOptions.DefaultMaskTextKeywords`, with words such as `password`, `card`, `email`, `phone` and `address`, and `RecordOptions.DefaultMaskTextPatterns`.
 
@@ -225,22 +225,22 @@ The desktop only.
 
 The web only: [rrweb's own options](https://github.com/rrweb-io/rrweb/blob/main/guide.md) for the page around the canvas. Each is `null` by default, which leaves rrweb's own default.
 
-| Option                                                                      | Type                            | What it is                                                                                                      |
-| --------------------------------------------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `blockClass`, `ignoreClass`, `maskTextClass`                                | `String?`                       | The classes that block, ignore and mask an element                                                              |
-| `blockSelector`, `ignoreSelector`, `maskTextSelector`                       | `String?`                       | The same by CSS selector                                                                                        |
-| `maskInputOptions`                                                          | `Map<String, Boolean>?`         | Which inputs are masked, by rrweb's own keys, such as `"password"`                                              |
-| `slimDOMOptions`                                                            | `SlimDOMOptions?`               | What is left out of the page: `All`, `Common` or `Custom(options)`                                              |
-| `ignoreCSSAttributes`                                                       | `Set<String>?`                  | CSS properties whose changes are not recorded                                                                   |
-| `inlineStylesheet`, `collectFonts`, `recordDOM`, `recordCrossOriginIframes` | `Boolean?`                      | What of the page is recorded                                                                                    |
-| `recordAfter`                                                               | `RecordAfter?`                  | When rrweb starts: `DOMContentLoaded` or `Load`                                                                 |
-| `userTriggeredOnInput`                                                      | `Boolean?`                      | Marks input events that the user caused                                                                         |
-| `sampling`                                                                  | `WebSampling?`                  | `WebSampling(media)`: milliseconds between two events of a video or sound. The rest is `RecordOptions.sampling` |
-| `eventProcessor`                                                            | `((RRWebEvent) -> RRWebEvent)?` | Changes every event before it is delivered or sent. It cannot drop one                                          |
+| Option                                                                      | Type                            | What it is                                                                                                               |
+| --------------------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `blockClass`, `ignoreClass`, `maskTextClass`                                | `String?`                       | The classes that block, ignore and mask an element                                                                       |
+| `blockSelector`, `ignoreSelector`, `maskTextSelector`                       | `String?`                       | The same by CSS selector                                                                                                 |
+| `maskInputOptions`                                                          | `Map<String, Boolean>?`         | Which inputs are masked, by rrweb's own keys, such as `"password"`                                                       |
+| `slimDOMOptions`                                                            | `SlimDOMOptions?`               | What is left out of the page: `All`, `Common` or `Custom(options)`                                                       |
+| `ignoreCSSAttributes`                                                       | `Set<String>?`                  | CSS properties whose changes are not recorded                                                                            |
+| `inlineStylesheet`, `collectFonts`, `recordDOM`, `recordCrossOriginIframes` | `Boolean?`                      | What of the page is recorded                                                                                             |
+| `recordAfter`                                                               | `RecordAfter?`                  | When rrweb starts: `DOMContentLoaded` or `Load`                                                                          |
+| `userTriggeredOnInput`                                                      | `Boolean?`                      | Marks input events that the user caused                                                                                  |
+| `sampling`                                                                  | `WebSampling?`                  | `WebSampling { media = 800 }`: milliseconds between two events of a video or sound. The rest is `RecordOptions.sampling` |
+| `eventProcessor`                                                            | `((RRWebEvent) -> RRWebEvent)?` | Changes every event before it is delivered or sent. It cannot drop one                                                   |
 
 ## Options in a block
 
-In the next release an app writes its options in a block, and not as arguments:
+An app writes its options in a block:
 
 ```kotlin
 UploadOptions("https://replay.example.com/recordings/{recordingId}/events/ws", "public_key_...") {
@@ -252,7 +252,9 @@ UploadOptions("https://replay.example.com/recordings/{recordingId}/events/ws", "
 }
 ```
 
-| Now                                                  | In the next release                            |
+Before 0.3.0 the options were arguments. An app that comes from an earlier version changes them like this:
+
+| Before 0.3.0                                         | From 0.3.0                                     |
 | ---------------------------------------------------- | ---------------------------------------------- |
 | `RecordOptions()`                                    | the same                                       |
 | `RecordOptions(includePii = true)`                   | `RecordOptions { includePii = true }`          |
@@ -266,7 +268,7 @@ UploadOptions("https://replay.example.com/recordings/{recordingId}/events/ws", "
 
 ## Options from data
 
-In the next release `RecordOptions.from` and `UploadOptions.from` read options from data, such as remote settings, so that you can change them without a release of your app:
+`RecordOptions.from` and `UploadOptions.from` read options from data, such as remote settings, so that you can change them without a release of your app:
 
 ```kotlin
 val own = RecordOptions {
@@ -420,12 +422,14 @@ class RecordPlugin(
 ## Web views
 
 ```kotlin
-class WebViewOptions(
-    val allowedOrigins: Set<String>,
-    val scriptUrl: String? = null,
-    val scriptIntegrity: String? = null,
-    val keepDataUrls: Boolean = false,
-)
+// A set of origins, and the other options in a block.
+fun WebViewOptions(allowedOrigins: Set<String>, block: WebViewOptions.Builder.() -> Unit): WebViewOptions
+
+class WebViewOptions(val allowedOrigins: Set<String>) {
+    val scriptUrl: String?          // null
+    val scriptIntegrity: String?    // null
+    val keepDataUrls: Boolean       // false
+}
 
 @Composable
 fun RRWebView(

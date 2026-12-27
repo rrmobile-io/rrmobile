@@ -5,7 +5,7 @@ import PackageDescription
 // The iOS SDK this package was released with: it records, and this package is its guest
 // (specs/feature-specs/012-flutter-on-android-and-ios.md). Inside the rrmobile repository the SDK is
 // the package at its root, five folders up, and the plugin builds against it as it is there.
-let rrmobileIOSVersion: Version = "0.2.0"
+let rrmobileIOSVersion: Version = "0.3.0"
 let here = URL(fileURLWithPath: #filePath).resolvingSymlinksInPath().deletingLastPathComponent()
 let root = here.appendingPathComponent("../../../../..").standardizedFileURL
 let inRepository =

@@ -53,7 +53,7 @@ RRWebView(
 - `onReady` is always called, with or without a recording. On the desktop and the web it is called at once. When no web view shows up within two seconds, it is called then, and `errorHandler` is told.
 - When `RRWebView` leaves the composition, the recording of its pages stops. With `enabled = false` it records none.
 - It takes a `modifier`.
-- On Android it finds the web view by its place on the screen. Where two web views lie over each other, hand each one over in Android code instead. From the next release on, that is needed only where both come up at the same time.
+- On Android it finds the web view by its place on the screen. Where two web views lie over each other and both come up at the same time, hand each one over in Android code instead.
 
 ## In the code of each platform
 
@@ -126,11 +126,10 @@ By default the page loads rrweb's recorder, release 2.4.0, from rrweb's CDN, wit
 To serve the file from the app's own origin, give its address and hash together:
 
 ```kotlin
-WebViewOptions(
-    allowedOrigins = setOf("https://shop.example.com"),
-    scriptUrl = "https://shop.example.com/js/rrweb-record.min.cjs",
-    scriptIntegrity = "sha384-...",
-)
+WebViewOptions(allowedOrigins = setOf("https://shop.example.com")) {
+    scriptUrl = "https://shop.example.com/js/rrweb-record.min.cjs"
+    scriptIntegrity = "sha384-..."
+}
 ```
 
 The file must be the same rrweb build. The page's content security policy must allow scripts from the address, in `script-src`. This makes the hash of a file:

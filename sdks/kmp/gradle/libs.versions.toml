@@ -15,13 +15,13 @@ serialization = "1.11.0"
 ktor = "3.6.3"
 # The Android SDK that records on Android (feature spec 014, rule 1). 0.2.0 stops
 # a release build shrunk by R8 in an app without Material Components.
-rrmobileAndroid = "0.2.1"
+rrmobileAndroid = "0.3.0"
 # The web target's npm packages (feature spec 015, rules 48 to 51): ranges that start at the lowest
 # version the target was tested with. rrweb records the page, rrweb's browser client sends, and
 # the converter holds the plugin and makes the canvas's rrweb events.
 rrwebRecord = "^2.4.1"
 rrwebBrowserClient = "^2.4.1"
-rrmobileConverter = "^0.2.0"
+rrmobileConverter = "^0.3.0"
 # The two optional artifacts (feature spec 013, rules 51 and 57): `record-navigation` names screens from
 # Navigation Compose, and `record-coil` reads image addresses from Coil 3. Each is built and tested with
 # this version of its library. apps/kmp uses a newer Coil.

@@ -1,5 +1,5 @@
 var NAME = 'rrmobile/flutter@1'
-var VERSION = '0.2.0'
+var VERSION = '0.3.0'
 
 // Flutter's own elements that hold what the guest records already, or what must not be
 // recorded: its canvases, the input it types into, and what it writes for accessibility

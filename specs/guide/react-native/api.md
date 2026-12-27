@@ -1,14 +1,14 @@
 ---
 title: React Native API
 sidebarTitle: API
-description: Every public call, option, component and type of the React Native SDK 0.2.1, with its signature and default.
+description: Every public call, option, component and type of the React Native SDK 0.3.0, with its signature and default.
 status: accepted
 order: 5
 ---
 
 # React Native API
 
-The public API of the React Native SDK 0.2.1. The recorder is `@rrmobile/react-native-record`, and the uploader `@rrmobile/react-native-upload`. [Record on React Native](/guide/react-native/record) shows how they are used together.
+The public API of the React Native SDK 0.3.0. The recorder is `@rrmobile/react-native-record`, and the uploader `@rrmobile/react-native-upload`. [Record on React Native](/guide/react-native/record) shows how they are used together.
 
 - Every call returns at once. The native SDK does the work on the main thread, in the order of the calls.
 - No call throws into the app. What goes wrong goes to `errorHandler`: see [Errors](#errors).
@@ -52,11 +52,11 @@ A `MetaValue` is a string, a finite number or a boolean. `setScreenName` and `ta
 | `meta`                  | `Record<string, MetaValue>`     | empty             | Added to the recording's metadata when it starts                                                                                                                                         |
 | `sessionTimeout`        | `number`                        | `1800000`, 30 min | Milliseconds in the background after which the app's return starts a new recording                                                                                                       |
 | `maxQueueBytes`         | `number`                        | `10000000`        | The most the queue of unsent events holds, in bytes of JSON                                                                                                                              |
-| `sendInterval`          | `number`                        | `5000`            | Milliseconds an event waits before it is sent by POST, while the WebSocket is not open. At least 1000. Comes in the next release                                                         |
-| `maxRetryInterval`      | `number`                        | `60000`           | The wait doubles after each request that failed, up to this many milliseconds. At least 1000. Comes in the next release                                                                  |
-| `requestTimeout`        | `number`                        | `30000`           | A request with no answer after this many milliseconds has failed, and is sent again. At least 1000. Comes in the next release                                                            |
-| `maxRequestBytes`       | `number`                        | `65000`           | The most bytes of events in one request. A larger event has a request of its own. Comes in the next release                                                                              |
-| `maxSocketMessageBytes` | `number`                        | `1000000`         | An event with more bytes than this is sent by POST, also while the WebSocket is open. Set it to what your server or proxy takes in one message. Comes in the next release                |
+| `sendInterval`          | `number`                        | `5000`            | Milliseconds an event waits before it is sent by POST, while the WebSocket is not open. At least 1000                                                                                    |
+| `maxRetryInterval`      | `number`                        | `60000`           | The wait doubles after each request that failed, up to this many milliseconds. At least 1000                                                                                             |
+| `requestTimeout`        | `number`                        | `30000`           | A request with no answer after this many milliseconds has failed, and is sent again. At least 1000                                                                                       |
+| `maxRequestBytes`       | `number`                        | `65000`           | The most bytes of events in one request. A larger event has a request of its own                                                                                                         |
+| `maxSocketMessageBytes` | `number`                        | `1000000`         | An event with more bytes than this is sent by POST, also while the WebSocket is open. Set it to what your server or proxy takes in one message                                           |
 | `allowedRedirects`      | `"any" \| "sameHost" \| "none"` | `"any"`           | Which redirects are followed: all, those to the same scheme, host and port, or none                                                                                                      |
 | `record`                | `RecordOptionsWithoutEmit`      | empty             | The [recorder's options](#recordoptions) other than `emit`. Its `errorHandler` also gets the uploader's errors                                                                           |
 | `emit`                  | function                        | none              | `(event, isCheckout, sequenceId) => void`. Also gets every event, with its place in the recording, which is `null` for a `recording-meta` event. Each event then crosses into JavaScript |
@@ -89,25 +89,25 @@ function takeFullSnapshot(isCheckout?: boolean): void;
 
 `emit` is required for `record`: `(event, isCheckout) => void`. It gets every event, one at a time and in order, on the JavaScript thread. Every other option may be left out, and the uploader takes the same ones in `record`.
 
-| Option                   | Type                                  | Default  | What it does                                                                                                                           |
-| ------------------------ | ------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `plugins`                | `RecordPlugin[]`                      | empty    | Plugins that add events: see [RecordPlugin](#recordplugin)                                                                             |
-| `errorHandler`           | `(error: Error) => void`              | none     | Gets every error the SDK catches                                                                                                       |
-| `checkoutEveryNth`       | `number`                              | none     | Takes a full snapshot after this many incremental events                                                                               |
-| `checkoutEveryNms`       | `number`                              | none     | Takes a full snapshot when this many milliseconds have passed since the last one                                                       |
-| `maskAllInputs`          | `boolean`                             | `true`   | Masks the value of every input                                                                                                         |
-| `maskInputOptions`       | `Partial<Record<InputKind, boolean>>` | empty    | Which kinds of input are masked, when `maskAllInputs` is `false`                                                                       |
-| `maskTextKeywords`       | `string[]`                            | built-in | Masks a text when a word of its view's `testID` or `nativeID` is in the list. Empty turns this off                                     |
-| `maskTextPatterns`       | `RegExp[]`                            | built-in | Masks a text that matches: email addresses, card numbers, phone numbers. Empty turns it off                                            |
-| `blockSelector`          | `(string \| RegExp)[]`                | empty    | Blocks every view whose `testID` or `nativeID` matches                                                                                 |
-| `ignoreSelector`         | `(string \| RegExp)[]`                | empty    | Ignores every input whose `testID` or `nativeID` matches                                                                               |
-| `maskTextSelector`       | `(string \| RegExp)[]`                | empty    | Masks every view whose `testID` or `nativeID` matches, and every view inside it                                                        |
-| `includePii`             | `boolean`                             | `false`  | Puts the device model in every meta event                                                                                              |
-| `inlineIconSize`         | `number`                              | `36`     | A small picture in one color, no larger than this many points, is recorded with its pixels. `0` records none                           |
-| `maxInlineIconLength`    | `number`                              | `10000`  | A picture recorded with its pixels is left out when its `data:` address is longer than this many characters. Comes in the next release |
-| `maxDrawingLength`       | `number`                              | `10000`  | A drawing with more characters of path data than this is recorded without its paths. `0` records no paths. Comes in the next release   |
-| `imageUrlParamsToRemove` | `string[]`                            | empty    | Takes these query parameters out of every image address, whatever their case. `["*"]` takes out the whole query and the fragment       |
-| `sampling`               | `Sampling`                            | below    | How often each kind of event is recorded                                                                                               |
+| Option                   | Type                                  | Default  | What it does                                                                                                                     |
+| ------------------------ | ------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `plugins`                | `RecordPlugin[]`                      | empty    | Plugins that add events: see [RecordPlugin](#recordplugin)                                                                       |
+| `errorHandler`           | `(error: Error) => void`              | none     | Gets every error the SDK catches                                                                                                 |
+| `checkoutEveryNth`       | `number`                              | none     | Takes a full snapshot after this many incremental events                                                                         |
+| `checkoutEveryNms`       | `number`                              | none     | Takes a full snapshot when this many milliseconds have passed since the last one                                                 |
+| `maskAllInputs`          | `boolean`                             | `true`   | Masks the value of every input                                                                                                   |
+| `maskInputOptions`       | `Partial<Record<InputKind, boolean>>` | empty    | Which kinds of input are masked, when `maskAllInputs` is `false`                                                                 |
+| `maskTextKeywords`       | `string[]`                            | built-in | Masks a text when a word of its view's `testID` or `nativeID` is in the list. Empty turns this off                               |
+| `maskTextPatterns`       | `RegExp[]`                            | built-in | Masks a text that matches: email addresses, card numbers, phone numbers. Empty turns it off                                      |
+| `blockSelector`          | `(string \| RegExp)[]`                | empty    | Blocks every view whose `testID` or `nativeID` matches                                                                           |
+| `ignoreSelector`         | `(string \| RegExp)[]`                | empty    | Ignores every input whose `testID` or `nativeID` matches                                                                         |
+| `maskTextSelector`       | `(string \| RegExp)[]`                | empty    | Masks every view whose `testID` or `nativeID` matches, and every view inside it                                                  |
+| `includePii`             | `boolean`                             | `false`  | Puts the device model in every meta event                                                                                        |
+| `inlineIconSize`         | `number`                              | `36`     | A small picture in one color, no larger than this many points, is recorded with its pixels. `0` records none                     |
+| `maxInlineIconLength`    | `number`                              | `10000`  | A picture recorded with its pixels is left out when its `data:` address is longer than this many characters                      |
+| `maxDrawingLength`       | `number`                              | `10000`  | A drawing with more characters of path data than this is recorded without its paths. `0` records no paths                        |
+| `imageUrlParamsToRemove` | `string[]`                            | empty    | Takes these query parameters out of every image address, whatever their case. `["*"]` takes out the whole query and the fragment |
+| `sampling`               | `Sampling`                            | below    | How often each kind of event is recorded                                                                                         |
 
 `InputKind` is `"text"`, `"textarea"`, `"email"`, `"number"`, `"tel"`, `"url"`, `"search"` or `"select"`.
 
@@ -126,7 +126,7 @@ Times are in milliseconds.
 
 ## Options from data
 
-In the next release `RecordOptions.from` and `UploadOptions.from` read options from data, such as remote settings, so that you can change them without a release of your app:
+`RecordOptions.from` and `UploadOptions.from` read options from data, such as remote settings, so that you can change them without a release of your app:
 
 ```ts
 const own = {
@@ -264,15 +264,15 @@ type WebViewRecordOptions = {
 
 `errorHandler` is called on the JavaScript thread with an `Error` whose `name` is `RRMobileError`. Its `message` says what went wrong.
 
-| What is reported                | When                                                                                                                                      |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| A recording is already active   | `record` is called while one runs. Nothing is started                                                                                     |
-| A required option is missing    | `record` has no `emit`, or `start` no `serverUrl` or `publicApiKey`. Nothing is started                                                   |
-| A value an option cannot have   | It has the wrong type, or is out of range. Its default is used. In the next release a pattern the platform cannot read matches everything |
-| Something that is not used here | A plugin's `eventProcessor`, `maskInputFn`, `maskTextFn` or `transformImageUrlFn`                                                         |
-| A value that cannot be JSON     | A payload that `JSON.stringify` cannot write. No event is added                                                                           |
-| `emit` or a plugin threw        | The recording goes on                                                                                                                     |
-| The upload queue is full        | Events are dropped until it has been sent                                                                                                 |
-| An error of the native SDK's    | In its own words                                                                                                                          |
+| What is reported                | When                                                                                                                  |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| A recording is already active   | `record` is called while one runs. Nothing is started                                                                 |
+| A required option is missing    | `record` has no `emit`, or `start` no `serverUrl` or `publicApiKey`. Nothing is started                               |
+| A value an option cannot have   | It has the wrong type, or is out of range. Its default is used. A pattern the platform cannot read matches everything |
+| Something that is not used here | A plugin's `eventProcessor`, `maskInputFn`, `maskTextFn` or `transformImageUrlFn`                                     |
+| A value that cannot be JSON     | A payload that `JSON.stringify` cannot write. No event is added                                                       |
+| `emit` or a plugin threw        | The recording goes on                                                                                                 |
+| The upload queue is full        | Events are dropped until it has been sent                                                                             |
+| An error of the native SDK's    | In its own words                                                                                                      |
 
 A send that fails is not reported: the uploader sends the events again.

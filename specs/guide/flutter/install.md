@@ -43,8 +43,8 @@ Or in `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  rrmobile_record: ^0.2.0
-  rrmobile_upload: ^0.2.0
+  rrmobile_record: ^0.3.0
+  rrmobile_upload: ^0.3.0
 ```
 
 - Use one version for both.

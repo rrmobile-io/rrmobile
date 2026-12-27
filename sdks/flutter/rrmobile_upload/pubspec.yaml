@@ -1,6 +1,6 @@
 name: rrmobile_upload
 description: Sends the recordings of rrmobile_record to a server, by WebSocket and by POST.
-version: 0.2.0
+version: 0.3.0
 homepage: https://www.rrmobile.io
 repository: https://github.com/rrmobile-io/rrmobile/tree/main/sdks/flutter/rrmobile_upload
 issue_tracker: https://github.com/rrmobile-io/rrmobile/issues
@@ -19,7 +19,7 @@ dependencies:
   flutter:
     sdk: flutter
   # The recorder of the same release. In this repo pubspec_overrides.yaml takes it from its folder.
-  rrmobile_record: 0.2.0
+  rrmobile_record: 0.3.0
 
 dev_dependencies:
   flutter_test:

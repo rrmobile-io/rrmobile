@@ -137,7 +137,7 @@ By default:
 
 - What people type is masked in every input.
 - Text outside inputs is masked when it looks private: an email address, a card number or a phone number, or a widget whose [identifier](#identifiers) holds a word such as `password`, `card`, `email`, `phone` or `address`.
-- What is inside Flutter's own `SensitiveContent` widget is masked, when it says that its content is sensitive. Comes in the next release.
+- What is inside Flutter's own `SensitiveContent` widget is masked, when it says that its content is sensitive.
 - The device's model is left out. `includePii: true` puts it in on Android and iOS. The user's language is recorded with and without it.
 
 Masking happens in Dart, before an event leaves the recorder, so nothing that is masked reaches the app, the native SDKs or the backend.
@@ -237,7 +237,7 @@ With the uploader, set it in `record`. Without an `errorHandler`, the uploader w
 | `appVersion`       | none          | The app's version in the recording. On Android and iOS the native SDK knows it already |
 | `appBuild`         | none          | The app's build number, the same way                                                   |
 
-The next release can read options from remote settings: see [Options from data](/guide/flutter/api#options-from-data).
+Options can also be read from data, such as remote settings: see [Options from data](/guide/flutter/api#options-from-data).
 
 ## Limits
 

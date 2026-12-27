@@ -4,7 +4,7 @@ package = JSON.parse(File.read(File.join(__dir__, "package.json")))
 
 # The version of the iOS SDK this release pins (specs/platforms/react-native.md, "Name and package",
 # rule 1). It is also in android/build.gradle and package.json; a release changes all three.
-rrmobile_ios_version = "0.2.0"
+rrmobile_ios_version = "0.3.0"
 
 Pod::Spec.new do |s|
   s.name         = "RRMobileReactNativeUpload"

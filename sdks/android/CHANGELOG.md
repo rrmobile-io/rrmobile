@@ -2,7 +2,7 @@
 
 What changes for an app that uses the Android SDK: `record`, `record-compose`, `upload` and `bom`, which share one version.
 
-## Unreleased
+## 0.3.0
 
 ### Breaking
 

@@ -1,14 +1,14 @@
 ---
 title: iOS API
 sidebarTitle: API
-description: Every public call, option and type of the iOS SDK 0.2.0, with its signature and default.
+description: Every public call, option and type of the iOS SDK 0.3.0, with its signature and default.
 status: accepted
 order: 5
 ---
 
 # iOS API
 
-The public API of the iOS SDK 0.2.0. The recorder's types come from the module `RRMobileRecord`, and the uploader's from `RRMobileUpload`. [Record on iOS](/guide/ios/record) shows how they are used together.
+The public API of the iOS SDK 0.3.0. The recorder's types come from the module `RRMobileRecord`, and the uploader's from `RRMobileUpload`. [Record on iOS](/guide/ios/record) shows how they are used together.
 
 - `RRMobileUpload` and `RRMobile` are enums with static members only. Each has a `version`, the SDK's.
 - No call throws into the app. What goes wrong goes to `errorHandler`: see [Errors](#errors).
@@ -48,21 +48,21 @@ A `MetaValue` is a string, a number or a boolean, and is written as a literal: `
 UploadOptions(serverUrl: "https://replay.example.com/recordings/{recordingId}/events/ws", publicApiKey: "public_key_...")
 ```
 
-| Option                  | Type                               | Default           | What it is                                                                                                                                                                |
-| ----------------------- | ---------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `serverUrl`             | `String`                           | required          | Where events are sent: an `http`, `https`, `ws` or `wss` URL. `{recordingId}` is replaced by the ID                                                                       |
-| `publicApiKey`          | `String`                           | required          | The backend's public, write-only key, sent with every request                                                                                                             |
-| `meta`                  | `[String: MetaValue]`              | `[:]`             | Added to the recording's metadata when it starts                                                                                                                          |
-| `sessionTimeout`        | `Int`                              | `1800000`, 30 min | Milliseconds in the background after which the app's return starts a new recording                                                                                        |
-| `maxQueueBytes`         | `Int`                              | `10_000_000`      | The most the queue of unsent events holds, in bytes of JSON                                                                                                               |
-| `sendInterval`          | `Int`                              | `5_000`           | Milliseconds an event waits before it is sent by POST, while the WebSocket is not open. At least 1000. Comes in the next release                                          |
-| `maxRetryInterval`      | `Int`                              | `60_000`          | The wait doubles after each request that failed, up to this many milliseconds. At least 1000. Comes in the next release                                                   |
-| `requestTimeout`        | `Int`                              | `30_000`          | A request with no answer after this many milliseconds has failed, and is sent again. At least 1000. Comes in the next release                                             |
-| `maxRequestBytes`       | `Int`                              | `65_000`          | The most bytes of events in one request. A larger event has a request of its own. Comes in the next release                                                               |
-| `maxSocketMessageBytes` | `Int`                              | `1_000_000`       | An event with more bytes than this is sent by POST, also while the WebSocket is open. Set it to what your server or proxy takes in one message. Comes in the next release |
-| `allowedRedirects`      | `AllowedRedirects`                 | `.any`            | Which redirects are followed: `.any`, `.sameHost` (same scheme, host and port) or `.none`                                                                                 |
-| `record`                | `RecordOptions`                    | `RecordOptions()` | The recorder's options. Its `errorHandler` also gets the uploader's errors                                                                                                |
-| `emit`                  | `((Event, Bool, Int64?) -> Void)?` | `nil`             | Also gets every event, with its place in the recording. A `recording-meta` event has none                                                                                 |
+| Option                  | Type                               | Default           | What it is                                                                                                                                     |
+| ----------------------- | ---------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `serverUrl`             | `String`                           | required          | Where events are sent: an `http`, `https`, `ws` or `wss` URL. `{recordingId}` is replaced by the ID                                            |
+| `publicApiKey`          | `String`                           | required          | The backend's public, write-only key, sent with every request                                                                                  |
+| `meta`                  | `[String: MetaValue]`              | `[:]`             | Added to the recording's metadata when it starts                                                                                               |
+| `sessionTimeout`        | `Int`                              | `1800000`, 30 min | Milliseconds in the background after which the app's return starts a new recording                                                             |
+| `maxQueueBytes`         | `Int`                              | `10_000_000`      | The most the queue of unsent events holds, in bytes of JSON                                                                                    |
+| `sendInterval`          | `Int`                              | `5_000`           | Milliseconds an event waits before it is sent by POST, while the WebSocket is not open. At least 1000                                          |
+| `maxRetryInterval`      | `Int`                              | `60_000`          | The wait doubles after each request that failed, up to this many milliseconds. At least 1000                                                   |
+| `requestTimeout`        | `Int`                              | `30_000`          | A request with no answer after this many milliseconds has failed, and is sent again. At least 1000                                             |
+| `maxRequestBytes`       | `Int`                              | `65_000`          | The most bytes of events in one request. A larger event has a request of its own                                                               |
+| `maxSocketMessageBytes` | `Int`                              | `1_000_000`       | An event with more bytes than this is sent by POST, also while the WebSocket is open. Set it to what your server or proxy takes in one message |
+| `allowedRedirects`      | `AllowedRedirects`                 | `.any`            | Which redirects are followed: `.any`, `.sameHost` (same scheme, host and port) or `.none`                                                      |
+| `record`                | `RecordOptions`                    | `RecordOptions()` | The recorder's options. Its `errorHandler` also gets the uploader's errors                                                                     |
+| `emit`                  | `((Event, Bool, Int64?) -> Void)?` | `nil`             | Also gets every event, with its place in the recording. A `recording-meta` event has none                                                      |
 
 The recorder's `includePii` also decides what the uploader puts in the recording's metadata.
 
@@ -103,28 +103,28 @@ public enum RRMobile {
 
 Every option has a default, and every one is a `var`.
 
-| Option                | Type                               | Default           | What it does                                                                                                                           |
-| --------------------- | ---------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `checkoutEveryNth`    | `Int?`                             | `nil`             | Takes a full snapshot after this many incremental events                                                                               |
-| `checkoutEveryNms`    | `Int?`                             | `nil`             | Takes a full snapshot when this many milliseconds have passed since the last one                                                       |
-| `sampling`            | `Sampling`                         | `Sampling()`      | How often each kind of event is recorded                                                                                               |
-| `maskAllInputs`       | `Bool`                             | `true`            | Masks the value of every input                                                                                                         |
-| `maskInputOptions`    | `[InputKind: Bool]`                | `[:]`             | Which kinds of input are masked, when `maskAllInputs` is `false`                                                                       |
-| `maskInputFn`         | `((String, ViewInfo) -> String)?`  | `nil`             | Makes an input's masked value. Without it, one `*` per character                                                                       |
-| `maskTextFn`          | `((String, ViewInfo) -> String)?`  | `nil`             | Makes the masked form of other text. Without it, a `*` for each character but white space                                              |
-| `maskTextKeywords`    | `[String]`                         | `builtInKeywords` | Masks a text when a word of its view's identifier is in the list                                                                       |
-| `maskTextPatterns`    | `[NSRegularExpression]`            | `builtInPatterns` | Masks a text that matches: email addresses, card numbers, phone numbers                                                                |
-| `blockSelector`       | `[IdentifierMatcher]`              | `[]`              | Blocks every view whose identifier matches                                                                                             |
-| `ignoreSelector`      | `[IdentifierMatcher]`              | `[]`              | Ignores every input whose identifier matches, and every input in a view whose identifier matches                                       |
-| `maskTextSelector`    | `[IdentifierMatcher]`              | `[]`              | Masks every view whose identifier matches                                                                                              |
-| `transformImageUrlFn` | `((String, ViewInfo) -> String?)?` | `nil`             | Changes the address recorded for a network picture. `nil` records a placeholder                                                        |
-| `includePii`          | `Bool`                             | `false`           | Puts the device model in every meta event. The user's language is there with and without it                                            |
-| `inlineIconSize`      | `Int`                              | `36`              | A one-color picture no larger than this many points a side is recorded with its pixels. `0` records none                               |
-| `maxInlineIconLength` | `Int`                              | `10_000`          | A picture recorded with its pixels is left out when its `data:` address is longer than this many characters. Comes in the next release |
-| `maxDrawingLength`    | `Int`                              | `10_000`          | A drawing with more characters of path data than this is recorded without its paths. `0` records no paths. Comes in the next release   |
-| `plugins`             | `[RecordPlugin]`                   | `[]`              | Plugins that add events or change them before `emit`: see [RecordPlugin](#recordplugin)                                                |
-| `emitQueue`           | `DispatchQueue?`                   | `nil`             | The queue `emit` is called on. Without it, a queue of the SDK's own                                                                    |
-| `errorHandler`        | `((any Error) -> Void)?`           | `nil`             | Gets every error the recorder catches                                                                                                  |
+| Option                | Type                               | Default           | What it does                                                                                                |
+| --------------------- | ---------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------- |
+| `checkoutEveryNth`    | `Int?`                             | `nil`             | Takes a full snapshot after this many incremental events                                                    |
+| `checkoutEveryNms`    | `Int?`                             | `nil`             | Takes a full snapshot when this many milliseconds have passed since the last one                            |
+| `sampling`            | `Sampling`                         | `Sampling()`      | How often each kind of event is recorded                                                                    |
+| `maskAllInputs`       | `Bool`                             | `true`            | Masks the value of every input                                                                              |
+| `maskInputOptions`    | `[InputKind: Bool]`                | `[:]`             | Which kinds of input are masked, when `maskAllInputs` is `false`                                            |
+| `maskInputFn`         | `((String, ViewInfo) -> String)?`  | `nil`             | Makes an input's masked value. Without it, one `*` per character                                            |
+| `maskTextFn`          | `((String, ViewInfo) -> String)?`  | `nil`             | Makes the masked form of other text. Without it, a `*` for each character but white space                   |
+| `maskTextKeywords`    | `[String]`                         | `builtInKeywords` | Masks a text when a word of its view's identifier is in the list                                            |
+| `maskTextPatterns`    | `[NSRegularExpression]`            | `builtInPatterns` | Masks a text that matches: email addresses, card numbers, phone numbers                                     |
+| `blockSelector`       | `[IdentifierMatcher]`              | `[]`              | Blocks every view whose identifier matches                                                                  |
+| `ignoreSelector`      | `[IdentifierMatcher]`              | `[]`              | Ignores every input whose identifier matches, and every input in a view whose identifier matches            |
+| `maskTextSelector`    | `[IdentifierMatcher]`              | `[]`              | Masks every view whose identifier matches                                                                   |
+| `transformImageUrlFn` | `((String, ViewInfo) -> String?)?` | `nil`             | Changes the address recorded for a network picture. `nil` records a placeholder                             |
+| `includePii`          | `Bool`                             | `false`           | Puts the device model in every meta event. The user's language is there with and without it                 |
+| `inlineIconSize`      | `Int`                              | `36`              | A one-color picture no larger than this many points a side is recorded with its pixels. `0` records none    |
+| `maxInlineIconLength` | `Int`                              | `10_000`          | A picture recorded with its pixels is left out when its `data:` address is longer than this many characters |
+| `maxDrawingLength`    | `Int`                              | `10_000`          | A drawing with more characters of path data than this is recorded without its paths. `0` records no paths   |
+| `plugins`             | `[RecordPlugin]`                   | `[]`              | Plugins that add events or change them before `emit`: see [RecordPlugin](#recordplugin)                     |
+| `emitQueue`           | `DispatchQueue?`                   | `nil`             | The queue `emit` is called on. Without it, a queue of the SDK's own                                         |
+| `errorHandler`        | `((any Error) -> Void)?`           | `nil`             | Gets every error the recorder catches                                                                       |
 
 The closures are `@Sendable`. `RecordOptions.builtInKeywords` holds words such as `password`, `card`, `email`, `phone` and `address`. An `IdentifierMatcher` is `.exact(String)`, also written as a string literal, or `.regex(NSRegularExpression)`.
 
@@ -144,7 +144,7 @@ Times are in milliseconds.
 
 ## Options from data
 
-In the next release `RecordOptions.from` and `UploadOptions.from` read options from data, such as remote settings, so that you can change them without a release of your app:
+`RecordOptions.from` and `UploadOptions.from` read options from data, such as remote settings, so that you can change them without a release of your app:
 
 ```swift
 let own = RecordOptions(
