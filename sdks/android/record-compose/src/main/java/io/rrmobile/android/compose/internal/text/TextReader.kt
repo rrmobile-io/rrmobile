@@ -45,6 +45,16 @@ internal class TextReader(
     private val results = ArrayList<TextLayoutResult>(1)
     private val kept = WeakHashMap<Any, KeptText>()
 
+    /** The layout of a text field, as it was last laid out. */
+    fun layoutOf(semantics: SemanticsConfiguration): TextLayoutResult? {
+        results.clear()
+        try {
+            semantics.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results)
+        } catch (_: Throwable) {
+        }
+        return results.firstOrNull().also { results.clear() }
+    }
+
     /** [withLayout] is false for an input, whose line breaks and spans are not recorded. */
     fun read(
         node: LayoutInfo,
@@ -74,13 +84,7 @@ internal class TextReader(
             }
         }
         val style = LinkedHashMap<String, Any?>()
-        results.clear()
-        try {
-            semantics.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results)
-        } catch (_: Throwable) {
-        }
-        val layout = results.firstOrNull()
-        results.clear()
+        val layout = layoutOf(semantics)
         if (layout == null) {
             if (withLayout) kept.remove(node)
             return

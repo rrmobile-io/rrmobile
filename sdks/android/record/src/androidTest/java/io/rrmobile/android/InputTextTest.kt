@@ -114,8 +114,7 @@ class InputTextTest : RecorderTest() {
                 OutlinedTextField(rememberTextFieldState("kqxw6"), Modifier.testTag("state_outlined"), suffix = cents)
             }
         for (tag in listOf("both", "prefix", "suffix", "outlined", "state", "state_outlined")) {
-            val input = all.tagged(tag)
-            assertEquals(tag, "input", input["type"])
+            val input = all.inputIn(tag)
             assertEquals(tag, "*****", input["value"])
             assertEquals(tag, true, input["masked"])
         }
@@ -160,7 +159,7 @@ class InputTextTest : RecorderTest() {
                 OutlinedSecureTextField(rememberTextFieldState("zvjgkqm"), Modifier.testTag("secure_outlined"), suffix = cents)
             }
         for (tag in listOf("dots", "secure", "secure_outlined")) {
-            assertEquals(tag, "password", all.tagged(tag)["inputType"])
+            assertEquals(tag, "password", all.inputIn(tag)["inputType"])
             // Not even how long it is, a second time.
             val texts = flatten(all.tagged(tag)).filter { it["type"] == "text" }.map { it["text"] }
             assertEquals(tag, listOf(if (tag == "secure_outlined") ".00" else "USD"), texts)
@@ -186,7 +185,7 @@ class InputTextTest : RecorderTest() {
     @Test
     fun anUnmaskedValueIsRecordedOnce() {
         val all = snapshot("unmasked") { Filled("open", "kqxw1", prefix = true, suffix = true, modifier = Modifier.rrUnmask()) }
-        assertEquals("kqxw1", all.tagged("open")["value"])
+        assertEquals("kqxw1", all.inputIn("open")["value"])
         assertEquals(1, events[1].toJson().split("kqxw1").size - 1)
     }
 

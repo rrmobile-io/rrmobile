@@ -18,7 +18,16 @@ internal class Placing(
         box: LayoutCoordinates,
         rootX: Float,
         rootY: Float,
-    ): Wireframe {
+    ): Wireframe = Wireframe(id, type, 0f, 0f, 0f, 0f).also { put(it, frame, box, rootX, rootY) }
+
+    /** Gives [wireframe] the place and the size of [box]. */
+    fun put(
+        wireframe: Wireframe,
+        frame: LayoutCoordinates?,
+        box: LayoutCoordinates,
+        rootX: Float = 0f,
+        rootY: Float = 0f,
+    ) {
         val x: Float
         val y: Float
         if (frame == null) {
@@ -29,9 +38,11 @@ internal class Placing(
             x = position.x
             y = position.y
         }
-        val wireframe = Wireframe(id, type, points(x), points(y), points(box.size.width), points(box.size.height))
+        wireframe.x = points(x)
+        wireframe.y = points(y)
+        wireframe.width = points(box.size.width)
+        wireframe.height = points(box.size.height)
         wireframe.box = box
-        return wireframe
     }
 
     /**

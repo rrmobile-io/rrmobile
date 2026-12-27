@@ -11,6 +11,7 @@ import io.rrmobile.kmp.internal.Wireframe
 internal const val PICTURE_PART = 900
 internal const val SCRIM_PART = 901
 internal const val LOOK_PART = 902
+internal const val FIELD_PART = 903
 internal const val EXTRA_PART = 1000
 internal const val DRAWING_PART = 2000
 

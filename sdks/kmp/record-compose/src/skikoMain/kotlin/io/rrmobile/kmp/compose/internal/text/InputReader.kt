@@ -23,7 +23,14 @@ internal class InputRead(
     val value: String,
     val type: String,
     val layout: TextLayoutResult?,
-)
+) {
+    /** Writes what an input wireframe says of its value into [props]. */
+    fun into(props: MutableMap<String, Any?>) {
+        props["inputType"] = type
+        props["value"] = value
+        if (typed.masked) props["masked"] = true
+    }
+}
 
 /** Reads inputs, and finds the texts that repeat what was typed in one. */
 internal class InputReader(
