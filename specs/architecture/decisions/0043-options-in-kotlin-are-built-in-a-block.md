@@ -1,7 +1,7 @@
 ---
 title: "0043: Options in Kotlin are built in a block"
 description: An app writes the options of the Android and Kotlin Multiplatform SDKs in a block, `RecordOptions { includePii = true }`, so that a new option never breaks code that is already compiled. The constructor with every option is removed.
-status: draft
+status: accepted
 date: 2026-12-26
 ---
 
