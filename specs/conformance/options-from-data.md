@@ -1,7 +1,7 @@
 ---
 title: Options from data, case by case
 description: Settings that RecordOptions.from and UploadOptions.from read, and what comes of them. The tests of every SDK read this page.
-status: draft
+status: accepted
 internal: true
 ---
 
