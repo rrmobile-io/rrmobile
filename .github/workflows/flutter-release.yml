@@ -128,31 +128,52 @@ jobs:
         run: |
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/flutter/bin/flutter" --version
-      - name: Publish the recorder
-        if: needs.check.outputs.record_published == 'false'
-        working-directory: sdks/flutter/rrmobile_record
-        run: flutter pub publish --force
-      - name: Wait for the recorder on pub.dev
-        # The uploader depends on the recorder of this version.
+      - name: Look for the version on pub.dev again
+        id: pub
+        # The first job's answer is from before this job published anything, and GitHub keeps it when
+        # only the failed jobs run again. A package that is out by now is not published twice.
         env:
           VERSION: ${{ needs.check.outputs.version }}
         run: |
+          for package in rrmobile_record rrmobile_upload; do
+            if curl --fail --silent --location --output /dev/null "https://pub.dev/api/packages/$package/versions/$VERSION"; then
+              echo "::notice::$package $VERSION is already on pub.dev. It is not published again."
+              echo "$package=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "$package=false" >> "$GITHUB_OUTPUT"
+            fi
+          done
+      - name: Publish the recorder
+        if: steps.pub.outputs.rrmobile_record == 'false'
+        working-directory: sdks/flutter/rrmobile_record
+        run: flutter pub publish --force
+      - name: Wait until the uploader finds the recorder on pub.dev
+        if: steps.pub.outputs.rrmobile_upload == 'false'
+        # The uploader depends on the recorder of this version. Publishing the recorder leaves the
+        # list of its versions in pub's cache, from before this one was out, and pub reads it again
+        # from there. pub.dev may answer with an old list for some minutes too. So each try starts
+        # with an empty cache, and the uploader is published with the one that worked. Without the
+        # override that takes the recorder from its folder, pub looks on pub.dev, as an app will.
+        working-directory: sdks/flutter/rrmobile_upload
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          rm -f pubspec_overrides.yaml
           for attempt in $(seq 1 30); do
-            if curl --fail --silent --location --output /dev/null "https://pub.dev/api/packages/rrmobile_record/versions/$VERSION"; then
+            PUB_CACHE="$(mktemp -d)"
+            export PUB_CACHE
+            if flutter pub get --no-example; then
+              echo "PUB_CACHE=$PUB_CACHE" >> "$GITHUB_ENV"
               exit 0
             fi
-            sleep 10
+            sleep 20
           done
-          echo "::error::pub.dev does not have rrmobile_record $VERSION after 5 minutes. The uploader is not published: run this job again once it does."
+          echo "::error::pub does not find rrmobile_record $VERSION on pub.dev after 10 minutes. The uploader is not published: run this job again once it does."
           exit 1
       - name: Publish the uploader
-        if: needs.check.outputs.upload_published == 'false'
+        if: steps.pub.outputs.rrmobile_upload == 'false'
         working-directory: sdks/flutter/rrmobile_upload
-        # Without the override that takes the recorder from its folder, pub resolves it from
-        # pub.dev, as an app will.
-        run: |
-          rm pubspec_overrides.yaml
-          flutter pub publish --force
+        run: flutter pub publish --force
 
   github-release:
     name: GitHub release
