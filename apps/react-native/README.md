@@ -106,7 +106,7 @@ adb shell am start -n io.rrmobile.demo.reactnative/.MainActivity --es rrmobileDe
 xcrun simctl launch booted io.rrmobile.demo.reactnative -rrmobileDemo 0123456789abcdef0123456789abcdef
 ```
 
-The demo build is the release build, made with `COLLECTOR_URL=https://collector.rrmobile.io` and no Google Maps key, for arm64 and x86_64 on Android.
+The demo build is the release build, made with `COLLECTOR_URL=https://collector.rrmobile.io` and no Google Maps key, for x86_64 on Android.
 
 ## The SDK from this repo
 

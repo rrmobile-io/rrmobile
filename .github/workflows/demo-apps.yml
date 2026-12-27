@@ -1,0 +1,135 @@
+# Builds the example apps that the live demo of www.rrmobile.io runs, for its iPhone and its Android
+# phone, from main, and uploads each to Appetize as a new build of the app that is there. Their
+# public keys, and with them the website's settings, stay the same.
+#
+# It runs only by hand. The two jobs are apart on purpose: a build runs the code of every package
+# an app uses, so it gets no secret, and the job that has the Appetize token runs none of that code.
+#
+# Environment `appetize`: the secret APPETIZE_API_TOKEN, a required reviewer, and main as its only
+# branch. Repository variables, which the website's build reads too: APPETIZE_PUBLIC_KEY_IOS and
+# APPETIZE_PUBLIC_KEY_ANDROID for the native apps, and the same with _FLUTTER, _KMP, _REACT_NATIVE
+# or _EXPO before the platform for the others.
+
+name: Demo apps
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: The phone to build for
+        type: choice
+        options: [both, ios, android]
+        default: both
+      app:
+        description: The app to build and upload
+        type: choice
+        options: [all, native, flutter, kmp, react-native, expo]
+        default: all
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-apps
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build ${{ matrix.app }} (${{ matrix.platform }})
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ${{ matrix.platform == 'ios' && 'macos-26' || 'ubuntu-24.04' }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: ${{ fromJSON(inputs.platform == 'both' && '["ios","android"]' || format('["{0}"]', inputs.platform)) }}
+        app: ${{ fromJSON(inputs.app == 'all' && '["native","flutter","kmp","react-native","expo"]' || format('["{0}"]', inputs.app)) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Choose the newest Xcode 26
+        if: ${{ matrix.platform == 'ios' }}
+        run: |
+          xcode=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
+      # An Android build of the React Native apps takes about 13 GB of disk. These toolchains are
+      # not used here.
+      - name: Make room on the disk
+        if: ${{ matrix.platform == 'android' }}
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift
+          df -h /
+      - name: Install the Flutter version the app pins
+        if: ${{ matrix.app == 'flutter' }}
+        run: |
+          version="$(sed -n 's/.*"flutter": *"\([^"]*\)".*/\1/p' apps/flutter/.fvmrc)"
+          git clone --depth 1 --branch "$version" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: ${{ matrix.platform == 'android' || matrix.app == 'kmp' }}
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        if: ${{ matrix.app == 'react-native' || matrix.app == 'expo' }}
+        with:
+          version: 11
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: ${{ matrix.app == 'react-native' || matrix.app == 'expo' }}
+        with:
+          node-version: 24
+      - name: Build the app
+        env:
+          APP: ${{ matrix.app }}
+          PLATFORM: ${{ matrix.platform }}
+          FILE: ${{ runner.temp }}/demo-app.${{ matrix.platform == 'ios' && 'zip' || 'apk' }}
+        run: .github/scripts/demo-app-"$PLATFORM".sh "$APP" "$FILE"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: demo-app-${{ matrix.app }}-${{ matrix.platform }}
+          path: ${{ runner.temp }}/demo-app.${{ matrix.platform == 'ios' && 'zip' || 'apk' }}
+          if-no-files-found: error
+          retention-days: 3
+
+  upload:
+    name: Upload ${{ matrix.app }} (${{ matrix.platform }})
+    needs: build
+    # Also when one of the builds failed: the others go up, and that one's upload finds no app.
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: appetize
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: ${{ fromJSON(inputs.platform == 'both' && '["ios","android"]' || format('["{0}"]', inputs.platform)) }}
+        app: ${{ fromJSON(inputs.app == 'all' && '["native","flutter","kmp","react-native","expo"]' || format('["{0}"]', inputs.app)) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: demo-app-${{ matrix.app }}-${{ matrix.platform }}
+          path: ${{ runner.temp }}/app
+      - name: Upload to Appetize
+        env:
+          APP: ${{ matrix.app }}
+          PLATFORM: ${{ matrix.platform }}
+          APPETIZE_API_TOKEN: ${{ secrets.APPETIZE_API_TOKEN }}
+          KEY_native_ios: ${{ vars.APPETIZE_PUBLIC_KEY_IOS }}
+          KEY_native_android: ${{ vars.APPETIZE_PUBLIC_KEY_ANDROID }}
+          KEY_flutter_ios: ${{ vars.APPETIZE_PUBLIC_KEY_FLUTTER_IOS }}
+          KEY_flutter_android: ${{ vars.APPETIZE_PUBLIC_KEY_FLUTTER_ANDROID }}
+          KEY_kmp_ios: ${{ vars.APPETIZE_PUBLIC_KEY_KMP_IOS }}
+          KEY_kmp_android: ${{ vars.APPETIZE_PUBLIC_KEY_KMP_ANDROID }}
+          KEY_react_native_ios: ${{ vars.APPETIZE_PUBLIC_KEY_REACT_NATIVE_IOS }}
+          KEY_react_native_android: ${{ vars.APPETIZE_PUBLIC_KEY_REACT_NATIVE_ANDROID }}
+          KEY_expo_ios: ${{ vars.APPETIZE_PUBLIC_KEY_EXPO_IOS }}
+          KEY_expo_android: ${{ vars.APPETIZE_PUBLIC_KEY_EXPO_ANDROID }}
+        run: |
+          key="KEY_${APP//-/_}_$PLATFORM"
+          APPETIZE_PUBLIC_KEY=${!key} NOTE=${GITHUB_SHA:0:8} \
+            .github/scripts/demo-app-upload.sh "$PLATFORM" "$RUNNER_TEMP"/app/demo-app.*
