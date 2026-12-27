@@ -4,7 +4,9 @@ import android.view.View
 import android.webkit.WebView
 import io.rrmobile.android.internal.Toolkits
 import io.rrmobile.android.internal.drawing.ViewDrawingReader
+import io.rrmobile.android.internal.react.ReactGradients
 import io.rrmobile.android.internal.react.ReactNativeViews
+import io.rrmobile.android.internal.react.ReactSvgDrawings
 
 /**
  * What a view's class says about it where the recorder must not depend on the class: a library's
@@ -70,6 +72,10 @@ internal class ViewTraits {
                 name == ReactNativeViews.IMAGE -> traits = traits or REACT_IMAGE
 
                 name == ReactNativeViews.EXPO_IMAGE -> traits = traits or EXPO_IMAGE
+
+                name == ReactSvgDrawings.SVG -> traits = traits or REACT_SVG
+
+                name in ReactGradients.VIEWS -> traits = traits or REACT_GRADIENT
 
                 // The view that hosts a Compose tree, told by name: the recorder does not know Compose.
                 name == Toolkits.COMPOSE_VIEW -> traits = traits or COMPOSE
@@ -144,5 +150,11 @@ internal class ViewTraits {
 
         /** Hosts a Compose tree: a placeholder in an app without the artifact `record-compose` (rule 40). */
         const val COMPOSE = 1 shl 25
+
+        /** The view of an `<Svg>` of react-native-svg (feature spec 010, rule 29). */
+        const val REACT_SVG = 1 shl 26
+
+        /** The gradient view of a library for React Native (feature spec 010, rule 32). */
+        const val REACT_GRADIENT = 1 shl 27
     }
 }

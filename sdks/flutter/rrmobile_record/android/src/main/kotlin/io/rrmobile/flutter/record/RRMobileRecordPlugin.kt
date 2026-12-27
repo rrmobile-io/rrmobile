@@ -202,6 +202,10 @@ class RRMobileRecordPlugin :
                 val named = list.getOrNull(1) as? List<*> ?: return
                 main.post { natives(guest, named, NATIVE_TRIES) }
             }
+
+            SENSITIVE -> {
+                guest.setSensitiveContent(list.getOrNull(1) == true)
+            }
         }
     }
 
@@ -348,6 +352,7 @@ class RRMobileRecordPlugin :
         const val TREE = 0
         const val CHANGE = 1
         const val NATIVES = 2
+        const val SENSITIVE = 3
         const val NATIVE_TRIES = 20
         const val LOOK_AGAIN_MS = 100L
     }

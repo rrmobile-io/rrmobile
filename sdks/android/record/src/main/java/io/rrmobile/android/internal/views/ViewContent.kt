@@ -24,6 +24,7 @@ internal class ViewContent(
     private val ids = reading.ids
     private val react = reading.react
     private val drawings = reading.drawings
+    private val svgs = reading.svgs
     private val looks = ViewLook(reading.density)
     private val children = ViewChildren(reading, looks, walk)
     private val shapes = ShapeCutter(reading)
@@ -108,7 +109,8 @@ internal class ViewContent(
         // text view and an image view are read by their widgets, and so is a control.
         var drawing: Wireframe? = null
         if (trait and ViewTraits.DRAWS != 0 && parts?.ownsDrawing != true && view !is TextView && view !is ImageView) {
-            val vector = drawings.read(view)
+            val svg = trait and ViewTraits.REACT_SVG != 0
+            val vector = if (svg) svgs.read(view) else drawings.read(view)
             if (vector != null) {
                 drawing = Wireframe(ids.drawing(view, 0), Wireframe.TYPE_IMAGE, 0f, 0f, wireframe.width, wireframe.height)
                 drawing.box = ViewPart(view, 0f, 0f, width.toFloat(), height.toFloat())
@@ -116,7 +118,7 @@ internal class ViewContent(
                 drawing.put("vector", vector)
                 drawing.drawn = true
                 shown.add(drawing)
-            } else if (drawings.leftOut) {
+            } else if (if (svg) svgs.leftOut else drawings.leftOut) {
                 leftOut = true
             }
         }

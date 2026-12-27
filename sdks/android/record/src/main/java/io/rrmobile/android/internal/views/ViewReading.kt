@@ -14,6 +14,7 @@ import io.rrmobile.android.internal.drawing.Piece
 import io.rrmobile.android.internal.drawing.ViewDrawingReader
 import io.rrmobile.android.internal.events.Changes
 import io.rrmobile.android.internal.react.ReactNativeViews
+import io.rrmobile.android.internal.react.ReactSvgDrawings
 import io.rrmobile.android.internal.round1
 import io.rrmobile.android.internal.text.ViewTextReader
 import io.rrmobile.android.internal.toPoints
@@ -36,6 +37,8 @@ internal class ViewReading(
     val webViews: MutableMap<WebView, Boolean>,
     /** Reads React Native's own views (feature spec 010). */
     val react: ReactNativeViews,
+    /** Reads the shapes of react-native-svg (feature spec 010, rules 29 to 31). */
+    val svgs: ReactSvgDrawings,
 ) {
     /** What holds for this view about masking: its own marker, or the nearest one around it. */
     var scope = Wireframe.MASK_DEFAULT

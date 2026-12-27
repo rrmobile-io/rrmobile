@@ -16,6 +16,8 @@ React Native draws its components with native views, and so do most of its libra
 - Every `View`, with its background, gradient, borders, rounded corners, `boxShadow` and clipping.
 - Inputs, switches and other controls, as they looked.
 - Icons of an icon font, such as `@expo/vector-icons` and `react-native-vector-icons`, as drawings of their shapes.
+- Shapes and icons of `react-native-svg` on Android, as drawings. Comes in the next release.
+- The gradients of `react-native-linear-gradient` and `expo-linear-gradient`. Comes in the next release.
 - An `Image` from the web, as the picture at its address.
 - Lists, such as `FlatList`, by the rows on the screen.
 - Modals, sheets and native screens over the app, in their place.

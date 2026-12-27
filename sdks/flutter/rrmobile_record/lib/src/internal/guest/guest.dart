@@ -28,8 +28,8 @@ class Guest implements HostCalls {
   );
 
   /// What Dart hands over, in Flutter's binary encoding (rule 22). Its messages are a list:
-  /// `[0, node, toolkit]` for a whole subtree and `[1, data]` for the data of one incremental
-  /// event.
+  /// `[0, node, toolkit]` for a whole subtree, `[1, data]` for the data of one incremental
+  /// event, `[2, list]` for the native views and `[3, shown]` for sensitive content.
   static const BasicMessageChannel<Object?> _handover =
       BasicMessageChannel<Object?>(
         'io.rrmobile.recorder/handover',
@@ -39,6 +39,7 @@ class Guest implements HostCalls {
   static const int _tree = 0;
   static const int _change = 1;
   static const int _natives = 2;
+  static const int _sensitive = 3;
 
   /// True on a platform whose native recorder takes a guest: Android and iOS. Elsewhere there
   /// is no native recorder (rule 51).
@@ -54,6 +55,9 @@ class Guest implements HostCalls {
   /// The native views as the host was last told. The host keeps them from one recording to the
   /// next, as it keeps the guest, so it is told again only when they changed.
   String _handedNatives = '[]';
+
+  /// Whether the host was last told that the app shows sensitive content.
+  bool _handedSensitive = false;
 
   /// What the host said about its recording before its answer to `join` reached Dart.
   _Early? _early;
@@ -103,6 +107,7 @@ class Guest implements HostCalls {
     _joined = true;
     _early = null;
     _handedNatives = '[]';
+    _handedSensitive = false;
     final int generation = ++_generation;
     if (!_listening) {
       _listening = true;
@@ -153,6 +158,7 @@ class Guest implements HostCalls {
     _idBase = null;
     _early = null;
     _handedNatives = '[]';
+    _handedSensitive = false;
     _end();
     _call('leave');
   }
@@ -212,6 +218,7 @@ class Guest implements HostCalls {
       },
       change: (Map<String, Object?> data) => _send(<Object?>[_change, data]),
       natives: _handNatives,
+      sensitive: _handSensitive,
       plugin: (String name, Object? payload) =>
           _call('plugin', <Object?>[name, payload]),
       failed: leave,
@@ -241,6 +248,17 @@ class Guest implements HostCalls {
     }
     _handedNatives = key;
     _send(<Object?>[_natives, list]);
+  }
+
+  /// Tells the host whether the app shows a `SensitiveContent` that says so, when that changed.
+  /// Flutter then marks its whole native view as sensitive, on Android only (rule 55).
+  void _handSensitive(bool shown) {
+    if (shown == _handedSensitive ||
+        defaultTargetPlatform != TargetPlatform.android) {
+      return;
+    }
+    _handedSensitive = shown;
+    _send(<Object?>[_sensitive, shown]);
   }
 
   /// Has the host record the pages of the web view inside the native view with Flutter's ID
@@ -333,6 +351,7 @@ class Guest implements HostCalls {
     _idBase = null;
     _early = null;
     _handedNatives = '[]';
+    _handedSensitive = false;
     _own = null;
     _attach = null;
     if (_listening) {

@@ -928,12 +928,30 @@ final class GuestTests: XCTestCase {
     guest.setNativeViews([GuestNativeView(id: base + 7, view: holder, web: options)])
     XCTAssertTrue(WebViewRegistry.shared.isRecorded(webView))
     XCTAssertEqual(Guests.shared.webId(webView), base + 7)
-    // The same again changes nothing; a list without it stops the recording of its pages (rule 43).
+    // The same again changes nothing; a list without it puts its pages aside (rule 43).
     guest.setNativeViews([GuestNativeView(id: base + 7, view: holder, web: options)])
     XCTAssertTrue(WebViewRegistry.shared.isRecorded(webView))
     guest.setNativeViews([])
     XCTAssertFalse(WebViewRegistry.shared.isRecorded(webView))
     XCTAssertNil(Guests.shared.webId(webView))
+    let entry = try XCTUnwrap(WebViewRegistry.shared.entry(for: webView))
+    // Named again, it is the same recording, so the page it shows needs no new load.
+    guest.setNativeViews([GuestNativeView(id: base + 7, view: holder, web: options)])
+    XCTAssertTrue(WebViewRegistry.shared.isRecorded(webView))
+    XCTAssertTrue(WebViewRegistry.shared.entry(for: webView) === entry)
+    XCTAssertEqual(Guests.shared.webId(webView), base + 7)
+    // With other options, or with no marker around it, that recording is over.
+    let others = WebViewOptions(allowedOrigins: ["https://other.example.com"])
+    guest.setNativeViews([GuestNativeView(id: base + 7, view: holder, web: others)])
+    XCTAssertFalse(WebViewRegistry.shared.entry(for: webView) === entry)
+    guest.setNativeViews([GuestNativeView(id: base + 7, view: holder)])
+    XCTAssertNil(WebViewRegistry.shared.entry(for: webView))
+    // Also when it was put aside in between.
+    guest.setNativeViews([GuestNativeView(id: base + 7, view: holder, web: options)])
+    guest.setNativeViews([])
+    XCTAssertNotNil(WebViewRegistry.shared.entry(for: webView))
+    guest.setNativeViews([GuestNativeView(id: base + 7, view: holder)])
+    XCTAssertNil(WebViewRegistry.shared.entry(for: webView))
     // A guest that leaves stops it too.
     guest.setNativeViews([GuestNativeView(id: base + 7, view: holder, web: options)])
     XCTAssertTrue(WebViewRegistry.shared.isRecorded(webView))

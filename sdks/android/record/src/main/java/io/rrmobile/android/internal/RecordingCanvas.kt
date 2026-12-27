@@ -22,6 +22,12 @@ public class RecordingCanvas(
 ) : LetterCanvas(paths) {
     private val writer = ShapeWriter(this, longest)
 
+    /** Paths that are not written down, each known by being the same object: the letters of a text. */
+    internal var skipped: List<Path?>? = null
+
+    /** The color of a path whose paint has a shader that Android does not let the recorder read, or null. */
+    internal var shaded: ((Path, Paint) -> Int?)? = null
+
     /** The shapes of this drawing, when asked for with [reset]. */
     public val shapes: ArrayList<DrawnShape>? get() = writer.shapes
 
@@ -192,6 +198,10 @@ public class RecordingCanvas(
         path: Path,
         paint: Paint,
     ) {
+        if (skipped?.any { it === path } == true) {
+            leftOut = true
+            return
+        }
         val type = path.fillType
         if (type == Path.FillType.INVERSE_WINDING || type == Path.FillType.INVERSE_EVEN_ODD) {
             leftOut = true
@@ -216,7 +226,8 @@ public class RecordingCanvas(
                     .box(DrawnShape.PATH, writer.boxBounds.left, writer.boxBounds.top, writer.boxBounds.right, writer.boxBounds.bottom, 0f)
             }
         }
-        writer.emit(d, paint, line = false, evenOdd = type == Path.FillType.EVEN_ODD, shapeReach = pathWriter.reach())
+        val evenOdd = type == Path.FillType.EVEN_ODD
+        writer.emit(d, paint, line = false, evenOdd, shapeReach = pathWriter.reach(), unread = shaded?.let { { it(path, paint) } })
     }
 
     override fun drawPaint(paint: Paint): Unit = fillAll(paint)

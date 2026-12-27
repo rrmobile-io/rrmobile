@@ -68,7 +68,7 @@ internal class BundledPageRow(binding: ViewsCatPlc03Binding) {
     }
 }
 
-/** A web view for https://example.com: recorded, with JavaScript for rrweb, and links kept in it. */
+/** A web view for https://www.rrmobile.io: recorded, with JavaScript for rrweb, and links kept in it. */
 private fun websiteWebView(context: Context, viewId: Int): WebView =
     RRWebView(context, Recording.websiteOptions).apply {
         id = viewId
@@ -77,7 +77,7 @@ private fun websiteWebView(context: Context, viewId: Int): WebView =
     }
 
 /**
- * PLC-10: https://example.com in a frame of the page. "Open full page" shows it on a screen of
+ * PLC-10: https://www.rrmobile.io in a frame of the page. "Open full page" shows it on a screen of
  * its own, [WebsiteScreenFragment].
  */
 internal class WebsiteRow(binding: ViewsCatPlc10Binding, onOpen: () -> Unit) {
@@ -97,13 +97,13 @@ internal class WebsiteRow(binding: ViewsCatPlc10Binding, onOpen: () -> Unit) {
 
 /** PLC-10 on a screen of its own: the website fills the window below the top bar. */
 class WebsiteScreenFragment : DemoScreenFragment(
-    title = "example.com",
+    title = "rrmobile.io",
     route = "no-structure/website",
     content = R.layout.views_cat_plc_10_page,
 ) {
     private var web: WebView? = null
 
-    // Back goes back in the site first, for example from iana.org to example.com, then leaves.
+    // Back goes back in the site first, for example from github.com to rrmobile.io, then leaves.
     private val backInSite = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
             web?.goBack()

@@ -48,6 +48,11 @@ extension TreeReader {
     let traits = context.appearance ?? view.traitCollection
     let apps = Layers.isApps(view) && !context.insideUIKitPart
     var draws = apps && Layers.drawsItself(view)
+    if apps, let gradient = LibraryGradient.read(layer) {
+      // A library's gradient, whose layer draws it in code (feature spec 010, rule 32).
+      node.style.backgroundGradient = gradient
+      return
+    }
     switch Layers.kind(of: layer, contents: apps && !draws) {
     case .drawing:
       draws = true

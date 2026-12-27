@@ -44,6 +44,9 @@ extension WebViewRegistry {
     /// The web view's URL has an origin that is not listed. Nothing of a page is taken meanwhile, so
     /// that a page which is still shown while the next one loads does not come back after it left.
     var away = false
+    /// The guest that shows the web view does not show it now (feature spec 012, rule 43): its page is
+    /// not recorded.
+    var paused = false
 
     init(
       token: Int, webView: WKWebView, origins: WebOrigins, scriptUrl: String,

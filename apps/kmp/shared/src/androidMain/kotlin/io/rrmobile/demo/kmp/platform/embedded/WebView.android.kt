@@ -31,7 +31,7 @@ actual fun PlatformWebView(content: WebContent, modifier: Modifier, state: WebVi
                             settings.javaScriptEnabled = content.javaScript
                             // The page paints its own background, in the app's theme.
                             setBackgroundColor(Color.TRANSPARENT)
-                            loadUrl(BundledPages.PAGE_ORIGIN + BundledPages.path(content.entry, content.dark))
+                            if (loadFirstPage) loadUrl(content.address)
                         }
                     }
                     state?.onGoBack = { goBack() }

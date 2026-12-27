@@ -144,8 +144,8 @@ struct WebsiteRow: View {
         Element(
             id: "PLC-10",
             title: "A real website",
-            note: "https://example.com, loaded from the network and recorded with rrweb like PLC-03. The page is not the "
-                + "app's: it comes from another server, with whatever that server sends. Its link opens iana.org, which the "
+            note: "https://www.rrmobile.io, loaded from the network and recorded with rrweb like PLC-03. The page is not the "
+                + "app's: it comes from another server, with whatever that server sends. Its GitHub links open github.com, which the "
                 + "app does not list, so from there the recording shows the web placeholder."
         ) {
             KitWebView(content: .url(Website.url), recordedOrigin: Recording.website, state: $state)
@@ -165,7 +165,7 @@ struct WebsiteDemo: View {
     @State private var state = WebLoadState.loading
 
     var body: some View {
-        DemoPage(title: "example.com", id: "PLC-10-site") {
+        DemoPage(title: "rrmobile.io", id: "PLC-10-site") {
             KitWebView(content: .url(Website.url), recordedOrigin: Recording.website, state: $state)
                 .ignoresSafeArea(edges: .bottom)
                 .overlay(alignment: .bottom) {

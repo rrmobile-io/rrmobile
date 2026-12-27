@@ -57,9 +57,9 @@ object Recording {
     val webViewOptions = WebViewOptions(allowedOrigins = setOf(PAGE_ORIGIN, FRAME_ORIGIN))
 
     /** The real website of PLC-10, loaded from the network. */
-    const val WEBSITE = "https://example.com"
+    const val WEBSITE = "https://www.rrmobile.io"
 
-    /** For the web view of PLC-10: example.com only, so a page of any other site is not recorded. */
+    /** For the web view of PLC-10: rrmobile.io only, so a page of any other site is not recorded. */
     val websiteOptions = WebViewOptions(allowedOrigins = setOf(WEBSITE))
 
     var status by mutableStateOf(RecordingStatus.Stopped)

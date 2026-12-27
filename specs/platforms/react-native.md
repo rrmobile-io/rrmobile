@@ -272,4 +272,4 @@ import { RRWebView } from "@rrmobile/react-native-record/webview";
 
 - React Native's experimental Swift Package Manager mode, with no CocoaPods ([decision 0032](/architecture/decisions/0032-react-native-packages-and-bridges)).
 - Whether the time each event costs on the JavaScript thread with `emit` needs events sent in batches. Each crosses alone today.
-- Views of libraries that draw in a way the native SDKs do not read, such as Skia's canvas, are placeholders. Which ones get rules of their own is not decided.
+- Views of libraries that draw in a way the native SDKs do not read, such as Skia's canvas, are placeholders. react-native-svg, on Android, and the gradients of react-native-linear-gradient and expo-linear-gradient are read. Which other ones get rules of their own is not decided.

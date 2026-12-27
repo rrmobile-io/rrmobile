@@ -50,7 +50,13 @@ class WebViewWrapperTest {
 
         val watched: Boolean get() = changed != null
 
-        override fun find(current: Any?): Any? = webView
+        /** Another web view in the same place, of a screen that is under this one. */
+        var under: Any? = null
+
+        override fun find(
+            current: Any?,
+            taken: (Any) -> Boolean,
+        ): Any? = listOfNotNull(under, webView).firstOrNull { !taken(it) }
 
         override fun record(
             webView: Any,
@@ -92,6 +98,40 @@ class WebViewWrapperTest {
             assertEquals(listOf("record web-1 https://help.example.com"), finder.log)
             assertEquals(1, ready)
             assertEquals(emptyList(), finder.errors)
+        }
+
+    @Test
+    fun aWebViewThatAnotherWrapperHasIsNotTakenWhileOneScreenLiesOverAnother() =
+        runComposeUiTest {
+            val row = Finder().apply { webView = "row" }
+            val page = Finder().apply { under = "row" }
+            var ready = 0
+            var opened by mutableStateOf(false)
+            setContent {
+                RRWebView(row, help, Modifier, true, {}) {}
+                if (opened) RRWebView(page, help, Modifier, true, { ready++ }) {}
+            }
+            waitForIdle()
+            opened = true
+            waitForIdle()
+            mainClock.advanceTimeBy(300)
+            // The page's own web view is not there yet, and the row's is the row's.
+            assertEquals(emptyList(), page.log)
+            assertEquals(0, ready)
+            page.webView = "page"
+            mainClock.advanceTimeBy(200)
+            waitForIdle()
+            assertEquals(listOf("record page https://help.example.com"), page.log)
+            assertEquals(1, ready)
+            opened = false
+            waitForIdle()
+            assertEquals(listOf("record row https://help.example.com"), row.log)
+            // A web view whose wrapper is gone can be another's.
+            row.webView = null
+            row.layout()
+            opened = true
+            waitForIdle()
+            assertEquals("record row https://help.example.com", page.log.last())
         }
 
     @Test

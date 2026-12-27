@@ -252,7 +252,7 @@ RRIgnore(child: TextField(controller: query))
 2. A marker is a widget in the tree and nothing more: it adds no render object, so it changes neither layout nor painting, and an app may add and remove one freely.
 3. Each marker has an `enabled` property, `true` when left out. With `false` the marker does nothing, so an app can turn one off without changing its tree. The markers, `RRIdentifier`, `RRImageUrl` and `RRWebView` share the base class `RRMarker`.
 4. `RRIgnore` on a text field or a control keeps everything recorded of it, what is inside it included, as it was until the next full snapshot ([Ignore](/api/privacy#ignore), rule 5).
-5. Flutter has a mark of its own for sensitive content, the `SensitiveContent` widget. It is not read in v1 ([To be decided](#to-be-decided)).
+5. Flutter has a mark of its own for sensitive content, the `SensitiveContent` widget. What is inside one whose `sensitivity` is `sensitive` is masked as if `RRMask` were around it, on every platform. The rest of the screen is recorded as it is.
 6. A marker is a widget around a text field, never on it. `RRUnmask` is on a [password input](/api/privacy#password-inputs) itself, and shows it, only when the field is alone in the marker: besides the one field, everything recorded inside the marker is a box or a drawing, such as the field's border or an icon. A text inside the marker, the field's own label and hint included, another input, a picture or a placeholder keeps the password masked. So does a second text field inside the marker, and an `RRMask` nearer to the field.
 
 ### Identifiers
@@ -392,7 +392,6 @@ In the [meta event](/format/events#meta):
 
 ## To be decided
 
-- Whether the `SensitiveContent` widget masks what is inside it, as Android's sensitive views do.
 - Whether a part of the Dart work, such as masking, comparing readings, reading an icon's font or, off Android and iOS, turning events into JSON, moves to a second isolate. It is decided from measurements of a build. The web has no second isolate.
 - What handing a reading's changes to the native SDK costs on a device, which the first build of it measures.
 - An icon in the middle of a sentence, which v1 records as its letter.

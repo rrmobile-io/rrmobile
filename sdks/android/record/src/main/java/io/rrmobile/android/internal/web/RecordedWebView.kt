@@ -35,6 +35,9 @@ internal class RecordedWebView(
     /** Messages that wait for a reading to say whether the web view is blocked. Null stands for `left`. */
     val held = ArrayList<String?>()
 
+    /** The guest that shows the web view does not show it now (feature spec 012, rule 43): its page is not recorded. */
+    var paused = false
+
     val errors = PageErrors()
 
     fun reset() {

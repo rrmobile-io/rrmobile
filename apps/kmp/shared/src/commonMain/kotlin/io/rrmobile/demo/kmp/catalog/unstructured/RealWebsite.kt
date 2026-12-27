@@ -29,11 +29,11 @@ import io.rrmobile.demo.kmp.sdk.Recording
 
 private val Website = WebContent.Site(Recording.WEBSITE)
 
-/** The origin whose pages are recorded. A page of any other, such as iana.org, is the web placeholder. */
+/** The origin whose pages are recorded. A page of any other, such as github.com, is the web placeholder. */
 private val WebsiteOrigins = setOf(Recording.WEBSITE)
 
 /**
- * PLC-10: a real website, https://example.com, loaded from the network, which the SDK records
+ * PLC-10: a real website, https://www.rrmobile.io, loaded from the network, which the SDK records
  * with rrweb. The row shows it in a web view of fixed height inside the section's scrolling
  * column, where the page and the column share the drag. "Open full page" shows it on a screen of
  * its own, [WebsiteScreen], where the page scrolls by itself. Desktop has no web view and shows
@@ -45,8 +45,8 @@ internal fun RealWebsite(onOpen: () -> Unit) {
         id = "PLC-10",
         title = "A real website",
         note = "${Recording.WEBSITE}, loaded from the network and recorded with rrweb like PLC-03. The " +
-            "site's own script adds the translations and the Learn more link. Learn more opens iana.org, " +
-            "which the app does not list, so from there the recording shows the web placeholder. The full " +
+            "site's GitHub links open github.com, which the app does not list, so from there the recording " +
+            "shows the web placeholder. The full " +
             "page has the whole screen for the site, and back goes back in the site first.",
     ) {
         if (!webViewOnTarget) {
@@ -79,7 +79,7 @@ internal fun RealWebsite(onOpen: () -> Unit) {
                 onClick = { webView.load(Recording.WEBSITE) },
                 modifier = Modifier.testTag("PLC-10-reload"),
             ) {
-                Text(text = "Open example.com again")
+                Text(text = "Open rrmobile.io again")
             }
         }
     }
@@ -89,10 +89,10 @@ internal fun RealWebsite(onOpen: () -> Unit) {
 @Composable
 fun WebsiteScreen(onBack: () -> Unit, onOpenSettings: () -> Unit) {
     val webView = remember { WebViewState() }
-    // Back goes back in the site first, for example from iana.org to example.com, then leaves.
+    // Back goes back in the site first, for example from github.com to rrmobile.io, then leaves.
     // A frame in a browser does not say where it has been, so there back always leaves.
     BackHandler(enabled = webView.canGoBack) { webView.goBack() }
-    DemoScreen(title = "example.com", onBack = onBack, onOpenSettings = onOpenSettings) { padding ->
+    DemoScreen(title = "rrmobile.io", onBack = onBack, onOpenSettings = onOpenSettings) { padding ->
         if (webViewOnTarget) {
             RecordedWebView(
                 origins = WebsiteOrigins,

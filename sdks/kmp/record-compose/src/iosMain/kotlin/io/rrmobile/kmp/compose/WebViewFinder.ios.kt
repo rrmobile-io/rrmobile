@@ -42,7 +42,10 @@ private class IosWebViewFinder : WebViewFinder {
     // Compose tells nothing of a layout of its native views: the wrapper looks when it is laid out itself.
     override fun onLayout(changed: () -> Unit): () -> Unit = {}
 
-    override fun find(current: Any?): Any? {
+    override fun find(
+        current: Any?,
+        taken: (Any) -> Boolean,
+    ): Any? {
         val top = node?.takeIf { it.isAttached } ?: return null
         return first(top, 0)
     }

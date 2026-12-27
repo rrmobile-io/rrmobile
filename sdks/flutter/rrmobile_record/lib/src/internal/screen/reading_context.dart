@@ -5,6 +5,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart' show SnapshotPainter;
 
 import '../drawing/affine.dart';
 import '../tree/wireframe.dart';
@@ -47,15 +48,44 @@ abstract class ReadingContext extends ClipContext implements PaintingContext {
       Wireframe(id, type, 0, 0, round1(size.width), round1(size.height))
         ..at = at;
 
-  /// Runs the painting code of [child] in [next]. Code that throws leaves the render object
-  /// with what it had painted, and the reading goes on (rule 5).
-  void paintObject(RenderObject child, Frame next, ui.Offset offset) {
+  /// Runs the painting code of [child] in [next].
+  void paintObject(RenderObject child, Frame next, ui.Offset offset) =>
+      _paintIn(next, () => child.paint(this, offset));
+
+  /// Paints what the `SnapshotWidget` of [object] shows with [painter] and its child, and never
+  /// a picture of the child (feature spec 011, rule 61).
+  void paintLive(
+    RenderProxyBox object,
+    SnapshotPainter painter,
+    Frame next,
+    ui.Offset offset,
+  ) {
+    if (object.size.isEmpty) {
+      return;
+    }
+    _paintIn(
+      next,
+      () => painter.paint(this, offset, object.size, (
+        PaintingContext context,
+        ui.Offset at,
+      ) {
+        final RenderBox? child = object.child;
+        if (child != null) {
+          context.paintChild(child, at);
+        }
+      }),
+    );
+  }
+
+  /// Runs [paint] in [next]. Code that throws leaves the render object with what it had
+  /// painted, and the reading goes on (rule 5).
+  void _paintIn(Frame next, VoidCallback paint) {
     final Frame before = frame;
     final int saves = screenCanvas.getSaveCount();
     frame = next;
     next.clipBase = screenCanvas.clipCount;
     try {
-      child.paint(this, offset);
+      paint();
     } catch (_) {
       // Left out, and no failed reading.
     }

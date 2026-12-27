@@ -208,6 +208,7 @@ class Session with WidgetsBindingObserver {
           reading.natives,
           () => _meta(view, name),
         );
+        guest.sensitive?.call(_reader.scan.sensitive);
         if (!_pipeline.started || _snapshotDue) {
           _snapshotDue = false;
           _snapshotCheckout = false;

@@ -119,6 +119,7 @@ internal class ShapeWriter(
         evenOdd: Boolean,
         shapeReach: Reach?,
         dot: Boolean = false,
+        unread: (() -> Int?)? = null,
     ) {
         val kind = boxKind
         boxKind = DrawnShape.OTHER
@@ -134,13 +135,14 @@ internal class ShapeWriter(
             // shader be read (feature spec 007, rules 29 and 43). A Compose drawing leaves it out,
             // as it always has.
             gradient = if (tints || ofView) PaintGradients.of(shader) else null
-            if (gradient == null) {
+            val first = gradient?.first ?: unread?.invoke()
+            if (first == null) {
                 space.leftOut = true
                 note(kind, fills, strokes, 0, paint, shader = true)
                 return
             }
             // The paint's own color is not drawn, but its transparency is.
-            color = (gradient.first and 0xFFFFFF) or (((gradient.first ushr 24) * paint.alpha + 127) / 255 shl 24)
+            color = (first and 0xFFFFFF) or (((first ushr 24) * paint.alpha + 127) / 255 shl 24)
         }
         if (tints) {
             val filter = paint.colorFilter

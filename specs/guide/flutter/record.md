@@ -137,6 +137,7 @@ By default:
 
 - What people type is masked in every input.
 - Text outside inputs is masked when it looks private: an email address, a card number or a phone number, or a widget whose [identifier](#identifiers) holds a word such as `password`, `card`, `email`, `phone` or `address`.
+- What is inside Flutter's own `SensitiveContent` widget is masked, when it says that its content is sensitive. Comes in the next release.
 - The device's model is left out. `includePii: true` puts it in on Android and iOS. The user's language is recorded with and without it.
 
 Masking happens in Dart, before an event leaves the recorder, so nothing that is masked reaches the app, the native SDKs or the backend.

@@ -5,6 +5,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart' show SnapshotPainter;
 
 import '../drawing/affine.dart';
 import '../drawing/blur.dart';
@@ -150,6 +151,7 @@ class ScreenContext extends ReadingContext with LayerPushes {
         maskMarker: maskMarker,
         unmaskMarker: unmaskMarker,
         flags: flags,
+        sensitive: facts?.sensitive ?? false,
       ),
       parent.scope,
     );
@@ -296,6 +298,10 @@ class ScreenContext extends ReadingContext with LayerPushes {
       // it in place of the one in the app's layers. What is inside it is painted without it.
       next.clipBase = screenCanvas.clipCount;
       paintInside(child.child, next, offset);
+    } else if (facts?.snapshot case final SnapshotPainter painter) {
+      // It may paint a picture of its child, as a page does while it opens or closes, and it
+      // makes that picture when it has none. Its painter paints the child itself just as well.
+      paintLive(child as RenderProxyBox, painter, next, offset);
     } else {
       paintObject(child, next, offset);
     }

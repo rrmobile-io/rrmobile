@@ -27,7 +27,10 @@ sealed interface WebContent {
         val html: Map<String, String>,
         val dark: Boolean,
         val javaScript: Boolean,
-    ) : WebContent
+    ) : WebContent {
+        /** Where [entry] is, for [WebViewState.load]. */
+        val address: String get() = BundledPages.PAGE_ORIGIN + BundledPages.path(entry, dark)
+    }
 }
 
 /** What the screen around a web view may ask of it, and what it is told. */
@@ -78,7 +81,7 @@ val webViewName: String = when (currentTarget) {
  * The target's own web view: a WebView on Android, a WKWebView on iOS, an `<iframe>` in a
  * browser. A plain web view: the SDK's `RRWebView` around it records its pages (sdk/WebViews.kt).
  * [content] is read when the web view is made, and a new one is made when it changes. With
- * [loadFirstPage] false a website is not opened until [WebViewState.load] asks for it, so that
+ * [loadFirstPage] false the first page is not opened until [WebViewState.load] asks for it, so that
  * the SDK can be handed the web view before its first page loads.
  */
 @Composable

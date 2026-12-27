@@ -108,8 +108,8 @@ final class UKUnstructuredSectionController: UKSectionController, UKCatalogSecti
         let row = UKElementRow(
             id: "PLC-10",
             title: "A real website",
-            note: "https://example.com, loaded from the network and recorded with rrweb like PLC-03. The page is not the "
-                + "app's: it comes from another server, with whatever that server sends. Its link opens iana.org, which the "
+            note: "https://www.rrmobile.io, loaded from the network and recorded with rrweb like PLC-03. The page is not the "
+                + "app's: it comes from another server, with whatever that server sends. Its GitHub links open github.com, which the "
                 + "app does not list, so from there the recording shows the web placeholder."
         )
         row.caption("WKWebView")
@@ -124,7 +124,7 @@ final class UKUnstructuredSectionController: UKSectionController, UKCatalogSecti
 
         row.caption("SFSafariViewController: Safari, over the app. The app sees nothing of the page")
         var configuration = UIButton.Configuration.bordered()
-        configuration.title = "Open example.com in Safari"
+        configuration.title = "Open rrmobile.io in Safari"
         configuration.image = UIImage(systemName: "safari")
         configuration.imagePadding = 6
         let safari = UIButton(configuration: configuration, primaryAction: UIAction { [weak self] _ in
@@ -236,10 +236,10 @@ final class UKPLCWebView: WKWebView, WKNavigationDelegate {
     }
 }
 
-/// The screen of PLC-10: example.com over the whole screen, with a line that says how far the page got.
+/// The screen of PLC-10: rrmobile.io over the whole screen, with a line that says how far the page got.
 final class UKPLCWebsiteController: UKDemoController {
     init() {
-        super.init(title: "example.com", id: "PLC-10-site")
+        super.init(title: "rrmobile.io", id: "PLC-10-site")
     }
 
     @available(*, unavailable)

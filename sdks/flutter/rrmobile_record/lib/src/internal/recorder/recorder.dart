@@ -117,6 +117,7 @@ class Recorder {
     )?
     before,
     bool Function(Node old, Node now)? reading,
+    void Function(bool shown)? sensitive,
   }) {
     if (_session != null) {
       report(const RRMobileError('a recording is already active'));
@@ -141,6 +142,7 @@ class Recorder {
           failed,
           before,
           reading,
+          sensitive: sensitive,
         ),
         idBase: idBase,
       );

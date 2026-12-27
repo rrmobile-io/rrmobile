@@ -53,7 +53,7 @@ RRWebView(
 - `onReady` is always called, with or without a recording. On the desktop and the web it is called at once. When no web view shows up within two seconds, it is called then, and `errorHandler` is told.
 - When `RRWebView` leaves the composition, the recording of its pages stops. With `enabled = false` it records none.
 - It takes a `modifier`.
-- On Android it finds the web view by its place on the screen. Where two web views lie over each other, hand each one over in Android code instead.
+- On Android it finds the web view by its place on the screen. Where two web views lie over each other, hand each one over in Android code instead. From the next release on, that is needed only where both come up at the same time.
 
 ## In the code of each platform
 

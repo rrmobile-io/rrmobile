@@ -17,8 +17,8 @@ extension Guests {
     }
   }
 
-  /// A web view the guest had recorded before it named it (feature spec 012, rule 52): no wireframe
-  /// of the guest's stands for it yet.
+  /// A web view the guest had recorded before it named it (feature spec 012, rule 52), or one it named
+  /// before and does not name now (rule 43): no wireframe of the guest's stands for it.
   final class Prepared {
     weak var view: WKWebView?
     let options: WebViewOptions
@@ -116,9 +116,21 @@ extension Guests {
       prepared.view === view, prepared.options == options
     {
       web.handle = prepared.handle
+      WebViewRegistry.shared.resume(view)
     } else {
       web.handle = WebViewRegistry.shared.record(view, options: options)
     }
+  }
+
+  /// The guest no longer names `web`, as when another page covers it. Its page is paused and not let
+  /// go: a page that is loaded could not be recorded again until it loads anew (rule 43).
+  func putAside(_ web: Web, of guest: Guest) {
+    guard let view = web.view, let handle = web.handle, let options = web.native.web else {
+      return stop(web)
+    }
+    WebViewRegistry.shared.pause(view)
+    webIds.removeObject(forKey: view)
+    guest.prepared[ObjectIdentifier(view)] = Prepared(view: view, options: options, handle: handle)
   }
 
   func stop(_ web: Web) {

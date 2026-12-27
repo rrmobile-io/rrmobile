@@ -47,6 +47,8 @@ import { RRImageUrl } from "@rrmobile/react-native-record";
 - An icon of a vector icon library, such as `@expo/vector-icons` or `react-native-vector-icons`, as a drawing of its shape in its color. Such an icon is a letter of an icon font, which the replay does not have, so the SDK records the letter's outline. A masked icon stays a masked text.
 - Views clipped as they were on the screen.
 - Backgrounds, gradients, borders, rounded corners and outlines, a border whose sides differ included.
+- On Android, the shapes and icons of `react-native-svg`, as drawings in their colors. A shape with a gradient has its first color, and the letters of a text inside the drawing are left out.
+- The gradients of `react-native-linear-gradient` and `expo-linear-gradient`, with their colors and their direction.
 - A `boxShadow` outside its box, with its color, its offset, its blur and its spread.
 - An `<Image>` from the web, React Native's or expo-image's, as the picture at its URL, loaded by the browser that plays the replay. A picture of the app's own, such as a `require('./bag.png')`, is a placeholder with its box.
 

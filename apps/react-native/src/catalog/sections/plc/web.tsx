@@ -68,7 +68,7 @@ export function WebsiteRow() {
     <Element
       id="PLC-10"
       title="A real website"
-      note="https://example.com, loaded from the network. The page is not the app's: it comes from another server, with whatever that server sends."
+      note="https://www.rrmobile.io, loaded from the network and recorded with rrweb like PLC-03. The page is not the app's: it comes from another server, with whatever that server sends."
     >
       <View
         style={[

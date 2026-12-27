@@ -2,7 +2,7 @@ package io.rrmobile.android.internal.recorder
 
 import android.webkit.WebView
 import io.rrmobile.android.RecordOptions
-import io.rrmobile.android.internal.Guests
+import io.rrmobile.android.internal.GuestWebs
 import io.rrmobile.android.internal.IdRegistry
 import io.rrmobile.android.internal.events.Pipeline
 import io.rrmobile.android.internal.web.WebPageOptions
@@ -36,7 +36,7 @@ internal class WebEvents(
     }
 
     /** The wireframe a web view's page events belong to: the guest's, for a web view inside what a guest shows (feature spec 012, rule 42). */
-    private fun webId(webView: WebView): Number = Guests.webId(webView) ?: ids.of(webView)
+    private fun webId(webView: WebView): Number = GuestWebs.webId(webView) ?: ids.of(webView)
 
     /** A web page event: a plugin event, which does not count towards a checkout (specs/format/events.md#web-pages). */
     private fun web(

@@ -125,6 +125,11 @@ Flutter draws every screen itself, so no native SDK can record one: to Android a
 57. The [privacy](/api/privacy) rules hold as on every platform: block, ignore, mask and unmask by marker, by selector, by keyword and by pattern, and the order in which they win.
 58. A marker and an identifier belong to the first render object that the widget's element or an element inside it holds.
 59. A blocked render object is a placeholder labelled `blocked`, and is not painted: its painting code is not run.
+60. What is inside a `SensitiveContent` whose `sensitivity` is `sensitive` is masked, on every platform, as if `RRMask` were around it. `RRUnmask` inside it wins, as inside a mask. Nothing outside it is masked for it, though Flutter then marks its whole view on Android ([feature spec 012](/feature-specs/012-flutter-on-android-and-ios), rule 55).
+
+### Pages that open and close
+
+61. A `SnapshotWidget`, with which Material moves a page while a route opens or closes, draws a picture of its child in place of the child. The SDK MUST read the child as it is drawn without the picture, through the widget's own painter, and MUST NOT have the widget make its picture.
 
 ## Format and API
 
@@ -181,3 +186,5 @@ Each check maps to a conformance scenario.
 - [ ] Given a render object whose `paint` throws, the SDK emits the rest of the screen and reports nothing.
 - [ ] After any reading, the app's layer tree is what it was, and the next frame draws as it would have.
 - [ ] Given an app that imports Material only from `package:flutter/material.dart`, and one that imports it only from `material_ui`, the SDK emits the same wireframes for the same screen.
+- [ ] Given a route that opens with Material's page transition, each reading on the way holds the widgets of the two pages and no image in place of a page.
+- [ ] Given a `SensitiveContent` around one text and another text beside it, the first is masked and the second is not.

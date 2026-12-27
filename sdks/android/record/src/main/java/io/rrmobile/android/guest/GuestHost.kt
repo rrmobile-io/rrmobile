@@ -2,6 +2,8 @@ package io.rrmobile.android.guest
 
 import android.view.View
 import io.rrmobile.android.WebViewOptions
+import io.rrmobile.android.internal.GuestSensitiveMark
+import io.rrmobile.android.internal.GuestWebs
 import io.rrmobile.android.internal.Guests
 
 /**
@@ -58,14 +60,21 @@ public class Guest internal constructor(
     @Volatile
     internal var left = false
 
+    /** What [setSensitiveContent] said last. */
+    @Volatile
+    internal var sensitiveContent = false
+
+    /** Whether a mark on [view] as sensitive is the toolkit's own. Main thread. */
+    internal val sensitiveMark = GuestSensitiveMark()
+
     /** The native views inside what the guest shows, as the guest last named them. Main thread. */
     internal var natives: List<GuestNativeView> = emptyList()
 
     /** The web views among [natives] whose pages are recorded, by the ID of their wireframe. Main thread. */
-    internal val webs = HashMap<Long, Guests.Web>()
+    internal val webs = HashMap<Long, GuestWebs.Web>()
 
-    /** The web views the guest prepared, which it has not named among [natives] yet. Main thread. */
-    internal val prepared = java.util.WeakHashMap<android.webkit.WebView, Guests.Prepared>()
+    /** The web views the guest prepared and has not named among [natives] yet, or no longer names. Main thread. */
+    internal val prepared = java.util.WeakHashMap<android.webkit.WebView, GuestWebs.Prepared>()
 
     /** The options that are data of the active recording, or null when none is active. Main thread. */
     public val recording: Map<String, Any?>? get() = Guests.options()
@@ -113,10 +122,20 @@ public class Guest internal constructor(
     public fun prepareWebView(
         view: View,
         options: WebViewOptions,
-    ): Boolean = Guests.prepareWebView(this, view, options)
+    ): Boolean = GuestWebs.prepareWebView(this, view, options)
 
     /** Main thread. The guest no longer shows the web view inside [view], which it prepared and has not named. */
-    public fun forgetWebView(view: View): Unit = Guests.forgetWebView(this, view)
+    public fun forgetWebView(view: View): Unit = GuestWebs.forgetWebView(this, view)
+
+    /**
+     * Any thread. True while what the guest shows holds content for which its toolkit marks the
+     * whole of the guest's view as sensitive (`View.setContentSensitivity`), as Flutter does for
+     * its `SensitiveContent` widget. The guest masks that content itself, so the mark does not
+     * hide the rest of what it shows (rule 55). A mark the app put on the view before still does.
+     */
+    public fun setSensitiveContent(shown: Boolean) {
+        sensitiveContent = shown
+    }
 
     /** Any thread. What a record plugin that runs in the guest observed (rule 26). */
     public fun plugin(

@@ -77,14 +77,27 @@ final class Guests: @unchecked Sendable {
   func setNativeViews(_ views: [GuestNativeView], of guest: Guest) {
     guard !locked({ guest.left }) else { return }
     guest.natives = views
-    // The pages of a web view that is no longer named, or named with other options, are no longer
-    // recorded (feature spec 012, rule 43).
     var named: [Int: GuestNativeView] = [:]
-    for view in views where view.web != nil { named[view.id] = view }
+    for view in views {
+      if view.web != nil {
+        named[view.id] = view
+      } else if !guest.prepared.isEmpty {
+        // The marker around it is gone: a web view like any other (feature spec 012, rule 44).
+        forgetWebView(in: view.view, of: guest)
+      }
+    }
     for (id, web) in guest.webs {
       if let now = named[id], now.view === web.native.view, now.web == web.native.web { continue }
-      stop(web)
       guest.webs[id] = nil
+      // Named with other options, or with no marker around it any more: this recording of its pages
+      // is over.
+      if let again = views.first(where: { $0.view === web.native.view }),
+        again.web != web.native.web
+      {
+        stop(web)
+      } else {
+        putAside(web, of: guest)
+      }
     }
     let now = CACurrentMediaTime()
     for (id, view) in named where guest.webs[id] == nil {

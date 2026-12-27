@@ -76,7 +76,37 @@ final class WebViewRegistry {
 
   /// Whether the pages of a web view are recorded: it is a `web` wireframe.
   func isRecorded(_ webView: WKWebView) -> Bool {
-    entry(for: webView) != nil
+    entry(for: webView)?.paused == false
+  }
+
+  /// Stops the page of a web view and keeps the script in it, so that `resume` can start it again.
+  func pause(_ webView: WKWebView) {
+    guard let entry = entry(for: webView), !entry.paused else { return }
+    entry.paused = true
+    stopPage(entry)
+    if let recording { left(recording, entry) }
+    entry.reset()
+    changed()
+  }
+
+  /// Starts the page a web view shows now, which begins with a full snapshot of it.
+  func resume(_ webView: WKWebView) {
+    guard let entry = entry(for: webView), entry.paused else { return }
+    entry.paused = false
+    startPage(entry)
+    changed()
+  }
+
+  func startPage(_ entry: Entry) {
+    guard let recording, !entry.paused, let top = entry.top else { return }
+    send(top, start(entry, in: recording))
+  }
+
+  /// Stops the page of an entry. Its frames wait for it to be started again.
+  private func stopPage(_ entry: Entry) {
+    for frame in [entry.top].compactMap({ $0 }) + entry.frames { send(frame, WebPageOptions.stop) }
+    entry.waiting += entry.frames
+    entry.frames = []
   }
 
   /// The recorded web views that are alive.
@@ -116,7 +146,7 @@ final class WebViewRegistry {
     sweep()
     for entry in entries {
       entry.reset()
-      if let top = entry.top { send(top, start(entry, in: recording)) }
+      startPage(entry)
     }
   }
 
@@ -125,10 +155,7 @@ final class WebViewRegistry {
     guard self.recording === recording else { return }
     self.recording = nil
     for entry in entries {
-      if let top = entry.top { send(top, WebPageOptions.stop) }
-      for frame in entry.frames { send(frame, WebPageOptions.stop) }
-      entry.waiting += entry.frames
-      entry.frames = []
+      stopPage(entry)
       entry.reset()
     }
   }
@@ -138,7 +165,7 @@ final class WebViewRegistry {
   /// reading said, or is not blocked when none has.
   func afterRead(_ recording: Recorder.Session, found: [ObjectIdentifier: Bool]) {
     guard self.recording === recording else { return }
-    for entry in entries {
+    for entry in entries where !entry.paused {
       guard let webView = entry.webView else { continue }
       // A guest has not said yet which wireframe the web view is (feature spec 012, rule 53).
       if found[ObjectIdentifier(webView)] == nil, entry.blocked == nil, Guests.shared.holds(webView)

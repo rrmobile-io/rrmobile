@@ -106,6 +106,20 @@ React Native draws its screens with Android Views and UIKit views, which the nat
 
 28. A vector icon library, such as `@expo/vector-icons` or `react-native-vector-icons`, shows an icon as a `<Text>` with one letter of an icon font. Such a text MUST be recorded as a drawing of the letter's outline, in its color, on both platforms: [Android Views](/feature-specs/007-android-views), rule 44, and [UIKit](/feature-specs/009-uikit), rule 34. The SDKs know the text by its characters, not by the library or the font, and MUST NOT depend on either.
 
+### Shapes of react-native-svg
+
+29. react-native-svg is a library, not a part of React Native, and most apps draw their icons with it. On Android its `com.horcrux.svg.SvgView` draws its shapes into a bitmap of its own and gives Android that, so its `onDraw` says nothing about them. The SDK MUST run the method that fills the bitmap, `drawChildren(Canvas)`, into its own canvas, which writes the shapes down and draws nothing ([feature spec 007](/feature-specs/007-android-views), rule 29), and record them as one drawing with the view's box. A shape with a gradient is recorded in the gradient's first color, which the SDK reads from the library where Android does not let it read the shader. The SDK MUST leave the canvas the library keeps, `mCanvas`, as it was.
+30. The letters of a text inside such a view are drawn as shapes. The SDK MUST NOT record them, since a text recorded as a shape could not be masked: it knows them by the path each `TSpanView` keeps, and leaves out what is drawn with that path. When a text makes its path anew while the library draws, or when the library mixes a layer in another way than over what is below it, as it does for a mask, the view is a placeholder labelled `drawing`.
+31. The library keeps its bitmap, `mBitmap`, until something changes. The SDK MUST read the shapes once for each bitmap and keep what it read, however often the screen is read. After three failures it does not run the library's code for that view again.
+
+### Gradients of react-native-linear-gradient and expo-linear-gradient
+
+32. The view of each library fills itself with a gradient that the native SDKs cannot read from what is drawn. The SDKs MUST find it by its class name, read what the app gave it and record it as a view with a `backgroundGradient`, and MUST NOT depend on either library.
+    - On Android the classes are `com.BV.LinearGradient.LinearGradientView` and `expo.modules.lineargradient.LinearGradientView`. The fields are `mColors`, `mLocations`, `mStartPoint` and `mEndPoint`, or `mStartPos` and `mEndPos`, and `mBorderRadii`, which gives the view its `borderRadius`.
+    - On iOS it is the view's layer, a `BVLinearGradientLayer`, read by key, or an `ExpoLinearGradient.LinearGradientLayer`, read with `Mirror`. The properties are `colors`, `locations`, `startPoint` and `endPoint`. The corners are the layer's own.
+    - Colors with no places are spread evenly.
+33. With `useAngle`, react-native-linear-gradient gives an angle in degrees, clockwise from a gradient that runs up, and a middle. The gradient's line goes through the middle and is as long as makes the first and the last color meet the corners of the view, as in CSS. A gradient that cannot be read, such as one with fewer than two colors, leaves the view to the native rules.
+
 ## Format and API
 
 - [React Native](/platforms/react-native): the identifiers and the markers.
@@ -131,6 +145,8 @@ React Native draws its screens with Android Views and UIKit views, which the nat
 - A release of React Native that renames the fields of its shadow drawable, or an app that shrinks its code with R8 and renames them, records a blurred shadow as its hard shape on Android (rule 1).
 - React Native's border layer is told by its place: a plain `CALayer` with a picture, just above the background layer, at a `zPosition` of -1023. A release of React Native that moves it records the border as a picture again.
 - A `testID` and a `nativeID` that are equal are one identifier.
+- A release of react-native-svg or of a gradient library that renames what rules 29 to 33 read, or an app that shrinks its code and renames it, records the view by the native rules. react-native-svg keeps its own names, and the Android SDK's keep rules hold those of the gradient views.
+- A group inside an `<Svg>` that has an opacity of its own, a picture, and a shape with a filter are left out of its drawing: the library draws each into another bitmap first.
 
 ## Out of scope
 
@@ -139,7 +155,8 @@ React Native draws its screens with Android Views and UIKit views, which the nat
 - React Native's other effects that draw with a mask filter on Android, such as `filter: blur`.
 - The URL of a picture of the app's own, such as a resource, a file of the app or one from the development server's bundle in a release build: it is not an http or https address, and the image is recorded with its box only.
 - Dashed and dotted borders and outlines, on both platforms: they are recorded solid.
-- Views of libraries for React Native, such as Skia's canvas or a video player. They are read by the native rules.
+- Views of libraries for React Native that no rule names, such as Skia's canvas or a video player. They are read by the native rules.
+- The shapes of react-native-svg on iOS, where its view is a placeholder labelled `drawing`.
 - The URL of a picture of any image library but expo-image. `<RRImageUrl>` gives such a picture its URL ([React Native](/platforms/react-native#image-urls), rule 4).
 
 ## Acceptance checks
@@ -175,3 +192,6 @@ React Native draws its screens with Android Views and UIKit views, which the nat
 - [ ] Given a view with `backgroundImage: 'linear-gradient(…)'` and a radius of 12 on iOS, the SDK emits a view with a `backgroundGradient` and `borderRadius` 12, and no image.
 - [ ] Given a view with `backfaceVisibility: 'hidden'` turned by `rotateY: '180deg'` on iOS, it is not recorded; turned back, it is.
 - [ ] Given a list on iOS that recycles its rows while it scrolls, a row given to another element gets a new wireframe ID.
+- [ ] Given an `<Svg>` with a circle and a line on Android, the SDK emits one image whose `vector` has two paths, and runs the library's drawing code once until the library draws again.
+- [ ] Given an `<Svg>` with a rectangle and a `<Text>` on Android, the drawing holds the rectangle and no letters.
+- [ ] Given a gradient of react-native-linear-gradient and one of expo-linear-gradient, on Android and on iOS, the SDK emits a view with a `backgroundGradient` that has the app's colors, places and direction, and no placeholder.

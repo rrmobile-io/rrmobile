@@ -850,6 +850,121 @@ void main() {
     expect(ofType(root, 'image'), isEmpty);
   });
 
+  testWidgets('a page is read as its widgets while it opens and closes', (
+    WidgetTester tester,
+  ) async {
+    final GlobalKey<NavigatorState> navigator = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: navigator,
+        debugShowCheckedModeBanner: false,
+        // Paints a picture of each page while it moves.
+        theme: ThemeData(
+          pageTransitionsTheme: const PageTransitionsTheme(
+            builders: <TargetPlatform, PageTransitionsBuilder>{
+              TargetPlatform.android: ZoomPageTransitionsBuilder(),
+            },
+          ),
+        ),
+        home: const Scaffold(body: Text('First page')),
+      ),
+    );
+    final TestReader reader = TestReader();
+    Set<Object?> texts(Map<String, Object?> root) => <Object?>{
+      for (final Map<String, Object?> text in ofType(root, 'text'))
+        text['text'],
+    };
+    // While pages move, both are there as what they show and never as a picture. A page that is
+    // still all transparent is left out.
+    final Set<Object?> seen = <Object?>{};
+    void moving() {
+      final Map<String, Object?> root = reader.read(tester);
+      expect(ofType(root, 'image'), isEmpty);
+      seen.addAll(texts(root));
+    }
+
+    navigator.currentState!.push(
+      MaterialPageRoute<void>(
+        builder: (_) => const Scaffold(body: Text('Second page')),
+      ),
+    );
+    await tester.pump();
+    for (int frame = 0; frame < 5; frame++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      moving();
+    }
+    expect(seen, <Object?>{'First page', 'Second page'});
+    await tester.pumpAndSettle();
+    expect(texts(reader.read(tester)), <Object?>{'Second page'});
+    seen.clear();
+    navigator.currentState!.pop();
+    await tester.pump();
+    for (int frame = 0; frame < 5; frame++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      moving();
+    }
+    expect(seen, <Object?>{'First page', 'Second page'});
+    await tester.pumpAndSettle();
+    expect(texts(reader.read(tester)), <Object?>{'First page'});
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('what is inside SensitiveContent is masked, and nothing else', (
+    WidgetTester tester,
+  ) async {
+    // It shows its child once the platform has answered.
+    const MethodChannel channel = MethodChannel('flutter/sensitivecontent');
+    final TestDefaultBinaryMessenger messenger =
+        tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (_) async => false);
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    Widget card(ContentSensitivity sensitivity, Widget child) =>
+        SensitiveContent(sensitivity: sensitivity, child: child);
+    await tester.pumpWidget(
+      screen(
+        Column(
+          children: <Widget>[
+            const Text('Beside it'),
+            card(ContentSensitivity.sensitive, const Text('Card number')),
+            card(ContentSensitivity.autoSensitive, const Text('By itself')),
+            card(ContentSensitivity.notSensitive, const Text('Not at all')),
+            // The marker decides, on the widget itself and inside it.
+            RRUnmask(
+              child: card(ContentSensitivity.sensitive, const Text('Shown')),
+            ),
+            card(
+              ContentSensitivity.sensitive,
+              const RRUnmask(child: Text('Shown too')),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final TestReader reader = TestReader();
+    expect(
+      <Object?>[
+        for (final Map<String, Object?> text in ofType(
+          reader.read(tester),
+          'text',
+        ))
+          text['text'],
+      ],
+      <Object?>[
+        'Beside it',
+        '**** ******',
+        'By itself',
+        'Not at all',
+        'Shown',
+        'Shown too',
+      ],
+    );
+    expect(reader.reader.scan.sensitive, isTrue);
+    await tester.pumpWidget(screen(const Text('Beside it')));
+    reader.read(tester);
+    expect(reader.reader.scan.sensitive, isFalse);
+  });
+
   testWidgets('a string key is an identifier that selectors match', (
     WidgetTester tester,
   ) async {
