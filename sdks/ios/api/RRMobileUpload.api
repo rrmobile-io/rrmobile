@@ -1,0 +1,94 @@
+@_spi(Face) @_inheritsConvenienceInitializers @objc(RRMobileUploadFaceImpl) final public class UploaderFaceImpl : ObjectiveC.NSObject, RRMobileUpload.UploaderFace {
+  @_spi(Face) public static let number: Swift.Int
+  @_spi(Face) @objc override dynamic public init()
+  @_spi(Face) @objc final public var face: Swift.Int {
+    @_spi(Face) @objc get
+  }
+  @_spi(Face) @objc final public var version: Swift.String {
+    @_spi(Face) @objc get
+  }
+  @_spi(Face) @objc final public func start(_ options: [Swift.String : Any], process: (([Swift.String : Any]) -> [Swift.String : Any]?)?, emit: (([Swift.String : Any], Swift.Bool, Foundation.NSNumber?) -> Swift.Void)?, error: ((Swift.String) -> Swift.Void)?)
+  @_spi(Face) @objc final public func stop(_ resetRecordingId: Swift.Bool)
+  @_spi(Face) @objc final public func recordingId() -> Swift.String
+  @_spi(Face) @objc final public func addCustomEvent(_ tag: Swift.String, payload: Any?)
+  @_spi(Face) @objc final public func addAnnotation(_ type: Swift.String, text: Swift.String?)
+  @_spi(Face) @objc final public func addMeta(_ payload: [Swift.String : Any])
+  @_spi(Face) @objc final public func addPageviewMeta(_ payload: [Swift.String : Any])
+  @_spi(Face) public static func options(_ map: [Swift.String : Any], emit: (([Swift.String : Any], Swift.Bool, Foundation.NSNumber?) -> Swift.Void)?, error: ((Swift.String) -> Swift.Void)?) -> RRMobileUpload.UploadOptions
+  @_spi(Face) @objc deinit
+}
+@_spi(Face) @objc(RRMobileUploadFace) public protocol UploaderFace : ObjectiveC.NSObjectProtocol {
+  @_spi(Face) @objc var face: Swift.Int { get }
+  @_spi(Face) @objc var version: Swift.String { get }
+  @_spi(Face) @objc func start(_ options: [Swift.String : Any], process: (([Swift.String : Any]) -> [Swift.String : Any]?)?, emit: (([Swift.String : Any], Swift.Bool, Foundation.NSNumber?) -> Swift.Void)?, error: ((Swift.String) -> Swift.Void)?)
+  @_spi(Face) @objc func stop(_ resetRecordingId: Swift.Bool)
+  @_spi(Face) @objc func recordingId() -> Swift.String
+  @_spi(Face) @objc func addCustomEvent(_ tag: Swift.String, payload: Any?)
+  @_spi(Face) @objc func addAnnotation(_ type: Swift.String, text: Swift.String?)
+  @_spi(Face) @objc func addMeta(_ payload: [Swift.String : Any])
+  @_spi(Face) @objc func addPageviewMeta(_ payload: [Swift.String : Any])
+}
+extension RRMobileUpload.AllowedRedirects : Swift.Hashable {}
+public enum AllowedRedirects : Swift.Sendable, Swift.Equatable {
+  case any
+  case sameHost
+  case none
+  public static func == (a: RRMobileUpload.AllowedRedirects, b: RRMobileUpload.AllowedRedirects) -> Swift.Bool
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+public enum MetaValue : Swift.Sendable, Swift.Equatable, Swift.ExpressibleByStringLiteral, Swift.ExpressibleByIntegerLiteral, Swift.ExpressibleByFloatLiteral, Swift.ExpressibleByBooleanLiteral {
+  case string(Swift.String)
+  case number(Swift.Double)
+  case bool(Swift.Bool)
+  public init(stringLiteral value: Swift.String)
+  public init(integerLiteral value: Swift.Int)
+  public init(floatLiteral value: Swift.Double)
+  public init(booleanLiteral value: Swift.Bool)
+  public static func == (a: RRMobileUpload.MetaValue, b: RRMobileUpload.MetaValue) -> Swift.Bool
+  public typealias BooleanLiteralType = Swift.Bool
+  public typealias ExtendedGraphemeClusterLiteralType = Swift.String
+  public typealias FloatLiteralType = Swift.Double
+  public typealias IntegerLiteralType = Swift.Int
+  public typealias StringLiteralType = Swift.String
+  public typealias UnicodeScalarLiteralType = Swift.String
+}
+public enum RRMobileUpload {
+  public static let version: Swift.String
+  @_Concurrency.MainActor public static func start(_ options: RRMobileUpload.UploadOptions)
+  public static func stop(resetRecordingId: Swift.Bool)
+  public static func getRecordingId() -> Swift.String
+  public static func addCustomEvent(_ tag: Swift.String, payload: RRMobileRecord.JSONValue = .null)
+  public static func addAnnotation(_ annotation: RRMobileRecord.Annotation)
+  public static func addMeta(_ payload: [Swift.String : RRMobileUpload.MetaValue])
+  public static func addPageviewMeta(_ payload: [Swift.String : RRMobileUpload.MetaValue])
+}
+public enum RRMobileUploadError : Swift.Error, Swift.Sendable, Swift.Equatable, Swift.CustomStringConvertible {
+  case notOnMainThread
+  case invalidOption(Swift.String)
+  case queueFull(maxQueueBytes: Swift.Int)
+  public var description: Swift.String {
+    get
+  }
+  public static func == (a: RRMobileUpload.RRMobileUploadError, b: RRMobileUpload.RRMobileUploadError) -> Swift.Bool
+}
+public struct UploadOptions : @unchecked Swift.Sendable {
+  public var serverUrl: Swift.String
+  public var publicApiKey: Swift.String
+  public var meta: [Swift.String : RRMobileUpload.MetaValue]
+  public var sessionTimeout: Swift.Int
+  public var maxQueueBytes: Swift.Int
+  public var sendInterval: Swift.Int
+  public var maxRetryInterval: Swift.Int
+  public var requestTimeout: Swift.Int
+  public var maxRequestBytes: Swift.Int
+  public var maxSocketMessageBytes: Swift.Int
+  public var allowedRedirects: RRMobileUpload.AllowedRedirects
+  public var record: RRMobileRecord.RecordOptions
+  public var emit: (@Sendable (_ event: RRMobileRecord.Event, _ isCheckout: Swift.Bool, _ sequenceId: Swift.Int64?) -> Swift.Void)?
+  public init(serverUrl: Swift.String, publicApiKey: Swift.String, meta: [Swift.String : RRMobileUpload.MetaValue] = [:], sessionTimeout: Swift.Int = 30 * 60 * 1000, maxQueueBytes: Swift.Int = 10_000_000, sendInterval: Swift.Int = 5_000, maxRetryInterval: Swift.Int = 60_000, requestTimeout: Swift.Int = 30_000, maxRequestBytes: Swift.Int = 65_000, maxSocketMessageBytes: Swift.Int = 1_000_000, allowedRedirects: RRMobileUpload.AllowedRedirects = .any, record: RRMobileRecord.RecordOptions = RecordOptions(), emit: (@Sendable (_ event: RRMobileRecord.Event, _ isCheckout: Swift.Bool, _ sequenceId: Swift.Int64?) -> Swift.Void)? = nil)
+  public static func from(_ settings: Swift.String, base: RRMobileUpload.UploadOptions) -> RRMobileUpload.UploadOptions
+  public static func from(_ settings: [Swift.String : Any], base: RRMobileUpload.UploadOptions) -> RRMobileUpload.UploadOptions
+}

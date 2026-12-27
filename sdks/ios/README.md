@@ -155,6 +155,16 @@ xcrun swift-format lint --strict --recursive --parallel Package.swift sdks/ios
 
 It also reports a few things it does not fix itself, such as `forEach` where a `for` loop would do. The workflow uses Xcode 26.6. An older Xcode can put an import that begins with `@_spi` in another place. `pnpm lint:changed`, which also runs before every commit, picks Xcode 26.6 by itself when it is installed.
 
+## The public API
+
+What an app can call is written in `api/`, in a file for each product. `scripts/check-api.sh` fails when the code no longer matches, and the `ios-tests` workflow runs it. It takes about 10 seconds and needs no simulator. After a change that is meant, write the files again and commit them with it:
+
+```sh
+sdks/ios/scripts/check-api.sh --update
+```
+
+A file is the interface the Swift compiler writes for the module, default values included, with its declarations sorted, so moving one to another file changes nothing. What is marked `@_spi` is in the files too, although it is not API for apps: the Flutter, React Native and Kotlin Multiplatform SDKs call it and are released apart from this one, so a change there can break them. The script uses Xcode 26.6, as the workflow does, when it is installed. Another version can write some lines in another way.
+
 ## Release
 
 A release is a plain version tag on `main`, such as `0.1.0` ([decision 0026](../../specs/architecture/decisions/0026-ios-names-and-releases.md)). Swift Package Manager reads the tag as soon as it is pushed, and nothing can take it back, so a release goes in this order:
@@ -275,7 +285,9 @@ Sources/RRMobileUpload/
     Addresses.swift       the two addresses of a recording
 Tests/RRMobileRecordTests/  the recorder's unit tests
 Tests/RRMobileUploadTests/  the uploader's unit tests
+api/                    what an app can call, a file for each product
 scripts/
+  check-api.sh            compares the public API with the files in api/, as CI does
   test.sh                 runs the unit tests on an iPhone simulator, as CI does
   build-xcframeworks.sh   builds the two XCFrameworks, as a release does
 ```

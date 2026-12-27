@@ -1,0 +1,425 @@
+@_Concurrency.MainActor @preconcurrency public struct RecordedWebView : SwiftUI.UIViewRepresentable {
+  @_Concurrency.MainActor @preconcurrency public init(options: RRMobileRecord.WebViewOptions, factory: @escaping @_Concurrency.MainActor () -> WebKit.WKWebView = { WKWebView(frame: .zero, configuration: WKWebViewConfiguration()) }, onCreated: @escaping @_Concurrency.MainActor (WebKit.WKWebView) -> Swift.Void = { _ in }, onRelease: @escaping @_Concurrency.MainActor (WebKit.WKWebView) -> Swift.Void = { _ in }, update: @escaping @_Concurrency.MainActor (WebKit.WKWebView) -> Swift.Void = { _ in })
+  @_hasMissingDesignatedInitializers final public class Coordinator {
+    @objc deinit
+  }
+  @_Concurrency.MainActor @preconcurrency public func makeCoordinator() -> RRMobileRecord.RecordedWebView.Coordinator
+  @_Concurrency.MainActor @preconcurrency public func makeUIView(context: RRMobileRecord.RecordedWebView.Context) -> WebKit.WKWebView
+  @_Concurrency.MainActor @preconcurrency public func updateUIView(_ webView: WebKit.WKWebView, context: RRMobileRecord.RecordedWebView.Context)
+  @_Concurrency.MainActor @preconcurrency public static func dismantleUIView(_ webView: WebKit.WKWebView, coordinator: RRMobileRecord.RecordedWebView.Coordinator)
+  public typealias Body = Swift.Never
+  public typealias UIViewType = WebKit.WKWebView
+}
+@_spi(Face) @_hasMissingDesignatedInitializers final public class SettingsReader {
+  @_spi(Face) public static func apply<Options>(text: Swift.String, to base: Options, errorHandler: (@Sendable (any Swift.Error) -> Swift.Void)?, _ change: (RRMobileRecord.SettingsReader) -> Options) -> Options
+  @_spi(Face) public static func apply<Options>(_ settings: [Swift.String : Any], to base: Options, errorHandler: (@Sendable (any Swift.Error) -> Swift.Void)?, _ change: (RRMobileRecord.SettingsReader) -> Options) -> Options
+  @_spi(Face) final public func read<Value>(_ name: Swift.String, _ expected: Swift.String, _ take: (Any) -> Value?) -> Value?
+  @_spi(Face) final public func bool(_ name: Swift.String) -> Swift.Bool?
+  @_spi(Face) final public func int(_ name: Swift.String) -> Swift.Int?
+  @_spi(Face) final public func word<Value>(_ name: Swift.String, _ words: [Swift.String : Value]) -> Value?
+  @_spi(Face) final public func inner(_ name: Swift.String) -> RRMobileRecord.SettingsReader?
+  @_spi(Face) final public func every<Value>(_ expected: Swift.String, _ take: (Any) -> Value?) -> [Swift.String : Value]
+  @_spi(Face) final public func reportOthers(appOnly: Swift.Set<Swift.String> = [])
+  @_spi(Face) @objc deinit
+}
+@_spi(Face) @_inheritsConvenienceInitializers @objc(RRMobileRecordFaceImpl) final public class RecorderFaceImpl : ObjectiveC.NSObject, RRMobileRecord.RecorderFace {
+  @_spi(Face) public static let number: Swift.Int
+  @_spi(Face) @objc override dynamic public init()
+  @_spi(Face) @objc final public var face: Swift.Int {
+    @_spi(Face) @objc get
+  }
+  @_spi(Face) @objc final public var version: Swift.String {
+    @_spi(Face) @objc get
+  }
+  @_spi(Face) @objc final public func record(_ options: [Swift.String : Any], process: (([Swift.String : Any]) -> [Swift.String : Any]?)?, emit: @escaping ([Swift.String : Any], Swift.Bool) -> Swift.Void, error: ((Swift.String) -> Swift.Void)?) -> (() -> Swift.Void)?
+  @_spi(Face) @objc final public func setScreenName(_ name: Swift.String)
+  @_spi(Face) @objc final public func addCustomEvent(_ tag: Swift.String, payload: Any?)
+  @_spi(Face) @objc final public func addAnnotation(_ type: Swift.String, text: Swift.String?)
+  @_spi(Face) @objc final public func takeFullSnapshot(_ isCheckout: Swift.Bool)
+  @_spi(Face) @objc final public func recordWebView(_ webView: Any, options: [Swift.String : Any]) -> () -> Swift.Void
+  @_spi(Face) @objc final public func join(_ traits: [Swift.String : Any], recordingChanged: @escaping ([Swift.String : Any]?) -> Swift.Void, treeWanted: @escaping () -> Swift.Void) -> any RRMobileRecord.GuestFace
+  @_spi(Face) @objc final public func starting(_ platform: Swift.String, appVersion: Swift.String?, appBuild: Swift.String?, start: () -> Swift.Void)
+  @_spi(Face) @objc deinit
+}
+@_spi(Face) @objc(RRMobileGuestFace) public protocol GuestFace : ObjectiveC.NSObjectProtocol {
+  @_spi(Face) @objc var idBase: Swift.Int { get }
+  @_spi(Face) @objc var recording: [Swift.String : Any]? { get }
+  @_spi(Face) @objc func setView(_ view: Any?)
+  @_spi(Face) @objc func tree(_ node: [Swift.String : Any]?, toolkit: Swift.String)
+  @_spi(Face) @objc func change(_ data: [Swift.String : Any])
+  @_spi(Face) @objc func setNativeViews(_ views: [[Swift.String : Any]])
+  @_spi(Face) @objc func plugin(_ name: Swift.String, payload: Any?)
+  @_spi(Face) @objc func leave()
+}
+@_spi(Face) @objc(RRMobileRecordFace) public protocol RecorderFace : ObjectiveC.NSObjectProtocol {
+  @_spi(Face) @objc var face: Swift.Int { get }
+  @_spi(Face) @objc var version: Swift.String { get }
+  @_spi(Face) @objc func record(_ options: [Swift.String : Any], process: (([Swift.String : Any]) -> [Swift.String : Any]?)?, emit: @escaping ([Swift.String : Any], Swift.Bool) -> Swift.Void, error: ((Swift.String) -> Swift.Void)?) -> (() -> Swift.Void)?
+  @_spi(Face) @objc func setScreenName(_ name: Swift.String)
+  @_spi(Face) @objc func addCustomEvent(_ tag: Swift.String, payload: Any?)
+  @_spi(Face) @objc func addAnnotation(_ type: Swift.String, text: Swift.String?)
+  @_spi(Face) @objc func takeFullSnapshot(_ isCheckout: Swift.Bool)
+  @_spi(Face) @objc func recordWebView(_ webView: Any, options: [Swift.String : Any]) -> () -> Swift.Void
+  @_spi(Face) @objc func join(_ traits: [Swift.String : Any], recordingChanged: @escaping ([Swift.String : Any]?) -> Swift.Void, treeWanted: @escaping () -> Swift.Void) -> any RRMobileRecord.GuestFace
+  @_spi(Face) @objc func starting(_ platform: Swift.String, appVersion: Swift.String?, appBuild: Swift.String?, start: () -> Swift.Void)
+}
+@_spi(Face) final public class FaceBlock<Block> : @unchecked Swift.Sendable {
+  @_spi(Face) final public let block: Block
+  @_spi(Face) public init(_ block: Block)
+  @_spi(Face) @objc deinit
+}
+@_spi(Face) public enum FaceValues {
+  @_spi(Face) public static func json(_ value: Any?) -> RRMobileRecord.JSONValue
+  @_spi(Face) public static func object(_ value: RRMobileRecord.JSONValue) -> Any
+  @_spi(Face) public static func objects(_ map: [Swift.String : Any]) -> [Swift.String : Any]
+  @_spi(Face) public static func event(_ event: RRMobileRecord.Event) -> [Swift.String : Any]
+  @_spi(Face) public static func event(_ map: [Swift.String : Any]) -> RRMobileRecord.Event?
+  @_spi(Face) public static func processor(_ block: @escaping ([Swift.String : Any]) -> [Swift.String : Any]?) -> RRMobileRecord.RecordPlugin
+  @_spi(Face) public static let processorName: Swift.String
+  @_spi(Face) public static func annotation(_ type: Swift.String, text: Swift.String?) -> RRMobileRecord.Annotation?
+  @_spi(Face) public static func webViewOptions(_ map: [Swift.String : Any]) -> RRMobileRecord.WebViewOptions
+  @_spi(Face) public static func recordOptions(_ map: [Swift.String : Any], error: ((Swift.String) -> Swift.Void)?) -> RRMobileRecord.RecordOptions
+  @_spi(Face) public static func int(_ value: Any?) -> Swift.Int?
+  @_spi(Face) public static func bool(_ value: Any?) -> Swift.Bool?
+  @_spi(Face) public static func isBool(_ number: Foundation.NSNumber) -> Swift.Bool
+}
+@_spi(Face) public enum RecordSettings {
+  @_spi(Face) public static func apply(_ settings: RRMobileRecord.SettingsReader, to base: RRMobileRecord.RecordOptions) -> RRMobileRecord.RecordOptions
+}
+@_spi(Guest) @_hasMissingDesignatedInitializers final public class Guest : @unchecked Swift.Sendable {
+  @_spi(Guest) final public let idBase: Swift.Int
+  @_spi(Guest) final public let traits: RRMobileRecord.GuestTraits
+  @_spi(Guest) final public var recording: [Swift.String : Any]? {
+    @_spi(Guest) get
+  }
+  @_spi(Guest) final public func setView(_ view: UIKit.UIView?)
+  @_spi(Guest) final public func tree(_ node: RRMobileRecord.JSONValue?, toolkit: Swift.String)
+  @_spi(Guest) final public func change(_ data: RRMobileRecord.JSONValue)
+  @_spi(Guest) final public func setNativeViews(_ views: [RRMobileRecord.GuestNativeView])
+  @_spi(Guest) final public func prepareWebView(in view: UIKit.UIView, options: RRMobileRecord.WebViewOptions) -> Swift.Bool
+  @_spi(Guest) final public func forgetWebView(in view: UIKit.UIView)
+  @_spi(Guest) final public func plugin(_ name: Swift.String, payload: RRMobileRecord.JSONValue)
+  @_spi(Guest) final public func leave()
+  @_spi(Guest) @objc deinit
+}
+@_spi(Guest) public enum GuestHost {
+  @_spi(Guest) public static func join(_ listener: any RRMobileRecord.GuestListener, traits: RRMobileRecord.GuestTraits = GuestTraits()) -> RRMobileRecord.Guest
+  @_spi(Guest) public static func starting<T>(platform: Swift.String, appVersion: Swift.String?, appBuild: Swift.String?, _ start: () -> T) -> T
+}
+@_spi(Guest) public protocol GuestListener : AnyObject {
+  @_spi(Guest) func recordingChanged(_ options: [Swift.String : Any]?)
+  @_spi(Guest) func treeWanted()
+}
+@_spi(Guest) public struct GuestNativeView {
+  @_spi(Guest) public let id: Swift.Int
+  @_spi(Guest) public let view: UIKit.UIView
+  @_spi(Guest) public let mask: Swift.Bool?
+  @_spi(Guest) public let ignore: Swift.Bool
+  @_spi(Guest) public let web: RRMobileRecord.WebViewOptions?
+  @_spi(Guest) public init(id: Swift.Int, view: UIKit.UIView, mask: Swift.Bool? = nil, ignore: Swift.Bool = false, web: RRMobileRecord.WebViewOptions? = nil)
+}
+@_spi(Guest) public struct GuestTraits : Swift.Sendable {
+  @_spi(Guest) public var label: Swift.String
+  @_spi(Guest) public var hostRecordsTouches: Swift.Bool
+  @_spi(Guest) public init(label: Swift.String = "flutter", hostRecordsTouches: Swift.Bool = false)
+}
+@_spi(ReactNative) extension UIKit.UIView {
+  @_spi(ReactNative) @_Concurrency.MainActor public func rrDrawnBox(_ box: RRMobileRecord.DrawnBox?)
+}
+@_spi(ReactNative) extension UIKit.UIView {
+  @_spi(ReactNative) @_Concurrency.MainActor public func rrDrawnParagraph(_ paragraph: RRMobileRecord.DrawnParagraph?)
+}
+@_spi(ReactNative) public struct DrawnBox : @unchecked Swift.Sendable, Swift.Equatable {
+  @_spi(ReactNative) public var backgroundColor: UIKit.UIColor?
+  @_spi(ReactNative) public var borderWidths: [CoreFoundation.CGFloat]
+  @_spi(ReactNative) public var borderColors: [UIKit.UIColor?]
+  @_spi(ReactNative) public var cornerRadii: [CoreFoundation.CGFloat]
+  @_spi(ReactNative) public var outlineWidth: CoreFoundation.CGFloat
+  @_spi(ReactNative) public var outlineColor: UIKit.UIColor?
+  @_spi(ReactNative) public var outlineOffset: CoreFoundation.CGFloat
+  @_spi(ReactNative) public var shadows: [RRMobileRecord.DrawnShadow]
+  @_spi(ReactNative) public var backgroundGradient: QuartzCore.CAGradientLayer?
+  @_spi(ReactNative) public init(backgroundColor: UIKit.UIColor?, borderWidths: [CoreFoundation.CGFloat], borderColors: [UIKit.UIColor?], cornerRadii: [CoreFoundation.CGFloat], outlineWidth: CoreFoundation.CGFloat, outlineColor: UIKit.UIColor?, outlineOffset: CoreFoundation.CGFloat, shadows: [RRMobileRecord.DrawnShadow] = [], backgroundGradient: QuartzCore.CAGradientLayer? = nil)
+  @_spi(ReactNative) public static func == (a: RRMobileRecord.DrawnBox, b: RRMobileRecord.DrawnBox) -> Swift.Bool
+}
+@_spi(ReactNative) public struct DrawnParagraph : Swift.Sendable, Swift.Equatable {
+  @_spi(ReactNative) public var lineLimit: Swift.Int
+  @_spi(ReactNative) public var truncation: UIKit.NSLineBreakMode
+  @_spi(ReactNative) public var shrinksToFit: Swift.Bool
+  @_spi(ReactNative) public var minimumFontSize: CoreFoundation.CGFloat?
+  @_spi(ReactNative) public var minimumFontScale: CoreFoundation.CGFloat?
+  @_spi(ReactNative) public init(lineLimit: Swift.Int, truncation: UIKit.NSLineBreakMode, shrinksToFit: Swift.Bool, minimumFontSize: CoreFoundation.CGFloat?, minimumFontScale: CoreFoundation.CGFloat?)
+  @_spi(ReactNative) public static func == (a: RRMobileRecord.DrawnParagraph, b: RRMobileRecord.DrawnParagraph) -> Swift.Bool
+}
+@_spi(ReactNative) public struct DrawnShadow : @unchecked Swift.Sendable, Swift.Equatable {
+  @_spi(ReactNative) public var color: UIKit.UIColor?
+  @_spi(ReactNative) public var offsetX: CoreFoundation.CGFloat
+  @_spi(ReactNative) public var offsetY: CoreFoundation.CGFloat
+  @_spi(ReactNative) public var blur: CoreFoundation.CGFloat
+  @_spi(ReactNative) public var spread: CoreFoundation.CGFloat
+  @_spi(ReactNative) public var inset: Swift.Bool
+  @_spi(ReactNative) public init(color: UIKit.UIColor?, offsetX: CoreFoundation.CGFloat, offsetY: CoreFoundation.CGFloat, blur: CoreFoundation.CGFloat, spread: CoreFoundation.CGFloat, inset: Swift.Bool)
+  @_spi(ReactNative) public static func == (a: RRMobileRecord.DrawnShadow, b: RRMobileRecord.DrawnShadow) -> Swift.Bool
+}
+@objc @_Concurrency.MainActor @preconcurrency open class RRWebView : WebKit.WKWebView {
+  @_Concurrency.MainActor @preconcurrency public init(frame: CoreFoundation.CGRect = .zero, configuration: WebKit.WKWebViewConfiguration = WKWebViewConfiguration(), options: RRMobileRecord.WebViewOptions)
+  @_Concurrency.MainActor @preconcurrency @objc required dynamic public init?(coder: Foundation.NSCoder)
+  @objc deinit
+}
+extension RRMobileRecord.InputKind : Swift.Equatable {}
+extension RRMobileRecord.InputKind : Swift.Hashable {}
+extension RRMobileRecord.InputKind : Swift.RawRepresentable {}
+extension RRMobileRecord.InputSampling : Swift.Equatable {}
+extension RRMobileRecord.InputSampling : Swift.Hashable {}
+extension RRMobileRecord.JSONValue : Swift.Encodable {
+  public func encode(to encoder: any Swift.Encoder) throws
+}
+extension RRMobileRecord.JSONValue : Swift.ExpressibleByStringLiteral, Swift.ExpressibleByIntegerLiteral, Swift.ExpressibleByFloatLiteral, Swift.ExpressibleByBooleanLiteral, Swift.ExpressibleByArrayLiteral, Swift.ExpressibleByDictionaryLiteral, Swift.ExpressibleByNilLiteral {
+  public init(stringLiteral value: Swift.String)
+  public init(integerLiteral value: Swift.Int)
+  public init(floatLiteral value: Swift.Double)
+  public init(booleanLiteral value: Swift.Bool)
+  public init(arrayLiteral elements: RRMobileRecord.JSONValue...)
+  public init(dictionaryLiteral elements: (Swift.String, RRMobileRecord.JSONValue)...)
+  public init(nilLiteral: ())
+  public typealias ArrayLiteralElement = RRMobileRecord.JSONValue
+  public typealias BooleanLiteralType = Swift.Bool
+  public typealias ExtendedGraphemeClusterLiteralType = Swift.String
+  public typealias FloatLiteralType = Swift.Double
+  public typealias IntegerLiteralType = Swift.Int
+  public typealias Key = Swift.String
+  public typealias StringLiteralType = Swift.String
+  public typealias UnicodeScalarLiteralType = Swift.String
+  public typealias Value = RRMobileRecord.JSONValue
+}
+extension RRMobileRecord.JSONValue {
+  public func json() -> Swift.String
+}
+extension RRMobileRecord.RRMobile {
+  @discardableResult
+  @_Concurrency.MainActor public static func recordWebView(_ webView: WebKit.WKWebView, options: RRMobileRecord.WebViewOptions) -> RRMobileRecord.WebViewHandle
+}
+extension RRMobileRecord.RecordedWebView : Swift.Sendable {}
+extension RRMobileRecord.TouchInteraction : Swift.RawRepresentable {}
+extension RRMobileRecord.ViewInfo.Kind : Swift.Equatable {}
+extension RRMobileRecord.ViewInfo.Kind : Swift.Hashable {}
+extension RRMobileRecord.ViewInfo.Kind : Swift.RawRepresentable {}
+extension SwiftUICore.View {
+  @_Concurrency.MainActor @preconcurrency public func rrBlock() -> some SwiftUICore.View
+  @_Concurrency.MainActor @preconcurrency public func rrIgnore() -> some SwiftUICore.View
+  @_Concurrency.MainActor @preconcurrency public func rrMask() -> some SwiftUICore.View
+  @_Concurrency.MainActor @preconcurrency public func rrUnmask() -> some SwiftUICore.View
+  @_Concurrency.MainActor @preconcurrency public func rrIdentifier(_ identifier: Swift.String) -> some SwiftUICore.View
+  @_Concurrency.MainActor @preconcurrency public func rrImageUrl(_ url: Foundation.URL?) -> some SwiftUICore.View
+  @_Concurrency.MainActor @preconcurrency public func rrImageUrl(_ url: Swift.String?) -> some SwiftUICore.View
+}
+extension SwiftUICore.View {
+  @_Concurrency.MainActor @preconcurrency public func rrScreenName(_ name: Swift.String) -> some SwiftUICore.View
+}
+extension UIKit.UIImageView {
+  @_Concurrency.MainActor @preconcurrency public func rrImageUrl(_ url: Foundation.URL?)
+  @_Concurrency.MainActor @preconcurrency public func rrImageUrl(_ url: Swift.String?)
+}
+extension UIKit.UIView {
+  @objc @IBInspectable @_Concurrency.MainActor @preconcurrency dynamic public var rrClass: Swift.String? {
+    @objc get
+    @objc set
+  }
+  @_Concurrency.MainActor @preconcurrency public func rrBlock(_ on: Swift.Bool = true)
+  @_Concurrency.MainActor @preconcurrency public func rrIgnore(_ on: Swift.Bool = true)
+  @_Concurrency.MainActor @preconcurrency public func rrMask(_ on: Swift.Bool = true)
+  @_Concurrency.MainActor @preconcurrency public func rrUnmask(_ on: Swift.Bool = true)
+  @_Concurrency.MainActor @preconcurrency public func rrIdentifier(_ identifier: Swift.String)
+}
+public enum Annotation : Swift.Sendable, Swift.Equatable {
+  case caption(Swift.String?)
+  case timelineMarker(Swift.String)
+  public static func == (a: RRMobileRecord.Annotation, b: RRMobileRecord.Annotation) -> Swift.Bool
+}
+public enum IdentifierMatcher : @unchecked Swift.Sendable, Swift.ExpressibleByStringLiteral {
+  case exact(Swift.String)
+  case regex(Foundation.NSRegularExpression)
+  public init(stringLiteral value: Swift.String)
+  public typealias ExtendedGraphemeClusterLiteralType = Swift.String
+  public typealias StringLiteralType = Swift.String
+  public typealias UnicodeScalarLiteralType = Swift.String
+}
+public enum InputKind : Swift.String, Swift.Sendable, Swift.CaseIterable {
+  case text, textarea, email, number, tel, url, search, select
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [RRMobileRecord.InputKind]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [RRMobileRecord.InputKind] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public enum InputSampling : Swift.Sendable {
+  case all
+  case last
+  public static func == (a: RRMobileRecord.InputSampling, b: RRMobileRecord.InputSampling) -> Swift.Bool
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+public enum JSONValue : Swift.Sendable, Swift.Equatable {
+  case string(Swift.String)
+  case number(Swift.Double)
+  case bool(Swift.Bool)
+  case array([RRMobileRecord.JSONValue])
+  case object([Swift.String : RRMobileRecord.JSONValue])
+  case null
+  public static func == (a: RRMobileRecord.JSONValue, b: RRMobileRecord.JSONValue) -> Swift.Bool
+}
+public enum RRMobile {
+  public static let version: Swift.String
+  @discardableResult
+  @_Concurrency.MainActor public static func record(_ options: RRMobileRecord.RecordOptions = RecordOptions(), emit: @escaping @Sendable (RRMobileRecord.Event, Swift.Bool) -> Swift.Void) -> RRMobileRecord.StopHandle
+  public static func recordedEvents(_ options: RRMobileRecord.RecordOptions = RecordOptions()) -> RRMobileRecord.RecordedEvents
+  public static func setScreenName(_ name: Swift.String)
+  public static func addCustomEvent(_ tag: Swift.String, payload: RRMobileRecord.JSONValue = .null)
+  public static func addAnnotation(_ annotation: RRMobileRecord.Annotation)
+  public static func takeFullSnapshot(isCheckout: Swift.Bool = false)
+}
+public enum RRMobileError : Swift.Error, Swift.Sendable, Swift.Equatable, Swift.CustomStringConvertible {
+  case notOnMainThread
+  case alreadyRecording
+  case invalidOption(Swift.String)
+  case readFailed(Swift.String)
+  case unreadableSystem(Swift.String)
+  case reservedPluginName(Swift.String)
+  case webView(Swift.String)
+  public var description: Swift.String {
+    get
+  }
+  public static func == (a: RRMobileRecord.RRMobileError, b: RRMobileRecord.RRMobileError) -> Swift.Bool
+}
+public enum TouchInteraction : Swift.String, Swift.Sendable, Swift.Hashable, Swift.CaseIterable {
+  case touchStart
+  case touchEnd
+  case touchCancel
+  case focus
+  case blur
+  public init?(rawValue: Swift.String)
+  public typealias AllCases = [RRMobileRecord.TouchInteraction]
+  public typealias RawValue = Swift.String
+  nonisolated public static var allCases: [RRMobileRecord.TouchInteraction] {
+    get
+  }
+  public var rawValue: Swift.String {
+    get
+  }
+}
+public struct Event : Swift.Sendable, Swift.Equatable, Swift.Encodable {
+  public let type: Swift.Int
+  public let data: RRMobileRecord.JSONValue
+  public let timestamp: Swift.Int64
+  public init(type: Swift.Int, data: RRMobileRecord.JSONValue, timestamp: Swift.Int64)
+  public func json() -> Swift.String
+  public static func == (a: RRMobileRecord.Event, b: RRMobileRecord.Event) -> Swift.Bool
+  public func encode(to encoder: any Swift.Encoder) throws
+}
+public struct RecordOptions : @unchecked Swift.Sendable {
+  public var plugins: [RRMobileRecord.RecordPlugin]
+  public var errorHandler: (@Sendable (any Swift.Error) -> Swift.Void)?
+  public var checkoutEveryNth: Swift.Int?
+  public var checkoutEveryNms: Swift.Int?
+  public var sampling: RRMobileRecord.Sampling
+  public var maskAllInputs: Swift.Bool
+  public var maskInputOptions: [RRMobileRecord.InputKind : Swift.Bool]
+  public var maskInputFn: (@Sendable (Swift.String, RRMobileRecord.ViewInfo) -> Swift.String)?
+  public var maskTextFn: (@Sendable (Swift.String, RRMobileRecord.ViewInfo) -> Swift.String)?
+  public var maskTextKeywords: [Swift.String]
+  public var maskTextPatterns: [Foundation.NSRegularExpression]
+  public var blockSelector: [RRMobileRecord.IdentifierMatcher]
+  public var ignoreSelector: [RRMobileRecord.IdentifierMatcher]
+  public var maskTextSelector: [RRMobileRecord.IdentifierMatcher]
+  public var transformImageUrlFn: (@Sendable (Swift.String, RRMobileRecord.ViewInfo) -> Swift.String?)?
+  public var includePii: Swift.Bool
+  public var inlineIconSize: Swift.Int
+  public var maxInlineIconLength: Swift.Int
+  public var maxDrawingLength: Swift.Int
+  public var emitQueue: Dispatch.DispatchQueue?
+  public init(checkoutEveryNth: Swift.Int? = nil, checkoutEveryNms: Swift.Int? = nil, sampling: RRMobileRecord.Sampling = Sampling(), maskAllInputs: Swift.Bool = true, maskInputOptions: [RRMobileRecord.InputKind : Swift.Bool] = [:], maskInputFn: (@Sendable (Swift.String, RRMobileRecord.ViewInfo) -> Swift.String)? = nil, maskTextFn: (@Sendable (Swift.String, RRMobileRecord.ViewInfo) -> Swift.String)? = nil, maskTextKeywords: [Swift.String] = RecordOptions.builtInKeywords, maskTextPatterns: [Foundation.NSRegularExpression] = RecordOptions.builtInPatterns, blockSelector: [RRMobileRecord.IdentifierMatcher] = [], ignoreSelector: [RRMobileRecord.IdentifierMatcher] = [], maskTextSelector: [RRMobileRecord.IdentifierMatcher] = [], transformImageUrlFn: (@Sendable (Swift.String, RRMobileRecord.ViewInfo) -> Swift.String?)? = nil, includePii: Swift.Bool = false, inlineIconSize: Swift.Int = 36, maxInlineIconLength: Swift.Int = 10_000, maxDrawingLength: Swift.Int = 10_000, plugins: [RRMobileRecord.RecordPlugin] = [], emitQueue: Dispatch.DispatchQueue? = nil, errorHandler: (@Sendable (any Swift.Error) -> Swift.Void)? = nil)
+  public static func from(_ settings: Swift.String, base: RRMobileRecord.RecordOptions = RecordOptions()) -> RRMobileRecord.RecordOptions
+  public static func from(_ settings: [Swift.String : Any], base: RRMobileRecord.RecordOptions = RecordOptions()) -> RRMobileRecord.RecordOptions
+  public static let builtInKeywords: [Swift.String]
+  public static let builtInPatterns: [Foundation.NSRegularExpression]
+}
+public struct RecordPlugin : @unchecked Swift.Sendable {
+  public typealias Callback = @Sendable (RRMobileRecord.JSONValue) -> Swift.Void
+  public typealias Stop = @Sendable () -> Swift.Void
+  public typealias Observer = @Sendable (_ callback: @escaping RRMobileRecord.RecordPlugin.Callback, _ context: UIKit.UIApplication, _ options: Any?) throws -> RRMobileRecord.RecordPlugin.Stop
+  public typealias EventProcessor = @Sendable (RRMobileRecord.Event) throws -> RRMobileRecord.Event
+  public let name: Swift.String
+  public let options: Any?
+  public let observer: RRMobileRecord.RecordPlugin.Observer?
+  public let eventProcessor: RRMobileRecord.RecordPlugin.EventProcessor?
+  public init(name: Swift.String, options: Any? = nil, observer: RRMobileRecord.RecordPlugin.Observer? = nil, eventProcessor: RRMobileRecord.RecordPlugin.EventProcessor? = nil)
+}
+public struct RecordedEvent : Swift.Sendable, Swift.Equatable {
+  public let event: RRMobileRecord.Event
+  public let isCheckout: Swift.Bool
+  public init(event: RRMobileRecord.Event, isCheckout: Swift.Bool)
+  public static func == (a: RRMobileRecord.RecordedEvent, b: RRMobileRecord.RecordedEvent) -> Swift.Bool
+}
+public struct RecordedEvents : _Concurrency.AsyncSequence, Swift.Sendable {
+  public typealias Element = RRMobileRecord.RecordedEvent
+  public func makeAsyncIterator() -> RRMobileRecord.RecordedEvents.Iterator
+  @_hasMissingDesignatedInitializers final public class Iterator : _Concurrency.AsyncIteratorProtocol {
+    @objc deinit
+    final public func next() async -> RRMobileRecord.RecordedEvent?
+    public typealias Element = RRMobileRecord.RecordedEvent
+    @available(iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, macOS 15.0, *)
+    @_implements(_Concurrency.AsyncIteratorProtocol, Failure) public typealias __AsyncIteratorProtocol_Failure = Swift.Never
+  }
+  public typealias AsyncIterator = RRMobileRecord.RecordedEvents.Iterator
+  @available(iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, macOS 15.0, *)
+  @_implements(_Concurrency.AsyncSequence, Failure) public typealias __AsyncSequence_Failure = Swift.Never
+}
+public struct Sampling : Swift.Sendable {
+  public var touchMove: Swift.Int?
+  public var touchMoveCallback: Swift.Int
+  public var touchInteraction: Swift.Bool
+  public var touchInteractions: [RRMobileRecord.TouchInteraction : Swift.Bool]
+  public var scroll: Swift.Int
+  public var input: RRMobileRecord.InputSampling
+  public var mutation: Swift.Int
+  public init(touchMove: Swift.Int? = 50, touchMoveCallback: Swift.Int = 500, touchInteraction: Swift.Bool = true, touchInteractions: [RRMobileRecord.TouchInteraction : Swift.Bool] = [:], scroll: Swift.Int = 100, input: RRMobileRecord.InputSampling = .all, mutation: Swift.Int = 100)
+}
+public struct StopHandle : Swift.Sendable {
+  public func callAsFunction()
+  public func stop()
+}
+public struct ViewInfo : Swift.Sendable, Swift.Equatable {
+  public enum Kind : Swift.String, Swift.Sendable {
+    case input, text, image
+    public init?(rawValue: Swift.String)
+    public typealias RawValue = Swift.String
+    public var rawValue: Swift.String {
+      get
+    }
+  }
+  public let kind: RRMobileRecord.ViewInfo.Kind
+  public let inputKind: RRMobileRecord.InputKind?
+  public let isPassword: Swift.Bool
+  public let identifier: Swift.String?
+  public static func == (a: RRMobileRecord.ViewInfo, b: RRMobileRecord.ViewInfo) -> Swift.Bool
+}
+public struct WebViewHandle : Swift.Sendable {
+  public func callAsFunction()
+  public func stop()
+}
+public struct WebViewOptions : Swift.Sendable, Swift.Equatable {
+  public static let defaultScriptUrl: Swift.String
+  public static let defaultScriptIntegrity: Swift.String
+  public var allowedOrigins: [Swift.String]
+  public var scriptUrl: Swift.String?
+  public var scriptIntegrity: Swift.String?
+  public var keepDataUrls: Swift.Bool
+  public init(allowedOrigins: [Swift.String], scriptUrl: Swift.String? = nil, scriptIntegrity: Swift.String? = nil, keepDataUrls: Swift.Bool = false)
+  public static func == (a: RRMobileRecord.WebViewOptions, b: RRMobileRecord.WebViewOptions) -> Swift.Bool
+}
