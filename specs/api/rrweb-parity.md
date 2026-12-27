@@ -13,12 +13,12 @@ The SDK API follows rrweb's recording interface ([decision 0010](/architecture/d
 
 |               |                                   |
 | ------------- | --------------------------------- |
-| rrweb release | 2.4.0                             |
-| Git tag       | `rrweb@2.4.0` in `rrweb-io/rrweb` |
-| Published     | 2026-12-07                        |
-| Page checked  | 2026-12-11                        |
+| rrweb release | 2.4.2                             |
+| Git tag       | `rrweb@2.4.2` in `rrweb-io/rrweb` |
+| Published     | 2026-12-23                        |
+| Page checked  | 2026-12-27                        |
 
-A recorded web page loads this release's record build ([Web views](/api/web-views#options)), and the converter reads that release's events.
+The converter reads this release's events. A recorded web page loads the record build that [Web views](/api/web-views#options) names, which can be of an earlier release: it follows once rrweb's CDN has the newer one.
 
 The interface is defined by these files in the rrweb repository:
 

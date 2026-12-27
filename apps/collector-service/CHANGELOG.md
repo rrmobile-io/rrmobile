@@ -2,6 +2,12 @@
 
 What changes for someone who runs `local-replay`, from npm or as a Docker image.
 
+## Unreleased
+
+### Changed
+
+- Recordings are played with rrweb's player 2.4.2. A recorded web page with large style sheets opens faster.
+
 ## 0.1.1
 
 ### Fixed
