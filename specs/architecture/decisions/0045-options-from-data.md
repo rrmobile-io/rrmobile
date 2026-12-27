@@ -1,7 +1,7 @@
 ---
 title: "0045: Options can come from data, such as remote settings"
 description: On every platform `RecordOptions.from(settings, base)` and `UploadOptions.from(settings, base)` read options from JSON text or a map, so that an app can change them without a release. The app's own options are the base.
-status: draft
+status: accepted
 date: 2026-12-26
 ---
 
@@ -83,5 +83,5 @@ Options are read when a recording starts. Settings that arrive later hold from t
 - Settings can turn masking off, since they can hold every privacy option. The page for developers says so, and shows rule 4 of the call.
 - Every new option that is data gets its place in the settings in the same change.
 - One list of settings and results, `specs/conformance/options-from-data.md`, tests the reader of every SDK.
-- Android has a JSON reader in the system, and iOS, Dart and JavaScript have one in their libraries. The Kotlin Multiplatform SDK has none and gets a small one of its own for the desktop, iOS and the web, with no new dependency.
+- Android has a JSON reader in the system, and iOS, Dart and JavaScript have one in their libraries. The Kotlin Multiplatform SDK reads it with kotlinx.serialization, which its `record` then depends on. It takes only the JSON reader from it: the options carry no annotations.
 - In the Android and Kotlin Multiplatform SDKs this comes after the block of [decision 0043](/architecture/decisions/0043-options-in-kotlin-are-built-in-a-block).

@@ -1,7 +1,7 @@
 ---
 title: Shared numbers
 description: The fixed numbers that every SDK keeps in its own code and that have to be the same in all of them, with their values and the rules they come from.
-status: draft
+status: accepted
 internal: true
 ---
 

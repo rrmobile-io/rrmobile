@@ -1,7 +1,7 @@
 ---
 title: "0044: Seven more numbers can be set by an app"
 description: An app can set how the uploader waits, how much it puts in a request and in a WebSocket message, and how large a recorded drawing or small picture may be. The defaults are today's values.
-status: draft
+status: accepted
 date: 2026-12-26
 ---
 
