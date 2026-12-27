@@ -25,6 +25,8 @@ import java.util.WeakHashMap
 internal class ReactSvgDrawings(
     private val density: Float,
     private val longest: Int,
+    /** Whether the app blocks a view inside an `<Svg>`. */
+    private val blocks: (View) -> Boolean,
 ) {
     private class Access(
         val draw: Method,
@@ -51,14 +53,17 @@ internal class ReactSvgDrawings(
 
     /** The drawing of [view], a view of the class [SVG], in its box, or null. */
     fun read(view: View): Map<String, Any?>? {
-        leftOut = false
         // An `<Svg>` inside another is drawn by the outer one.
         val inside =
             view.parent
                 ?.javaClass
                 ?.name
                 ?.startsWith(PACKAGE) == true
-        if (inside || view.width < 1 || view.height < 1) return null
+        val shows = !inside && view.width >= 1 && view.height >= 1
+        // The library draws its shapes all at once, so none is recorded when one is blocked. This is
+        // asked every time: what the app blocks can change with nothing drawn anew.
+        leftOut = shows && holdsBlocked(view)
+        if (!shows || leftOut) return null
         val access = accesses.getOrPut(view.javaClass) { accessOf(view.javaClass) }
         val known = kept.getOrPut(view) { Kept() }
         val isRead = access != null && known.failures < MAX_FAILURES && refresh(view, access, known)
@@ -75,7 +80,13 @@ internal class ReactSvgDrawings(
         try {
             val bitmap = access.bitmap.get(view)
             if (bitmap == null || known.bitmap.get() !== bitmap) {
-                run(view, access, known)
+                if (cutsToLetters(view)) {
+                    // The letters cannot be left out of such a clip, so nothing of the drawing is recorded.
+                    known.drawing = null
+                    known.leftOut = true
+                } else {
+                    run(view, access, known)
+                }
                 known.bitmap = WeakReference(bitmap)
             }
             true
@@ -121,6 +132,34 @@ internal class ReactSvgDrawings(
         into.leftOut = drawn.leftOut && drawn.behind == null
     }
 
+    /** Whether a view inside [view] is blocked. */
+    private fun holdsBlocked(view: View): Boolean =
+        view is ViewGroup &&
+            (0 until view.childCount).any { index -> view.getChildAt(index)?.let { blocks(it) || holdsBlocked(it) } == true }
+
+    /**
+     * Whether [svg] holds a `<ClipPath>` made of a text: what it cuts would have the outline of the
+     * letters (rule 30). A `<Use>` in one may stand for any text of the `<Svg>`.
+     */
+    private fun cutsToLetters(svg: View): Boolean {
+        val all = listOf(svg)
+        val clips = found(CLIPS, all)
+        return found(TEXTS, clips).isNotEmpty() || (found(USES, clips).isNotEmpty() && found(TEXTS, all).isNotEmpty())
+    }
+
+    /** The views in [views], themselves included, whose class or a class it extends is one of [names]. */
+    private fun found(
+        names: Set<String>,
+        views: List<View>,
+        into: MutableList<View> = ArrayList(0),
+    ): List<View> {
+        for (view in views) {
+            if (generateSequence<Class<*>>(view.javaClass) { it.superclass }.any { it.name in names }) into.add(view)
+            if (view is ViewGroup) found(names, List(view.childCount, view::getChildAt), into)
+        }
+        return into
+    }
+
     /** The path each text inside [view] draws, null for one that has none. */
     private fun letters(
         view: View,
@@ -152,6 +191,10 @@ internal class ReactSvgDrawings(
 
         /** The view of a `<TSpan>` or of the letters of a `<Text>`. */
         private const val LETTERS = PACKAGE + "TSpanView"
+
+        private val TEXTS = setOf(PACKAGE + "TextView", LETTERS)
+        private val CLIPS = setOf(PACKAGE + "ClipPathView")
+        private val USES = setOf(PACKAGE + "UseView")
 
         private const val MAX_FAILURES = 3
     }

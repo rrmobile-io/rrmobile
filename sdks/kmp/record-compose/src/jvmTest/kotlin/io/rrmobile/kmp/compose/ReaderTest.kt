@@ -8,7 +8,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicSecureTextField
@@ -360,6 +365,39 @@ class ReaderTest {
             assertNull(lazy.props["scrollY"])
             assertEquals(true, lazy.style["clip"])
             assertTrue(all(lazy).count { it.type == "text" } in 3..6)
+        }
+
+    @Test
+    fun theItemsOfALazyLayoutAreWhereTheScreenShowsThem() =
+        reading { host ->
+            setContent {
+                RRMobileRoot {
+                    Column(Modifier.width(100.dp)) {
+                        // Scrolled to an item and 5 pixels into it. Compose gives only a guess of how far that is.
+                        LazyColumn(Modifier.height(50.dp).testTag("list"), state = rememberLazyListState(7, 5)) {
+                            items(100) { Text("Item $it", modifier = Modifier.height(20.dp).testTag("item$it")) }
+                        }
+                        LazyRow(Modifier.testTag("row"), state = rememberLazyListState(3, 5)) {
+                            items(100) { Text("Card $it", modifier = Modifier.width(60.dp).testTag("card$it")) }
+                        }
+                        HorizontalPager(rememberPagerState(initialPage = 2) { 5 }, Modifier.testTag("pager")) {
+                            Text("Page $it", modifier = Modifier.fillMaxWidth().testTag("page$it"))
+                        }
+                    }
+                }
+            }
+            val reading = read(host)
+            val moved =
+                5 /
+                    host.readings
+                        .last()
+                        .density
+                        .toDouble()
+            assertEquals(-moved, reading.find("item7").y, 0.1)
+            assertEquals(20 - moved, reading.find("item8").y, 0.1)
+            assertEquals(-moved, reading.find("card3").x, 0.1)
+            assertEquals(60 - moved, reading.find("card4").x, 0.1)
+            assertEquals(0.0, reading.find("page2").x, 0.1)
         }
 
     @Test

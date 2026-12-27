@@ -37,8 +37,10 @@ internal fun scrollOf(
     if (vertical == null && horizontal == null) return null
     // A lazy layout can be asked for an item by its index; a scrolling column cannot.
     val lazy = semantics.contains(SemanticsActions.ScrollToIndex) || semantics.contains(SemanticsProperties.IndexForKey)
-    val x = horizontal?.value?.invoke() ?: 0f
-    val y = vertical?.value?.invoke() ?: 0f
+    // How far a lazy layout has scrolled is Compose's guess, and is not recorded: its items stay
+    // where the screen shows them.
+    val x = if (lazy) 0f else horizontal?.value?.invoke() ?: 0f
+    val y = if (lazy) 0f else vertical?.value?.invoke() ?: 0f
     val reachX = horizontal?.maxValue?.invoke() ?: 0f
     val reachY = vertical?.maxValue?.invoke() ?: 0f
     // The content is the first box that is larger than the box around it by how far it can move.

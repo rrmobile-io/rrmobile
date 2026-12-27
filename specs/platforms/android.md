@@ -508,7 +508,7 @@ Compose builds a screen from many views that draw nothing. Recording each one wo
 ### Scrolling
 
 1. A view with `verticalScroll` or `horizontalScroll` is a [scrolling wireframe](/format/wireframes#scrolling).
-2. A lazy layout, such as `LazyColumn`, `LazyRow`, a lazy grid or a pager, is an ordinary clipped `view`. Its items come, move and go as UI changes.
+2. A lazy layout, such as `LazyColumn`, `LazyRow`, a lazy grid or a pager, is an ordinary clipped `view`. Its items come, move and go as UI changes, each where the screen shows it. How far such a layout has scrolled is not recorded: Compose gives only an estimate of it.
 
 ### Boxes of one view
 

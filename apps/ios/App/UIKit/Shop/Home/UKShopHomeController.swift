@@ -260,11 +260,25 @@ final class UKShopHomeController: UKShopScreen, UICollectionViewDelegate {
         image.url = DemoImages.url("banner-01")
         image.isAccessibilityElement = false
         image.widthAnchor.constraint(equalToConstant: 130).isActive = true
-        let row = UIStackView([UKPaddingView(text, insets: NSDirectionalEdgeInsets(top: 12, leading: 20, bottom: 12, trailing: 8)), image], axis: .horizontal, alignment: .fill)
+        // The photo fits the banner. Its own size, which is much larger, must not stretch it.
+        image.imageView.setContentCompressionResistancePriority(.fittingSizeLevel, for: .vertical)
+        let textBox = UIView()
+        textBox.addSubview(text)
+        text.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            text.leadingAnchor.constraint(equalTo: textBox.leadingAnchor, constant: 20),
+            text.trailingAnchor.constraint(equalTo: textBox.trailingAnchor, constant: -8),
+            text.centerYAnchor.constraint(equalTo: textBox.centerYAnchor),
+            text.topAnchor.constraint(greaterThanOrEqualTo: textBox.topAnchor, constant: 12),
+        ])
+        let row = UIStackView([textBox, image], axis: .horizontal, alignment: .fill)
         row.isUserInteractionEnabled = false
         banner.addSubview(row)
         row.pin(to: banner)
-        banner.heightAnchor.constraint(greaterThanOrEqualToConstant: 150).isActive = true
+        // 150 points, and more only when large text needs it.
+        let height = banner.heightAnchor.constraint(equalToConstant: 150)
+        height.priority = .defaultLow
+        NSLayoutConstraint.activate([height, banner.heightAnchor.constraint(greaterThanOrEqualToConstant: 150)])
         return banner
     }
 

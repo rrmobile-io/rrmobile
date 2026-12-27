@@ -29,7 +29,10 @@ internal interface Tree {
     /** The modifier nodes that go with `info.getModifierInfo()`, or `null` where they cannot be read. */
     fun modifierNodes(info: LayoutInfo): List<Modifier.Node>?
 
-    /** Where [box] stands in [ancestor], with no graphics layer applied where that can be read. */
+    /**
+     * Where [box] stands in [ancestor]. Where it can be read, no `graphicsLayer` is applied: only
+     * the move of a layer that a layout places what is in it in, as Material's carousels do.
+     */
     fun offset(
         box: LayoutCoordinates,
         ancestor: LayoutCoordinates,
@@ -90,8 +93,9 @@ internal object FullTree : Tree {
         var steps = 0
         while (current !== ancestor) {
             val position = ComposeInternals.position(current)
-            x += position.x
-            y += position.y
+            val moved = ComposeInternals.layerMove(current)
+            x += position.x + moved.x
+            y += position.y + moved.y
             // A box that is not inside the ancestor, which no reading should meet: Compose's own answer.
             current = current.parentCoordinates ?: return ancestor.localPositionOf(box, Offset.Zero)
             if (++steps > 10_000) break

@@ -85,22 +85,25 @@ internal class BoxReader(
             when (name) {
                 "graphicsLayer" -> {
                     val values = valuesOf(described)
-                    styles.layer(
-                        box,
-                        size,
-                        info,
-                        alpha = values["alpha"] as? Float ?: 1f,
-                        scaleX = values["scaleX"] as? Float ?: 1f,
-                        scaleY = values["scaleY"] as? Float ?: 1f,
-                        rotation = values["rotationZ"] as? Float ?: 0f,
-                        moveX = values["translationX"] as? Float ?: 0f,
-                        moveY = values["translationY"] as? Float ?: 0f,
-                        elevation = values["shadowElevation"] as? Float ?: 0f,
-                        shape = values["shape"] as? Shape,
-                        clip = values["clip"] as? Boolean ?: false,
-                        origin = values["transformOrigin"] as? TransformOrigin,
-                    )
-                    continue
+                    // A layer made with a block says only its block: what that sets is read from its node, below.
+                    if ("block" !in values) {
+                        styles.layer(
+                            box,
+                            size,
+                            info,
+                            alpha = values["alpha"] as? Float ?: 1f,
+                            scaleX = values["scaleX"] as? Float ?: 1f,
+                            scaleY = values["scaleY"] as? Float ?: 1f,
+                            rotation = values["rotationZ"] as? Float ?: 0f,
+                            moveX = values["translationX"] as? Float ?: 0f,
+                            moveY = values["translationY"] as? Float ?: 0f,
+                            elevation = values["shadowElevation"] as? Float ?: 0f,
+                            shape = values["shape"] as? Shape,
+                            clip = values["clip"] as? Boolean ?: false,
+                            origin = values["transformOrigin"] as? TransformOrigin,
+                        )
+                        continue
+                    }
                 }
 
                 "shadow" -> {
@@ -241,15 +244,8 @@ internal class BoxReader(
         val merged = ArrayList<Box>()
         for (box in boxes) {
             val before = merged.lastOrNull()
-            if (before != null && sameBox(before, box)) {
-                for ((key, value) in box.style) if (key !in before.style) before.style[key] = value
-                before.under.addAll(box.under)
-                // What the inner box draws over the content is under what the outer one draws over it.
-                before.over.addAll(0, box.over)
-                before.leftOut = before.leftOut || box.leftOut
-                before.layered = before.layered || box.layered
-                before.content = before.content || box.content
-                before.last = box.index
+            if (before != null && sameBox(before, box) && !keepsItsSize(before, box, typed)) {
+                before.take(box)
             } else {
                 merged.add(box)
             }
@@ -259,6 +255,13 @@ internal class BoxReader(
         return kept.ifEmpty { listOf(merged.first()) }
     }
 
+    /** A text, an input, an image and a drawing keep their size inside a box that is cut to a part of itself. */
+    private fun keepsItsSize(
+        outer: Box,
+        inner: Box,
+        typed: Boolean,
+    ): Boolean = outer.part != null && ((typed && inner.content) || inner.under.isNotEmpty() || inner.over.isNotEmpty())
+
     private fun sameBox(
         outer: Box,
         inner: Box,
@@ -267,6 +270,8 @@ internal class BoxReader(
         if (inner.moveX != 0f || inner.moveY != 0f) return false
         // An opacity or a turn holds for what is inside it only: not for a background around it.
         if (inner.layered && outer.painted) return false
+        // A box that is cut to a part of itself moves in to that part, and what is around it does not.
+        if (inner.part != null && (outer.painted || "clip" in outer.style)) return false
         for ((key, value) in inner.style) {
             val other = outer.style[key]
             if (key != BACKGROUND && other != null && other != value) return false

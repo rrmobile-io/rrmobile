@@ -46,6 +46,8 @@ final class TreeReader {
   let texts: TextReader.Cache
   /// The texts and pictures SwiftUI hands over as drawings.
   let drawings: DrawingReader
+  /// The shapes of react-native-svg.
+  let svgs: SvgReader
   /// Where the children of scrolling views were, to know those that do not scroll.
   let keptPlaces = KeptPlaces()
   var listPath: [String]?
@@ -81,6 +83,7 @@ final class TreeReader {
     self.pictures = pictures
     texts = TextReader.Cache(longestDrawing: options.maxDrawingLength)
     drawings = DrawingReader(longest: options.maxDrawingLength)
+    svgs = SvgReader(longest: options.maxDrawingLength)
   }
 
   // MARK: Windows

@@ -5,6 +5,7 @@ import androidx.compose.foundation.text.input.internal.TextFieldDecoratorModifie
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.isFinite
 import androidx.compose.ui.graphics.BlockGraphicsLayerModifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -26,6 +27,7 @@ import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.LayoutNode
 import androidx.compose.ui.node.NodeCoordinator
 import androidx.compose.ui.node.requireLayoutNode
+import androidx.compose.ui.platform.InspectableValue
 import androidx.compose.ui.semantics.SemanticsConfiguration
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.input.KeyboardType
@@ -85,6 +87,30 @@ internal object ComposeInternals {
 
     /** Where a box of a node was placed in the box around it, with no graphics layer applied. */
     fun position(coordinates: LayoutCoordinates): IntOffset = (coordinates as NodeCoordinator).position
+
+    /**
+     * How far the graphics layer a box is placed in moves it. Zero with no layer, and with one that
+     * turns or scales the box, and with that of a `graphicsLayer`, which the reader reads as one.
+     */
+    fun layerMove(coordinates: LayoutCoordinates): Offset {
+        val coordinator = coordinates as NodeCoordinator
+        val layer = coordinator.layer ?: return Offset.Zero
+        val moved = layer.mapOffset(Offset.Zero, inverse = false)
+        val corner = Offset(coordinator.size.width.toFloat(), coordinator.size.height.toFloat())
+        val onlyMoves = moved.isFinite && (layer.mapOffset(corner, inverse = false) - moved - corner).getDistance() < NEAR
+        return if (moved != Offset.Zero && onlyMoves && !isInGraphicsLayer(coordinator)) moved else Offset.Zero
+    }
+
+    private fun isInGraphicsLayer(coordinator: NodeCoordinator): Boolean {
+        val around = coordinator.parentCoordinates as? NodeCoordinator
+        val placedBy =
+            around
+                ?.layoutNode
+                ?.getModifierInfo()
+                ?.lastOrNull { it.coordinates === around }
+                ?.modifier
+        return (placedBy as? InspectableValue)?.nameFallback == "graphicsLayer"
+    }
 
     /** Whether the node holds a view of the platform's own, such as a Swing component on the desktop. */
     fun holdsNativeView(info: LayoutInfo): Boolean = (info as LayoutNode).interopViewFactoryHolder != null
@@ -190,6 +216,7 @@ internal object ComposeInternals {
         semantics(top)
         modifierNodes(top)
         position(top.coordinates)
+        layerMove(top.coordinates)
         holdsNativeView(top)
         drawNodes(node, ArrayList())
         vector(ColorPainter(Color.Black))
