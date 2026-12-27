@@ -29,8 +29,9 @@ on:
 permissions:
   contents: read
 
+# One run at a time for each phone; an iPhone run and an Android run go side by side.
 concurrency:
-  group: demo-apps
+  group: demo-apps-${{ inputs.platform }}
   cancel-in-progress: false
 
 jobs:
