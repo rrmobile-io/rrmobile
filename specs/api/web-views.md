@@ -34,8 +34,8 @@ An SDK records the page inside a web view that the app passes to `recordWebView`
 1. An origin is a scheme, a host and an optional port, such as `https://shop.example.com`. A host that starts with `*.` matches its subdomains, such as `https://*.example.com`.
 2. `allowedOrigins` MUST NOT be empty, and MUST NOT hold `*` alone. A call that breaks this records nothing.
 3. `scriptUrl` and `scriptIntegrity` are set together. A call that sets only one records nothing.
-4. The default script is rrweb's record build from rrweb's CDN, of the release in [rrweb parity](/api/rrweb-parity#tracked-release). Its hash is `sha384-LaXBXuovyBHuI5m56WHFJ6WM7rWhW8QhUqevk3cH0UWhfQTefP2Ce0opO7KoHoE9`.
-5. A script at another URL MUST be rrweb's record build of the same release, in the form that sets the global `rrwebRecord`. The events of another release may not be readable by the converter.
+4. The default script is the record build of rrweb 2.4.0 from rrweb's CDN. Its hash is `sha384-LaXBXuovyBHuI5m56WHFJ6WM7rWhW8QhUqevk3cH0UWhfQTefP2Ce0opO7KoHoE9`.
+5. A script at another URL MUST be rrweb's record build of that release, or of a newer one up to the release in [rrweb parity](/api/rrweb-parity#tracked-release), in the form that sets the global `rrwebRecord`. The events of another release may not be readable by the converter.
 6. The default sends no request to anyone but rrweb's CDN, which learns the device's address when a recorded page loads and the script is not in the web view's cache yet. An app that does not want that serves the same file from its own origin and gives its URL.
 
 ## rrweb options in the page

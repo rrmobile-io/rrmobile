@@ -3,7 +3,7 @@
 // A page arrives in rrweb's own events, inside web page events. Its node IDs
 // are the page's own, so each one is given an rrweb ID of its own here, the
 // way rrweb's recorder does for a frame of another origin
-// (IframeManager.transformCrossOriginEvent in rrweb 2.4.0). Nothing here knows
+// (IframeManager.transformCrossOriginEvent in rrweb 2.4.2). Nothing here knows
 // about wireframes: the converter decides where a page goes.
 
 import { EventType, IncrementalSource, NodeType } from "../types.ts";
@@ -68,7 +68,7 @@ export class Page {
    * timestamp. A page that goes in a frame again gets new IDs, and its later
    * events use them. rrweb's player keeps the IDs of a document that went away
    * with its frame, and builds nothing for a document whose ID it already knows
-   * (`buildNodeWithSN` in rrweb 2.4.0), so the new frame would stay empty.
+   * (`buildNodeWithSN` in rrweb 2.4.2), so the new frame would stay empty.
    */
   place(timestamp: number): {
     document: SerializedNode;
