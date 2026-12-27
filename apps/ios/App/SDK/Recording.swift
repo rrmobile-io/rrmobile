@@ -30,7 +30,7 @@ nonisolated enum Recording {
     static let pageOrigin = "https://catalog.rrmobile.example"
 
     /// The real website of PLC-10, loaded from the network.
-    static let website = "https://example.com"
+    static let website = "https://www.rrmobile.io"
 
     /// Records the pages a web view shows, with rrweb inside the page, when they are of this origin.
     /// A page of any other origin is not recorded. Call it before the web view loads its first page.

@@ -191,7 +191,7 @@ What is in place on every target:
 - **The root and the markers.** `RRMobileRoot` is around the app's content in `RrmobileApp.kt`. `rrMask`, `rrUnmask`, `rrBlock` and `rrImageUrl` in `sdk/Markers.kt` are the SDK's modifiers. On Android they are the Android SDK's. The screens carry them where `android` does.
 - **Screen names.** `sdk/ScreenNames.kt` names the screens with the SDK's two helpers: `RRScreenNames` beside the `NavHost` names each destination of Navigation Compose by its route, and the shop, on Navigation 3, names each screen from inside it with `RRScreenName`.
 - **Pictures from Coil.** `Recording` calls `RRMobileCoil.install()` once, so the SDK reads the address of the shop's pictures from Coil by itself on iOS, the desktop and the web. On Android the marker still gives it (`rrCoilImageUrl` in `sdk/Markers.kt`), and the catalog's pictures carry `rrImageUrl` on every target.
-- **The web view.** The catalog's website row (PLC-10) and its full page are inside the SDK's `RRWebView`, through `sdk/WebViews.kt`, and load their first page when it says it is ready. On the desktop and the web the wrapper only shows its content.
+- **The web view.** The catalog's web page (PLC-03), its website row (PLC-10) and the full page are inside the SDK's `RRWebView`, through `sdk/WebViews.kt`, and load their first page when it says it is ready. On the desktop and the web the wrapper only shows its content.
 - **An event processor on the web.** `WebRecorder` gives `WebOptions` a processor that cuts the query string off the page's address in rrweb's meta events, and a demo token off its fragment.
 
 ### Demo mode

@@ -11,14 +11,19 @@ class SessionGuest implements GuestSink {
     this.plugin,
     this.failed,
     this.before,
-    this._reading,
-  );
+    this._reading, {
+    this.sensitive,
+  });
 
   final void Function(Node root, String toolkit) _tree;
   final void Function(Map<String, Object?> data) _change;
 
   /// The native views of a reading, after what the reading changed was handed over.
   final void Function(List<NativeView> views) natives;
+
+  /// Whether the app shows a `SensitiveContent` that says so, before anything of a reading is
+  /// handed over. What is inside it is masked by the guest.
+  final void Function(bool shown)? sensitive;
   final void Function(String plugin, Object? payload) plugin;
   final void Function() failed;
 

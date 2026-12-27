@@ -332,6 +332,7 @@ public final class io/rrmobile/android/guest/Guest {
 	public final fun plugin (Ljava/lang/String;Ljava/lang/Object;)V
 	public final fun prepareWebView (Landroid/view/View;Lio/rrmobile/android/WebViewOptions;)Z
 	public final fun setNativeViews (Ljava/util/List;)V
+	public final fun setSensitiveContent (Z)V
 	public final fun setView (Landroid/view/View;)V
 	public final fun tree (Ljava/util/Map;Ljava/lang/String;)V
 }

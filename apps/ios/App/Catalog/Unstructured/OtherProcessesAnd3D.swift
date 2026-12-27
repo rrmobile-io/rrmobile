@@ -34,13 +34,13 @@ struct OtherProcessRow: View {
             Readout("picked: \(picked.count) of 3")
 
             Caption("SFSafariViewController: Safari, over the app")
-            Button("Open example.com in Safari", systemImage: "safari") {
+            Button("Open rrmobile.io in Safari", systemImage: "safari") {
                 safariShown = true
             }
             .buttonStyle(.bordered)
             .accessibilityIdentifier("PLC-51-safari")
             .fullScreenCover(isPresented: $safariShown) {
-                SafariScreen(url: URL(string: "https://example.com")!)
+                SafariScreen(url: URL(string: Recording.website)!)
                     .ignoresSafeArea()
             }
         }

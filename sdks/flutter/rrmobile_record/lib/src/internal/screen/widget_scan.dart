@@ -1,4 +1,5 @@
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../markers.dart';
@@ -18,6 +19,9 @@ class WidgetFacts {
   bool ignore = false;
   bool mask = false;
   bool unmask = false;
+
+  /// Inside a `SensitiveContent` that says so.
+  bool sensitive = false;
   String? identifier;
 
   /// How strong [identifier] is: 3 for `RRIdentifier`, 2 for `Semantics`, 1 for a string key.
@@ -28,6 +32,10 @@ class WidgetFacts {
 
   /// The provider of the `Image` widget around a `RenderImage`.
   ImageProvider? provider;
+
+  /// The painter of a `SnapshotWidget`, for its render object, which may paint a picture of its
+  /// child in place of the child.
+  SnapshotPainter? snapshot;
 
   /// The state of the `EditableText` around a `RenderEditable`.
   EditableTextState? editable;
@@ -71,6 +79,7 @@ class _Pending {
   bool ignore = false;
   bool mask = false;
   bool unmask = false;
+  bool sensitive = false;
 
   /// The `RRUnmask` whose first render object is the one this is carried to.
   _UnmaskOffer? offer;
@@ -78,7 +87,7 @@ class _Pending {
   int identifierRank = 0;
 
   bool get isEmpty =>
-      !block && !ignore && !mask && !unmask && identifier == null;
+      !block && !ignore && !mask && !unmask && !sensitive && identifier == null;
 }
 
 /// Walks the element tree once per reading and notes, for each render object, what the widgets
@@ -96,6 +105,11 @@ class WidgetScan {
   /// The title of the app's first `Title` widget.
   String? title;
 
+  /// True when the app shows a `SensitiveContent` that says its content is sensitive, on the
+  /// screen or under another page: Flutter then marks its whole native view as sensitive on
+  /// Android 15 and newer.
+  bool sensitive = false;
+
   /// How many elements the last scan visited.
   int visited = 0;
 
@@ -107,6 +121,7 @@ class WidgetScan {
   void scan(Element root) {
     _facts = Expando<WidgetFacts>('rrmobile facts');
     visited = 0;
+    sensitive = false;
     _visit(root, null, null, null, null, null, null);
     // A name is looked for in the first scan that finds an app widget, and never again.
     if (visited > 0 && toolkit != 'flutter') {
@@ -161,6 +176,11 @@ class WidgetScan {
       if (identifier != null && identifier.isNotEmpty) {
         carried = _named(carried, identifier, 2);
       }
+    } else if (widget is SensitiveContent) {
+      if (widget.sensitivity == ContentSensitivity.sensitive) {
+        sensitive = true;
+        (carried ??= _Pending()).sensitive = true;
+      }
     } else if (widget is Image) {
       provider = widget.image;
     } else if (widget is EditableText) {
@@ -200,6 +220,7 @@ class WidgetScan {
         facts.ignore = facts.ignore || carried.ignore;
         facts.mask = carried.mask;
         facts.unmask = carried.unmask;
+        facts.sensitive = carried.sensitive;
         carried.offer?.root = object;
         if (carried.identifier != null &&
             carried.identifierRank > facts.identifierRank) {
@@ -208,6 +229,9 @@ class WidgetScan {
         }
       }
       carried = null;
+      if (widget is SnapshotWidget) {
+        _for(object).snapshot = widget.painter;
+      }
       if (object is RenderImage) {
         if (provider != null || (url != null && !url.taken)) {
           final WidgetFacts facts = _for(object);

@@ -9,4 +9,4 @@ export { RRWebView } from '@rrmobile/react-native-record/webview';
 export const pageOrigin = 'https://catalog.rrmobile.example';
 
 /** The real website of PLC-10, loaded from the network. */
-export const website = 'https://example.com';
+export const website = 'https://www.rrmobile.io';

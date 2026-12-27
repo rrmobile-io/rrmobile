@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,6 +61,7 @@ import io.rrmobile.demo.kmp.catalog.components.Element
 import io.rrmobile.demo.kmp.catalog.components.outlined
 import io.rrmobile.demo.kmp.platform.Target
 import io.rrmobile.demo.kmp.platform.currentTarget
+import io.rrmobile.demo.kmp.platform.embedded.BundledPages
 import io.rrmobile.demo.kmp.platform.embedded.CameraAccess
 import io.rrmobile.demo.kmp.platform.embedded.CameraNotice
 import io.rrmobile.demo.kmp.platform.embedded.MapNotice
@@ -72,6 +74,7 @@ import io.rrmobile.demo.kmp.platform.embedded.PlatformWebView
 import io.rrmobile.demo.kmp.platform.embedded.VideoNotice
 import io.rrmobile.demo.kmp.platform.embedded.VideoState
 import io.rrmobile.demo.kmp.platform.embedded.WebViewNotice
+import io.rrmobile.demo.kmp.platform.embedded.WebViewState
 import io.rrmobile.demo.kmp.platform.embedded.cameraOnTarget
 import io.rrmobile.demo.kmp.platform.embedded.cameraPreviewName
 import io.rrmobile.demo.kmp.platform.embedded.mapName
@@ -84,8 +87,12 @@ import io.rrmobile.demo.kmp.platform.embedded.webViewName
 import io.rrmobile.demo.kmp.platform.embedded.webViewOnTarget
 import io.rrmobile.demo.kmp.resources.Res
 import io.rrmobile.demo.kmp.resources.ic_map
+import io.rrmobile.demo.kmp.sdk.RecordedWebView
 import io.rrmobile.demo.kmp.shop.data.ShopAccount
 import org.jetbrains.compose.resources.painterResource
+
+/** The origins whose pages are recorded: the bundled page's and its frame's. */
+private val PageOrigins = setOf(BundledPages.PAGE_ORIGIN, BundledPages.FRAME_ORIGIN)
 
 @Composable
 internal fun WebPage() {
@@ -94,7 +101,13 @@ internal fun WebPage() {
         title = webViewName,
         note = "A bundled HTML page that the SDK records with rrweb, inside the page: a heading, a list, " +
             "two text fields, a part that opens and a frame from a second origin. The page has no script " +
-            "of its own; the SDK's script loads rrweb from rrweb's CDN.",
+            "of its own; the SDK's script loads rrweb from rrweb's CDN." +
+            if (currentTarget == Target.Ios) {
+                " On iOS the page has an address of the app's own, which is no website a recording " +
+                    "can name, so there the recording shows the web placeholder."
+            } else {
+                ""
+            },
     ) {
         if (!webViewOnTarget) {
             WebViewNotice()
@@ -109,7 +122,17 @@ internal fun WebPage() {
             .height(340.dp)
             .outlined()
             .testTag("PLC-03-web-view")
-        if (pages == null) Box(modifier) else PlatformWebView(content = pages, modifier = modifier)
+        if (pages == null) {
+            Box(modifier)
+            return@Element
+        }
+        key(pages) {
+            val webView = remember { WebViewState() }
+            // The SDK finds the web view inside the wrapper and is told before the page loads.
+            RecordedWebView(origins = PageOrigins, onReady = { webView.load(pages.address) }) {
+                PlatformWebView(content = pages, modifier = modifier, state = webView, loadFirstPage = false)
+            }
+        }
     }
 }
 

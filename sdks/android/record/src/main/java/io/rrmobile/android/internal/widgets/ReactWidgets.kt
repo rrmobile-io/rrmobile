@@ -3,9 +3,11 @@ package io.rrmobile.android.internal.widgets
 import android.view.View
 import android.widget.TextView
 import io.rrmobile.android.internal.Wireframe
+import io.rrmobile.android.internal.react.ReactGradients
 import io.rrmobile.android.internal.views.ViewReading
 import io.rrmobile.android.internal.views.ViewSlots
 import io.rrmobile.android.internal.views.ViewTraits
+import io.rrmobile.android.internal.views.styleOf
 
 /**
  * React Native's text view of 0.89, `PreparedLayoutTextView`, which is no `TextView` and draws its
@@ -64,5 +66,34 @@ internal object ReactImageWidget : Widget {
         reading.react.imageFit(view)?.let { image.put("fit", it) }
         parts.main = image
         return parts
+    }
+}
+
+/**
+ * The gradient view of react-native-linear-gradient or of expo-linear-gradient: a view with that
+ * gradient as its background, and the corners the library cuts it at (feature spec 010, rules 32
+ * and 33). One that cannot be read is left to the native rules.
+ */
+internal class ReactGradientWidget : Widget {
+    private val gradients = ReactGradients()
+
+    override fun read(
+        view: View,
+        wireframe: Wireframe,
+        reading: ViewReading,
+    ): ViewParts? {
+        val width = view.width.toFloat()
+        val height = view.height.toFloat()
+        val known = if (reading.trait and ViewTraits.REACT_GRADIENT == 0) null else gradients.gradient(view)
+        val gradient = known?.format(0f, 0f, width, height, reading.density) ?: return null
+        val style = styleOf(wireframe)
+        style["backgroundGradient"] = gradient
+        gradients.corners(view)?.let { corners ->
+            val limit = minOf(width, height) / 2f
+            val radii = corners.map { reading.points(minOf(it, limit)) }
+            style["borderRadius"] = if (radii.all { it == radii[0] }) radii[0] else radii
+        }
+        // Its drawing code draws the gradient, and nothing else.
+        return ViewParts().also { it.ownsDrawing = true }
     }
 }

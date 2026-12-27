@@ -47,6 +47,10 @@ public abstract class SpaceCanvas internal constructor(
     /** The part of the drawing that the rectangles clipped so far leave, in its pixels. Kept for a view. */
     private var clipBox: RectF? = null
 
+    /** A layer of this drawing is mixed with what is under it in another way than being drawn over it, as a mask is. */
+    internal var mixed = false
+        private set
+
     private val inverse = Matrix()
     private val mapped = RectF()
 
@@ -68,6 +72,7 @@ public abstract class SpaceCanvas internal constructor(
         if (originX != 0f || originY != 0f) matrix.setTranslate(-originX, -originY)
         clips = emptyList()
         alpha = 1f
+        mixed = false
     }
 
     /** The clips in force changed: the next shape goes into a group of its own. */
@@ -86,7 +91,10 @@ public abstract class SpaceCanvas internal constructor(
         paint: Paint?,
     ): Int {
         val count = save()
-        if (paint != null) alpha *= paint.alpha / 255f
+        if (paint != null) {
+            alpha *= paint.alpha / 255f
+            if (paint.xfermode != null) mixed = true
+        }
         return count
     }
 

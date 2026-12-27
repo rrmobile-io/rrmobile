@@ -64,7 +64,7 @@ object Recording {
     val serverUrl: String get() = recorder?.serverUrl ?: defaultServerUrl
 
     /** The real website of PLC-10, loaded from the network. */
-    const val WEBSITE = "https://example.com"
+    const val WEBSITE = "https://www.rrmobile.io"
 
     /** Set by a target's entry point. Null where the SDK does not record yet. */
     var recorder: PlatformRecorder? = null

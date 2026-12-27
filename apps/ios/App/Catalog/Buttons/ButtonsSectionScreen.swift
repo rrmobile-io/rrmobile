@@ -442,7 +442,7 @@ private struct SystemButtons: View {
             note: "The system supplies the label of each of these buttons, in the phone's language."
         ) {
             Caption("Link: opens the browser")
-            Link("Open example.com", destination: URL(string: "https://example.com")!)
+            Link("Open rrmobile.io", destination: URL(string: Recording.website)!)
                 .accessibilityIdentifier("BTN-52-link")
             Caption("ShareLink: opens the share sheet")
             ShareLink(item: URL(string: "https://example.com/shop/linen-button-midi")!)

@@ -19,6 +19,8 @@ What changes for an app that uses `@rrmobile/react-native-record` and `@rrmobile
 - An event too large for the WebSocket, such as the first picture of a screen with a lot on it, is sent again when its request fails. It was sent once, and a recording that lost it could not be replayed from there. Its size is now counted in bytes, and not in characters.
 - A `sessionTimeout` or `maxQueueBytes` that is not allowed no longer stops the recording. It is reported to `errorHandler`, and the default is used.
 - On Android, a request may take as long as `requestTimeout` says, 30 seconds by default. A server that needed more than 10 seconds to answer counted as failed, and got the same events again.
+- On Android, the shapes and icons of `react-native-svg` are in the replay. Each was a box labelled `drawing`. The letters of a text inside such a drawing are left out, so that no text is recorded that you mask.
+- The gradients of `react-native-linear-gradient` and `expo-linear-gradient` are in the replay, on Android and iOS. Each was a box labelled `drawing` over what lay under it.
 
 ## 0.2.1
 

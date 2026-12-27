@@ -82,3 +82,9 @@
 -keepnames class com.facebook.react.views.image.ReactImageView
 -keepclassmembers class com.facebook.react.views.text.PreparedLayoutTextView { java.lang.CharSequence getText(); *** getOverflow(); }
 -keepclassmembers class com.facebook.react.views.text.PreparedLayout { <fields>; }
+# Libraries React Native apps draw with (rules 29 to 33 of the same spec). react-native-svg keeps
+# its names itself. The two gradient views keep what the app gave them in fields read by name.
+-keepnames class com.BV.LinearGradient.LinearGradientView
+-keepclassmembers class com.BV.LinearGradient.LinearGradientView { <fields>; }
+-keepnames class expo.modules.lineargradient.LinearGradientView
+-keepclassmembers class expo.modules.lineargradient.LinearGradientView { <fields>; }

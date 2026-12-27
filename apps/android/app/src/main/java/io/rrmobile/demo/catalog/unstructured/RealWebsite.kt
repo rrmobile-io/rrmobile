@@ -28,7 +28,7 @@ import io.rrmobile.demo.catalog.components.outlined
 import io.rrmobile.demo.sdk.Recording
 
 /**
- * PLC-10: a real website, https://example.com, loaded from the network and recorded with rrweb
+ * PLC-10: a real website, https://www.rrmobile.io, loaded from the network and recorded with rrweb
  * (feature 004). The row shows it in a web view of fixed height inside the section's scrolling
  * column, where the page and the column share the drag. "Open full page" shows it on a screen of
  * its own, [WebsiteScreen], where the page scrolls by itself.
@@ -39,8 +39,8 @@ internal fun RealWebsite(onOpen: () -> Unit) {
         id = "PLC-10",
         title = "A real website",
         note = "${Recording.WEBSITE}, loaded from the network and recorded with rrweb like PLC-03. The " +
-            "site's own script adds the translations and the Learn more link. Learn more opens iana.org, " +
-            "which the app does not list, so from there the recording shows the web placeholder. The full " +
+            "site's GitHub links open github.com, which the app does not list, so from there the recording " +
+            "shows the web placeholder. The full " +
             "page has the whole screen for the site, and back goes back in the site first.",
     ) {
         var webView by remember { mutableStateOf<WebView?>(null) }
@@ -70,7 +70,7 @@ internal fun RealWebsite(onOpen: () -> Unit) {
                 onClick = { webView?.loadUrl(Recording.WEBSITE) },
                 modifier = Modifier.testTag("PLC-10-reload"),
             ) {
-                Text(text = "Open example.com again")
+                Text(text = "Open rrmobile.io again")
             }
         }
     }
@@ -81,9 +81,9 @@ internal fun RealWebsite(onOpen: () -> Unit) {
 fun WebsiteScreen(onBack: () -> Unit, onOpenSettings: () -> Unit) {
     var webView by remember { mutableStateOf<WebView?>(null) }
     var canGoBack by remember { mutableStateOf(false) }
-    // Back goes back in the site first, for example from iana.org to example.com, then leaves.
+    // Back goes back in the site first, for example from github.com to rrmobile.io, then leaves.
     BackHandler(enabled = canGoBack) { webView?.goBack() }
-    DemoScreen(title = "example.com", onBack = onBack, onOpenSettings = onOpenSettings) { padding ->
+    DemoScreen(title = "rrmobile.io", onBack = onBack, onOpenSettings = onOpenSettings) { padding ->
         RecordedWebView(
             options = Recording.websiteOptions,
             factory = { context ->

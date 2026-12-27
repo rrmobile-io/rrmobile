@@ -116,8 +116,14 @@ internal interface WebViewFinder {
     /** Calls [changed] each time the views of the screen are laid out, where the target can tell. The answer ends it. */
     fun onLayout(changed: () -> Unit): () -> Unit
 
-    /** The first web view inside the wrapper, or `null`. [current] is the one that was handed over, if any. */
-    fun find(current: Any?): Any?
+    /**
+     * The first web view inside the wrapper, or `null`. [current] is the one that was handed
+     * over, if any. A web view that is [taken] is another wrapper's.
+     */
+    fun find(
+        current: Any?,
+        taken: (Any) -> Boolean,
+    ): Any?
 
     fun record(
         webView: Any,
@@ -167,7 +173,7 @@ internal class WebViewWatch(
         val with = options ?: return
         val now =
             try {
-                finder.find(webView)
+                finder.find(webView, ::isTaken)
             } catch (_: Throwable) {
                 // A release of Compose that keeps its native views another way: nothing is found.
                 null
@@ -176,6 +182,7 @@ internal class WebViewWatch(
         stop()
         if (now == null) return
         webView = now
+        holding += this
         try {
             handle = finder.record(now, with)
         } catch (error: Throwable) {
@@ -203,6 +210,7 @@ internal class WebViewWatch(
         val had = handle
         handle = null
         webView = null
+        holding -= this
         try {
             had?.stop()
         } catch (_: Throwable) {
@@ -219,6 +227,9 @@ internal class WebViewWatch(
         }
     }
 
+    /** Two screens lie over each other while one opens: a web view stays with the wrapper that has it. */
+    private fun isTaken(webView: Any): Boolean = holding.any { it !== this && it.webView === webView }
+
     private fun same(
         first: WebViewOptions?,
         second: WebViewOptions?,
@@ -226,5 +237,10 @@ internal class WebViewWatch(
         if (first == null || second == null) return first == null && second == null
         return first.allowedOrigins == second.allowedOrigins && first.scriptUrl == second.scriptUrl &&
             first.scriptIntegrity == second.scriptIntegrity && first.keepDataUrls == second.keepDataUrls
+    }
+
+    private companion object {
+        /** The wrappers that have a web view. One that leaves the composition is taken out. */
+        val holding = ArrayList<WebViewWatch>()
     }
 }

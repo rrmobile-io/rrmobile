@@ -3,16 +3,19 @@
 package io.rrmobile.android.internal
 
 import android.os.Build
+import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebView
 import io.rrmobile.android.RecordOptions
+import io.rrmobile.android.guest.Guest
 import io.rrmobile.android.guest.RRMobileGuestApi
 import io.rrmobile.android.internal.drawing.DrawableReader
 import io.rrmobile.android.internal.drawing.InsideDrawables
 import io.rrmobile.android.internal.drawing.OneColorPictures
 import io.rrmobile.android.internal.drawing.ViewDrawingReader
 import io.rrmobile.android.internal.react.ReactNativeViews
+import io.rrmobile.android.internal.react.ReactSvgDrawings
 import io.rrmobile.android.internal.text.ViewTextReader
 import io.rrmobile.android.internal.views.GuestViewReader
 import io.rrmobile.android.internal.views.Inputs
@@ -27,6 +30,7 @@ import io.rrmobile.android.internal.widgets.EditorWidget
 import io.rrmobile.android.internal.widgets.ImageWidget
 import io.rrmobile.android.internal.widgets.MaterialChips
 import io.rrmobile.android.internal.widgets.MaterialLayoutWidget
+import io.rrmobile.android.internal.widgets.ReactGradientWidget
 import io.rrmobile.android.internal.widgets.ReactImageWidget
 import io.rrmobile.android.internal.widgets.ReactTextWidget
 import io.rrmobile.android.internal.widgets.SpinnerWidget
@@ -79,6 +83,7 @@ internal class TreeWalker(
             traits,
             webViews,
             react,
+            ReactSvgDrawings(density, options.maxDrawingLength),
         )
 
     /** Reads drawables, and the icons that Material's chips draw inside theirs (rule 10). */
@@ -133,6 +138,7 @@ internal class TreeWalker(
             TextWidget,
             ReactTextWidget,
             ReactImageWidget,
+            ReactGradientWidget(),
             ImageWidget,
             MaterialLayoutWidget(),
         )
@@ -268,7 +274,7 @@ internal class TreeWalker(
             when {
                 markers and ViewMarks.MASK != 0 -> Wireframe.MASK_ALWAYS
                 markers and ViewMarks.UNMASK != 0 -> Wireframe.MASK_NEVER
-                flags and PrivacyRules.MASK != 0 || marks.sensitive(view) -> Wireframe.MASK_ALWAYS
+                flags and PrivacyRules.MASK != 0 || sensitive(view, guest) -> Wireframe.MASK_ALWAYS
                 else -> Wireframe.MASK_DEFAULT
             }
         val scope = if (own != Wireframe.MASK_DEFAULT) own else inherited
@@ -277,7 +283,7 @@ internal class TreeWalker(
             // does, a guest's view under one shows nothing of the guest (feature spec 012, rule 20).
             val hidden = scope == Wireframe.MASK_ALWAYS || markers and ViewMarks.IGNORE != 0 || flags and PrivacyRules.IGNORE != 0
             // The pages of the web views inside it are not recorded while it is hidden.
-            if (guest != null) Guests.readWebs(guest, hidden, webViews)
+            if (guest != null) GuestWebs.readWebs(guest, hidden, webViews)
             return guests.flutter(view, if (hidden) null else guest, x, y, identifier, hidden)
         }
 
@@ -304,6 +310,15 @@ internal class TreeWalker(
         // next full snapshot ([Ignored]).
         if (ignores) recorded.ignored = true
         return recorded
+    }
+
+    /** Whether Android says that [view] is sensitive, and not only because of content its [guest] masks. */
+    private fun sensitive(
+        view: View,
+        guest: Guest?,
+    ): Boolean {
+        val marked = marks.sensitive(view)
+        return guest?.sensitiveMark?.hides(marked, guest.sensitiveContent, SystemClock.uptimeMillis()) ?: marked
     }
 
     /** Notes every recorded web view inside [view], which is blocked, as blocked. */

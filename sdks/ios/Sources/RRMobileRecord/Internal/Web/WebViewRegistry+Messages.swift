@@ -86,7 +86,7 @@ extension WebViewRegistry {
     entry.top = frame
     entry.started = false
     entry.away = false
-    if let recording { send(frame, start(entry, in: recording)) }
+    startPage(entry)
   }
 
   /// A frame of another listed origin. It is recorded only while the top frame's page is.
@@ -127,7 +127,7 @@ extension WebViewRegistry {
   }
 
   private func pageEvent(_ entry: Entry, _ text: String) {
-    guard let recording, !entry.away else { return }
+    guard let recording, !entry.away, !entry.paused else { return }
     if !entry.started {
       entry.started = true
       let start = start(entry, in: recording)
@@ -145,7 +145,7 @@ extension WebViewRegistry {
 
   /// The top frame's page stopped being recorded: its script failed.
   private func pageLeft(_ entry: Entry) {
-    guard let recording else { return }
+    guard let recording, !entry.paused else { return }
     switch entry.blocked {
     case nil:
       if entry.held.count < WebViewRegistry.maxHeld { entry.held.append((nil, Recorder.now())) }

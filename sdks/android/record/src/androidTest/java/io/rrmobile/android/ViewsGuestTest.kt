@@ -4,6 +4,7 @@ package io.rrmobile.android
 
 import android.content.Context
 import android.graphics.Color
+import android.os.Build
 import android.util.Base64
 import android.view.View
 import android.view.ViewGroup
@@ -425,6 +426,96 @@ class ViewsGuestTest : ViewsRecorderTest() {
         // The guest forgets it: the web view is no longer recorded at all.
         rule.runOnUiThread { guest.forgetWebView(web!!) }
         assertEquals(emptyList<Throwable>(), errors.toList())
+    }
+
+    @Test
+    fun aWebViewTheGuestNamesAgainIsRecordedWithNoNewLoad() {
+        assumeTrue(WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER))
+        assumeTrue(WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT))
+        val shown = showView { screenWithNative(it) }
+        val stage = stage(shown) as FrameLayout
+        var web: WebView? = null
+        rule.runOnUiThread {
+            stage.removeAllViews()
+            web =
+                WebView(stage.context).apply {
+                    settings.javaScriptEnabled = true
+                    webViewClient =
+                        object : WebViewClient() {
+                            override fun shouldInterceptRequest(
+                                view: WebView,
+                                request: WebResourceRequest,
+                            ): WebResourceResponse {
+                                val script = request.url.toString() == "https://cdn.example.com/rrweb.js"
+                                return WebResourceResponse(
+                                    if (script) "text/javascript" else "text/plain",
+                                    "utf-8",
+                                    200,
+                                    "OK",
+                                    mapOf("Access-Control-Allow-Origin" to "*"),
+                                    ByteArrayInputStream((if (script) library else "").toByteArray()),
+                                )
+                            }
+                        }
+                    layoutParams = FrameLayout.LayoutParams(px(160f), px(40f))
+                }
+            stage.addView(web)
+        }
+        val options =
+            WebViewOptions(allowedOrigins = setOf("https://shop.example.com")) {
+                scriptUrl = "https://cdn.example.com/rrweb.js"
+                scriptIntegrity =
+                    "sha384-" + Base64.encodeToString(MessageDigest.getInstance("SHA-384").digest(library.toByteArray()), Base64.NO_WRAP)
+            }
+        val guest = joinWithNative(stage, native = "web")
+        val named = listOf(GuestNativeView(guest.idBase + 2, web!!, web = options))
+        rule.runOnUiThread {
+            guest.setNativeViews(named)
+            web!!.loadDataWithBaseURL("https://shop.example.com/", "<body>shop</body>", "text/html", "utf-8", null)
+        }
+        recorded("views-guest-web-again")
+
+        fun starts() = webPayloads().count { it["event"] != null }
+
+        fun ends() = webPayloads().count { it["left"] == true }
+        waitFor("the page's first event") {
+            RRMobile.takeFullSnapshot()
+            starts() == 1
+        }
+        // Another page covers it: the page is no longer recorded, and the recording says so.
+        rule.runOnUiThread { guest.setNativeViews(emptyList()) }
+        waitFor("the page to be left") { ends() == 1 }
+        RRMobile.takeFullSnapshot()
+        settle()
+        assertEquals(1, starts())
+        // It is back, on the page it had loaded: that page begins anew.
+        rule.runOnUiThread { guest.setNativeViews(named) }
+        waitFor("the page's event after it is back") {
+            RRMobile.takeFullSnapshot()
+            starts() == 2
+        }
+        assertTrue(webPayloads().all { (it["id"] as Number).toLong() == guest.idBase + 2 })
+        assertEquals(1, ends())
+        assertEquals(emptyList<Throwable>(), errors.toList())
+    }
+
+    @Test
+    fun aMarkTheGuestSpeaksForDoesNotHideWhatItShows() {
+        // Android marks a view as sensitive from Android 15 on.
+        assumeTrue(Build.VERSION.SDK_INT >= 35)
+        val shown = showView { screen(it) }
+        val stage = stage(shown)
+        val guest = join(stage)
+        rule.runOnUiThread {
+            guest.setSensitiveContent(true)
+            stage.contentSensitivity = View.CONTENT_SENSITIVITY_SENSITIVE
+        }
+        assertEquals("view", recorded("views-guest-sensitive").tagged("stage")["type"])
+        // The guest shows no such content any more, and the view is still marked: that is the app's own mark.
+        rule.runOnUiThread { guest.setSensitiveContent(false) }
+        again("views-guest-sensitive-ending")
+        Thread.sleep(1_100)
+        assertEquals("placeholder", again("views-guest-sensitive-app").tagged("stage")["type"])
     }
 
     /** The view the guest draws into: the only child of the wrapper. */

@@ -9,7 +9,7 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import io.rrmobile.android.WebViewHandle
 import io.rrmobile.android.WebViewOptions
-import io.rrmobile.android.internal.Guests
+import io.rrmobile.android.internal.GuestWebs
 import io.rrmobile.android.internal.Json
 import io.rrmobile.android.internal.recorder.Recorder
 import java.lang.ref.WeakReference
@@ -123,9 +123,25 @@ internal object WebViewRegistry {
     }
 
     /** Whether the pages of [webView] are recorded: it is a `web` wireframe. */
-    fun isRecorded(webView: WebView): Boolean = entries.containsKey(webView)
+    fun isRecorded(webView: WebView): Boolean = entries[webView]?.paused == false
 
     fun isRecordingAny(): Boolean = entries.isNotEmpty()
+
+    /** Main thread. Stops the page of [webView] and keeps the script in it, so that [resume] can start it again. */
+    fun pause(webView: WebView) {
+        val entry = entries[webView]?.takeIf { !it.paused } ?: return
+        entry.paused = true
+        stopPage(entry)
+        recorder?.let { left(it, webView, entry) }
+        entry.reset()
+    }
+
+    /** Main thread. Starts the page [webView] shows now, which begins with a full snapshot of it. */
+    fun resume(webView: WebView) {
+        val entry = entries[webView]?.takeIf { it.paused } ?: return
+        entry.paused = false
+        start(entry)
+    }
 
     /** Main thread, right after [recorder] started. */
     fun recordingStarted(recorder: Recorder) {
@@ -134,7 +150,7 @@ internal object WebViewRegistry {
         pendingErrors.clear()
         for (entry in entries.values) {
             entry.reset()
-            entry.top?.let { send(it, recorder.web.pageStart) }
+            start(entry)
         }
     }
 
@@ -144,13 +160,23 @@ internal object WebViewRegistry {
             if (this.recorder !== recorder) return@onMain
             this.recorder = null
             for (entry in entries.values) {
-                entry.top?.let { send(it, WebPageOptions.STOP) }
-                for (frame in entry.frames) send(frame, WebPageOptions.STOP)
-                entry.waiting.addAll(entry.frames)
-                entry.frames.clear()
+                stopPage(entry)
                 entry.reset()
             }
         }
+    }
+
+    private fun start(entry: RecordedWebView) {
+        val recorder = recorder ?: return
+        if (!entry.paused) entry.top?.let { send(it, recorder.web.pageStart) }
+    }
+
+    /** Stops the page of [entry]. Its frames wait for it to be started again. */
+    private fun stopPage(entry: RecordedWebView) {
+        entry.top?.let { send(it, WebPageOptions.STOP) }
+        for (frame in entry.frames) send(frame, WebPageOptions.STOP)
+        entry.waiting.addAll(entry.frames)
+        entry.frames.clear()
     }
 
     /**
@@ -165,7 +191,8 @@ internal object WebViewRegistry {
         if (this.recorder !== recorder) return
         for ((view, entry) in entries.entries.toList()) {
             // A guest has not said yet which wireframe the web view is (feature spec 012, rule 53).
-            if (view !in found && entry.blocked == null && Guests.holds(view)) continue
+            val waits = view !in found && entry.blocked == null && GuestWebs.holds(view)
+            if (entry.paused || waits) continue
             val blocked = found[view] ?: entry.blocked ?: false
             if (blocked && entry.blocked != true && entry.shown) {
                 recorder.web.left(view)
@@ -226,7 +253,7 @@ internal object WebViewRegistry {
         entry.started = false
         entry.frames.clear()
         entry.waiting.clear()
-        recorder?.let { send(proxy, it.web.pageStart) }
+        start(entry)
     }
 
     /** A frame of another listed origin. It is recorded only while the top frame's page is. */
@@ -248,7 +275,7 @@ internal object WebViewRegistry {
         entry: RecordedWebView,
         data: String,
     ) {
-        val recorder = recorder ?: return
+        val recorder = recorder?.takeIf { !entry.paused } ?: return
         if (!entry.started) {
             entry.started = true
             for (frame in entry.waiting) send(frame, recorder.web.pageStart)
@@ -273,7 +300,7 @@ internal object WebViewRegistry {
         view: WebView,
         entry: RecordedWebView,
     ) {
-        val recorder = recorder ?: return
+        val recorder = recorder?.takeIf { !entry.paused } ?: return
         when (entry.blocked) {
             null -> {
                 entry.held.add(null)

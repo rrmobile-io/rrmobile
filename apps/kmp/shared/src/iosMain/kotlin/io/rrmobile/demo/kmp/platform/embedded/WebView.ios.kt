@@ -65,11 +65,11 @@ actual fun PlatformWebView(content: WebContent, modifier: Modifier, state: WebVi
                             // placeholder for the web view.
                             opaque = false
                             backgroundColor = UIColor.clearColor
-                            open(PAGE_ORIGIN + BundledPages.path(content.entry, content.dark))
+                            if (loadFirstPage) open(onIos(content.address))
                         }
                     }
                     state?.onGoBack = { goBack() }
-                    state?.onLoad = { open(it) }
+                    state?.onLoad = { open(onIos(it)) }
                 }
             },
             modifier = modifier,
@@ -82,6 +82,9 @@ actual fun PlatformWebView(content: WebContent, modifier: Modifier, state: WebVi
         )
     }
 }
+
+/** A bundled page is asked for by its Android address. Here it has this scheme's. */
+private fun onIos(address: String): String = address.replace(BundledPages.PAGE_ORIGIN, PAGE_ORIGIN)
 
 private fun WKWebView.open(address: String) {
     val url = NSURL.URLWithString(address) ?: return

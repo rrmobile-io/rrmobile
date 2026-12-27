@@ -7,6 +7,12 @@
 - `RecordOptions.from` reads options from JSON text or a map, such as remote settings, so that you can change them without a release of your app. What the settings do not hold stays as it is in your own options. A setting that cannot be used is reported to `errorHandler` and left out. Settings can turn masking off, so set what must always hold on the result. Do not share patterns between platforms: each reads them with an engine of its own.
 - `maxDrawingLength` and `maxInlineIconLength` in `RecordOptions`: how many characters of path data a recorded drawing may have, and how long the address of an icon recorded with its pixels may be. Both are 10,000 by default, as before. Raise them when a large drawing or icon is missing in the replay.
 
+### Fixed
+
+- A page is replayed as its widgets while it opens and closes. With Material's page transition the whole page was an empty box with a cross for that time.
+- On Android 15 and newer, a screen with a `SensitiveContent` widget is recorded, and what is inside the widget is masked. The whole screen was an empty box. On the other platforms what is inside it is masked now too.
+- A web view inside `RRWebView` is recorded again after another screen covered it, without loading its page again. It stayed an empty box from then on.
+
 ## 0.2.0
 
 First version.

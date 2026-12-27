@@ -731,6 +731,40 @@ void main() {
     expect(errors, isEmpty);
   });
 
+  testWidgets('the host is told of sensitive content before the screen', (
+    WidgetTester tester,
+  ) async {
+    clock(tester);
+    recording = hostOptions();
+    Widget shown({required bool sensitive}) => MaterialApp(
+      home: sensitive
+          ? const SensitiveContent(
+              sensitivity: ContentSensitivity.sensitive,
+              child: Text('Card number'),
+            )
+          : const Text('Card number'),
+    );
+    List<Object?> words() => <Object?>[
+      for (final List<Object?> message in handed)
+        if (message[0] == 3) message[1],
+    ];
+    await tester.pumpWidget(shown(sensitive: true));
+    RRMobile.attach();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(words(), <Object?>[true]);
+    expect(
+      handed.indexWhere((List<Object?> message) => message[0] == 3),
+      lessThan(handed.indexWhere((List<Object?> message) => message[0] == 0)),
+    );
+    // Not again while nothing changed.
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(words(), <Object?>[true]);
+    await tester.pumpWidget(shown(sensitive: false));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(words(), <Object?>[true, false]);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
   testWidgets('a recording made in Dart keeps a native view a placeholder', (
     WidgetTester tester,
   ) async {

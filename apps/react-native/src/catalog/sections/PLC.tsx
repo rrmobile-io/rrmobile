@@ -32,7 +32,7 @@ export const section: BuiltSection = {
   rows: 9,
   demos: {
     'PLC-10-site': {
-      title: 'example.com',
+      title: 'rrmobile.io',
       screen: WebsiteScreen,
     },
   },
