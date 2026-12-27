@@ -4,16 +4,20 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.os.Build
+import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.BV.LinearGradient.LinearGradientView
+import com.horcrux.svg.ClipPathView
 import com.horcrux.svg.PathView
 import com.horcrux.svg.SvgView
 import com.horcrux.svg.TSpanView
+import com.horcrux.svg.UseView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNotSame
@@ -102,6 +106,64 @@ class ReactLibrariesTest : ViewsRecorderTest() {
         assertEquals(1, shapes(all.tagged("labelled")).size)
         assertEquals("placeholder", all.tagged("again")["type"])
         assertNull(all.tagged("again")["vector"])
+    }
+
+    @Test
+    fun anSvgCutToLettersStaysAPlaceholder() {
+        showView { context ->
+            fun cut(
+                name: String,
+                clip: View,
+                vararg others: View,
+            ): SvgView {
+                val svg =
+                    svg(context, name) {
+                        it.clipPath(Path().apply { addRect(2f, 2f, 8f, 8f, Path.Direction.CW) })
+                        it.drawRect(0f, 0f, 20f, 20f, paint(Color.BLUE))
+                    }
+                svg.addView(ClipPathView(context).also { it.addView(clip) })
+                others.forEach(svg::addView)
+                return svg
+            }
+            column(
+                context,
+                cut("letters", TSpanView(context)),
+                cut("used", UseView(context), TSpanView(context)),
+                cut("shape", View(context), TSpanView(context)),
+            )
+        }
+        val all = recorded("react-native-svg-clip")
+        for (name in listOf("letters", "used")) {
+            assertEquals(name, "placeholder", all.tagged(name)["type"])
+            assertNull(name, all.tagged(name)["vector"])
+        }
+        assertEquals(1, shapes(all.tagged("shape")).size)
+    }
+
+    @Test
+    fun anSvgWithABlockedShapeHasNoShapes() {
+        lateinit var shape: View
+        val screen =
+            showView { context ->
+                val svg = svg(context, "svg") { it.drawRect(0f, 0f, 20f, 20f, paint(Color.BLUE)) }
+                svg.addView(PathView(context).also { it.tag = "rr-block" })
+                // Blocked only after its drawing was read once, with nothing drawn anew.
+                val later = svg(context, "later") { it.drawRect(0f, 0f, 20f, 20f, paint(Color.BLUE)) }
+                later.addView(PathView(context).also { shape = it })
+                column(context, svg, later)
+            }
+
+        fun assertBlocked(svg: Map<*, *>) {
+            assertTrue(shapes(svg).isEmpty())
+            val inside = (svg["children"] as List<*>).map { it as Map<*, *> }
+            assertEquals(listOf("blocked"), inside.map { it["label"] })
+            assertTrue(inside.all { shapes(it).isEmpty() })
+        }
+        val before = recorded("react-native-svg-blocked")
+        assertBlocked(before.tagged("svg"))
+        assertEquals(2, shapes(before.tagged("later")).size)
+        onUi(screen) { shape.tag = "rr-block" }
+        assertBlocked(again("react-native-svg-blocked-later").tagged("later"))
     }
 
     @Test

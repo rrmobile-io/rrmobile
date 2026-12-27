@@ -83,8 +83,15 @@ internal class TreeWalker(
             traits,
             webViews,
             react,
-            ReactSvgDrawings(density, options.maxDrawingLength),
+            ReactSvgDrawings(density, options.maxDrawingLength, ::blocks),
         )
+
+    /** Whether the app blocks [view], by a marker or by one of its identifiers. */
+    private fun blocks(view: View): Boolean {
+        if (marks.markers(view) and ViewMarks.BLOCK != 0) return true
+        val identifier = marks.identifier(view)
+        return (rules.flags(identifier) or marks.otherFlags(view, identifier, rules)) and PrivacyRules.BLOCK != 0
+    }
 
     /** Reads drawables, and the icons that Material's chips draw inside theirs (rule 10). */
     private fun drawableReader(): DrawableReader {

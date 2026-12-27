@@ -16,6 +16,7 @@ What changes for an app that uses the iOS SDK: `RRMobileRecord` and `RRMobileUpl
 - A `sessionTimeout` or `maxQueueBytes` that is not allowed no longer stops the recording. It is reported to `errorHandler`, and the default is used.
 - The caret, a text selection and how far a text field has scrolled are no longer recorded. They ended where the typed text ended, so they showed how wide a masked text is.
 - An ignored slider, switch or text field keeps the look it was recorded with until the next full snapshot. Its thumb, its track and its placeholder still followed the value before.
+- A `UIView` that an app writes in Kotlin and that draws itself is a box labelled `drawing` in the replay, as one written in Swift is, and the layers it adds are recorded. It was an empty box.
 
 ## 0.2.0
 

@@ -112,3 +112,13 @@ class TSpanView(
         mPath = null
     }
 }
+
+/** A stand-in for a `<ClipPath>`. */
+class ClipPathView(
+    context: Context,
+) : FrameLayout(context)
+
+/** A stand-in for a `<Use>`. */
+class UseView(
+    context: Context,
+) : View(context)

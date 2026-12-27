@@ -4,6 +4,10 @@ import UIKit
 extension TreeReader {
   /// What a view with no reader of its own shows.
   func ownContent(of view: UIView, node: Node, context: Context) throws {
+    // The shapes of react-native-svg, which the library's own views hold (feature spec 010, rule 34).
+    if svgContent(of: view, node: node, traits: context.appearance ?? view.traitCollection) {
+      return
+    }
     // A view of its own: what its layer draws, its drawing in code, and the layers the app added
     // among its subviews (specs/feature-specs/009-uikit.md, rules 12 to 21).
     try ownLayer(of: view, node: node, context: context)

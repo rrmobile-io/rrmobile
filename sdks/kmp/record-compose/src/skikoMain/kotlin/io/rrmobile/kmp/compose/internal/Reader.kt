@@ -345,13 +345,14 @@ internal class Reader(
                 wireframe.children.add(build(position + 1, box))
             }
             wireframe.children.addAll(box.over)
+            box.part?.let { state.cutTo(wireframe, it) }
             if (isInner && field != null) return field.within(wireframe)
             return if (isInner && control != null) controls.asControl(wireframe, control, info, marked) else wireframe
         }
         val result = build(0, null)
         var placedBy = kept[0].coordinates
-        var movedX = kept[0].moveX
-        var movedY = kept[0].moveY
+        var movedX = kept[0].moveX + (kept[0].part?.left ?: 0f)
+        var movedY = kept[0].moveY + (kept[0].part?.top ?: 0f)
         if (control != null && result.type == control.type && result.children.isEmpty() && !paints(result) && kept.size == 1 &&
             placedBy !== info.coordinates
         ) {

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <!--
   The page of catalog row PLC-03, shown in a web view whose pages the SDK is to record (feature 004).
-  Bundled with the app, which serves it itself from an origin of its own on each target: an https
-  origin on Android, an app scheme on iOS and an inline document on the web. The app replaces
+  Bundled with the app, which serves it itself: from an https origin on Android and iOS, and as an
+  inline document on the web. The app replaces
   {{theme}} with "light" or "dark" when it serves the page. The page has no script of its own.
-  The frame comes from a second origin.
+  The frame comes from a second origin on Android and the web, and is put inside the page on iOS.
 -->
 <html lang="en" class="{{theme}}">
 <head>

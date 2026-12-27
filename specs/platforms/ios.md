@@ -516,7 +516,7 @@ An app's own UIKit screens, made in code, in storyboards or in XIBs, are recorde
 
 #### Drawing in code
 
-1. A view draws in code when its class, or a class between it and the first class of Apple's, has a `draw(_:)` of its own. A layer draws in code when its class has a `draw(in:)` of its own, or when its delegate is not a view and draws it in `draw(_:in:)`.
+1. A view draws in code when its class, or a class between it and the first class of Apple's, has a `draw(_:)` of its own. A layer draws in code when its class has a `draw(in:)` of its own, or when its delegate is not a view and draws it in `draw(_:in:)`. A class made while the app runs, as Kotlin makes the ones an app writes in it, is the app's when a method of its own is code of the app's, and otherwise what its superclass is.
 2. Such a view is recorded with a placeholder labelled `drawing` in its bounds, in front of its background and behind its subviews. It keeps its style, its layers and its subviews.
 3. A `UILabel`, a `UIImageView` or another view read by a rule of its own is read by that rule, even when the app's class of it draws in `draw(_:)` or `drawText(in:)`.
 4. The SDK MUST NOT call `draw(_:)`, `draw(in:)` or `draw(_:in:)` itself, and MUST NOT read the pixels a view or a layer drew.

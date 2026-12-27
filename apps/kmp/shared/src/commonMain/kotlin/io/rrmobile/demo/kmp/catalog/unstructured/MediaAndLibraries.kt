@@ -100,14 +100,9 @@ internal fun WebPage() {
         id = "PLC-03",
         title = webViewName,
         note = "A bundled HTML page that the SDK records with rrweb, inside the page: a heading, a list, " +
-            "two text fields, a part that opens and a frame from a second origin. The page has no script " +
-            "of its own; the SDK's script loads rrweb from rrweb's CDN." +
-            if (currentTarget == Target.Ios) {
-                " On iOS the page has an address of the app's own, which is no website a recording " +
-                    "can name, so there the recording shows the web placeholder."
-            } else {
-                ""
-            },
+            "two text fields, a part that opens and a frame" +
+            (if (currentTarget == Target.Ios) " inside the page" else " from a second origin") +
+            ". The page has no script of its own; the SDK's script loads rrweb from rrweb's CDN.",
     ) {
         if (!webViewOnTarget) {
             WebViewNotice()

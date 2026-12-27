@@ -381,7 +381,7 @@ The rules of the [Android page](/platforms/android) for Compose hold for this SD
 These are left out where this SDK's reader reads, for now.
 
 - Everything the [Android page](/platforms/android#what-compose-does-not-give) lists for Compose.
-- The graphics layer a layout modifier places its content in, which the Android SDK reads through a private field ([Android](/platforms/android#boxes-of-one-view)).
+- The opacity, clip, shadow, turn and scale of the graphics layer a layout modifier places its content in, which the Android SDK reads through a private field ([Android](/platforms/android#boxes-of-one-view)). A layer that only moves its content, as Material's carousels do with their items, is read.
 - Where a text that does not wrap was cut by its ellipsis. The layout Compose hands out for such a text is not the one on the screen, so the text is recorded in full and cut off at the edge of its box.
 - The kind of an input, `email`, `number`, `tel` or `url`, in a Compose release whose text fields keep their keyboard another way than this SDK knows. The input is then a `text`, a `textarea` or a `search`.
 - Drawing code that draws text, or that takes the platform's own canvas or a graphics layer. It cannot run in the reader's canvas, and what it draws is left out: a node that drew nothing else is a placeholder labelled `drawing`. A text composable is not drawing code: it is read from what the node says for accessibility.

@@ -122,7 +122,7 @@ All five are built for Android, iOS (arm64 and the simulator on arm64), the desk
 - **In the reader:**
   - drawing code that draws text or a bitmap, or that takes the platform's own canvas or a graphics layer: that part is left out, and a node that drew nothing else is a placeholder;
   - where a text that does not wrap was cut by its ellipsis: it is recorded in full and cut off at the edge of its box;
-  - the graphics layer a layout modifier places its content in;
+  - the opacity, clip, shadow, turn and scale of the graphics layer a layout modifier places its content in: only its move is read;
   - a shape that is no rounded rectangle is a rectangle, as on Android.
 - **In the screen names, the web view wrapper and the Coil module:**
   - `RRScreenName` sets a name and takes none back: a screen that stayed composed under a dialog, a sheet or another screen is not named again when the user returns to it;

@@ -168,6 +168,9 @@ Each check maps to a conformance scenario.
 - [ ] Given a masked text field that draws each digit of its value in a box of its own, every box is masked while it is typed, deleted and fading out, and the label is recorded.
 - [ ] Given a node with `rrBlock()`, the recording holds a placeholder labelled `blocked` and nothing inside it, and its drawing code was not run.
 - [ ] Given a `Canvas` that draws three lines, the recording holds an image with `vector` and three paths.
+- [ ] Given a lazy list, a lazy row and a pager that are scrolled, the items on the screen are recorded where the screen shows them, and no scroll position is recorded for the three.
+- [ ] Given one of Material's carousels with a card squeezed at its edge, that card's wireframe is as wide as what shows of it, and what is inside it stays where it is on the screen.
+- [ ] Given a box with `graphicsLayer { alpha = 0.5f }`, its wireframe has the opacity 0.5, as with `graphicsLayer(alpha = 0.5f)`.
 - [ ] Given a dialog over a screen, its wireframes come after the screen's.
 - [ ] Given a dialog with a scrim, a view of the scrim's color lies between the screen's wireframes and the dialog's.
 - [ ] Given a text field that asks for an email keyboard, the input's kind is `email`, and one that asks for a password keyboard is a masked `password`.

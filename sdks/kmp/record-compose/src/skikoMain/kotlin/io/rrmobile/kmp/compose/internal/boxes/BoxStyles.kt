@@ -74,7 +74,7 @@ internal class BoxStyles(
         }
         if (clip) {
             box.style["clip"] = true
-            if (shape != null) radius(box, shape, size, info)
+            if (shape != null) clip(box, shape, size, info)
         }
         if (elevation > 0f) {
             box.style["elevation"] = number(elevation / scale)
@@ -97,57 +97,80 @@ internal class BoxStyles(
         box.moveY += moveY
     }
 
+    /** Cuts the box off at [shape], which can leave only a part of it. */
+    private fun clip(
+        box: Box,
+        shape: Shape,
+        size: Size,
+        info: LayoutInfo,
+    ) {
+        val (bounds, corners) = cornersOf(shape, size, info) ?: return
+        val shown = bounds.intersect(Rect(0f, 0f, size.width, size.height))
+        val whole = fills(shown, size)
+        // What was drawn in this box before the clip is not cut off, so the box then stays whole.
+        if (!whole && !box.painted && !shown.isEmpty) box.part = shown
+        if (whole || box.part != null) corners(box, corners)
+    }
+
     fun radius(
         box: Box,
         shape: Shape,
         size: Size,
         info: LayoutInfo,
     ) {
-        if ("borderRadius" in box.style) return
-        val outline =
-            try {
-                shape.createOutline(size, info.layoutDirection, info.density)
-            } catch (_: Throwable) {
-                return
-            }
-        // An outline that is a path counts as a rounded rectangle when the path is one that
-        // fills the box. Any other shape is a rectangle (specs/platforms/android.md, "Boxes of
-        // one view", rule 13).
-        val corners =
-            when (outline) {
+        val (bounds, corners) = cornersOf(shape, size, info) ?: return
+        if (fills(bounds, size)) corners(box, corners)
+    }
+
+    private fun fills(
+        bounds: Rect,
+        size: Size,
+    ): Boolean =
+        abs(bounds.left) < NEAR && abs(bounds.top) < NEAR && abs(bounds.right - size.width) < NEAR &&
+            abs(bounds.bottom - size.height) < NEAR
+
+    private fun corners(
+        box: Box,
+        corners: List<Float>,
+    ) {
+        if ("borderRadius" in box.style || corners.all { it <= 0f }) return
+        box.style["borderRadius"] = if (corners.all { it == corners[0] }) number(corners[0] / scale) else corners.map { number(it / scale) }
+    }
+
+    /**
+     * The rectangle a shape fills and its four corner radii, in pixels. An outline that is a path
+     * counts as a rounded rectangle when the path is one. Any other shape has none, and is
+     * recorded as a rectangle (specs/platforms/android.md, "Boxes of one view", rule 13).
+     */
+    private fun cornersOf(
+        shape: Shape,
+        size: Size,
+        info: LayoutInfo,
+    ): Pair<Rect, List<Float>>? =
+        try {
+            when (val outline = shape.createOutline(size, info.layoutDirection, info.density)) {
+                is Outline.Rectangle -> {
+                    outline.rect to listOf(0f, 0f, 0f, 0f)
+                }
+
                 is Outline.Rounded -> {
                     val rect = outline.roundRect
-                    listOf(
-                        rect.topLeftCornerRadius.x,
-                        rect.topRightCornerRadius.x,
-                        rect.bottomRightCornerRadius.x,
-                        rect.bottomLeftCornerRadius.x,
-                    )
+                    Rect(rect.left, rect.top, rect.right, rect.bottom) to
+                        listOf(
+                            rect.topLeftCornerRadius.x,
+                            rect.topRightCornerRadius.x,
+                            rect.bottomRightCornerRadius.x,
+                            rect.bottomLeftCornerRadius.x,
+                        )
                 }
 
                 is Outline.Generic -> {
-                    val rounded =
-                        try {
-                            roundedRect(outline.path)
-                        } catch (_: Throwable) {
-                            null
-                        } ?: return
-                    val bounds = rounded.first
-                    if (abs(bounds.left) > NEAR || abs(bounds.top) > NEAR || abs(bounds.right - size.width) > NEAR ||
-                        abs(bounds.bottom - size.height) > NEAR
-                    ) {
-                        return
-                    }
-                    rounded.second.toList()
-                }
-
-                else -> {
-                    return
+                    roundedRect(outline.path)?.let { it.first to it.second.toList() }
                 }
             }
-        if (corners.all { it <= 0f }) return
-        box.style["borderRadius"] = if (corners.all { it == corners[0] }) number(corners[0] / scale) else corners.map { number(it / scale) }
-    }
+        } catch (_: Throwable) {
+            null
+        }
 
     /** Puts one drawn shape on its box. True when it became a wireframe of its own. */
     fun drawn(

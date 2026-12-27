@@ -84,7 +84,8 @@
     "ios": {
       "componentProvider": {
         "DemoNativeLabel": "DemoNativeLabelComponentView",
-        "DemoNativeCircles": "DemoNativeCirclesComponentView"
+        "DemoNativeCircles": "DemoNativeCirclesComponentView",
+        "VibrancyView": "VibrancyView"
       },
       "modulesProvider": {
         "DemoNativeScreens": "DemoNativeScreensModule"

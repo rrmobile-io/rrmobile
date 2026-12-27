@@ -61,7 +61,7 @@ Many iOS apps are built with UIKit, and many mix UIKit and SwiftUI on one screen
 
 ### Drawing in code
 
-18. A view has drawing of its own when its class, or a class between it and the first class of Apple's, overrides `draw(_:)`. A layer has drawing of its own when its delegate draws in `draw(_:in:)` and is not a view, or when its class overrides `draw(in:)`.
+18. A view has drawing of its own when its class, or a class between it and the first class of Apple's, overrides `draw(_:)`. A layer has drawing of its own when its delegate draws in `draw(_:in:)` and is not a view, or when its class overrides `draw(in:)`. A class made while the app runs, as Kotlin makes the ones an app writes in it, is the app's when a method of its own is code of the app's. With none it is what its superclass is, as the class that key-value observing puts in front of a view's own.
 19. Such a view is recorded with a placeholder labelled `drawing` in its bounds, in front of its background and behind its subviews. It keeps its own style, its added layers and its subviews. So is a view whose layer is a `CAMetalLayer`, a `CAEAGLLayer` or another layer the table records as a drawing. Such a layer, added to a view, is a placeholder labelled `drawing` in its bounds.
 20. A view of a class the iOS page reads by a rule of its own, such as a `UILabel` or a `UIImageView`, is read by that rule even when the app's subclass of it draws in `draw(_:)` or `drawText(in:)`.
 21. The SDK MUST NOT call `draw(_:)`, `draw(in:)` or `draw(_:in:)` itself, and MUST NOT read the pixels a view or a layer drew.
@@ -151,6 +151,7 @@ Each check maps to a row of the example app's UIKit catalog and, later, a confor
 - [ ] Given axial, radial and conic `CAGradientLayer`s (GFX-U01), the first two are views with `backgroundGradient` and the third a view with `backgroundColor`.
 - [ ] Given a `CATextLayer` (TXT-U04), the recording holds a text with its string, size and color.
 - [ ] Given a view that overrides `draw(_:)` and has a subview (GFX-07), the recording holds a placeholder labelled `drawing` behind the subview, and the view's background.
+- [ ] Given such a view whose class was made while the app runs, as a `UIView` written in Kotlin is (PLC-01 of the Kotlin Multiplatform app), the recording holds the same, and the layers the app adds to it.
 - [ ] Given a `UILabel` subclass that overrides `drawText(in:)` (TXT-54), the label is a text.
 - [ ] Given a gradient view masked by a label (TXT-12), the recording holds a text with the label's letters and `colorGradient`, and no gradient box.
 - [ ] Given a text view with `textContainerInset` of 16 points on every side (TXT-U02), its text lies 16 points in from its top and its leading edge, and is 32 points narrower than the view. Given the default `lineFragmentPadding` of 5 points, the text lies 5 points further in.

@@ -1,6 +1,7 @@
 package io.rrmobile.kmp.compose.internal
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.LayoutInfo
@@ -35,6 +36,26 @@ internal fun ReadState.place(
     wireframe.y = ((at.y + box.moveY) / scale).toDouble()
     wireframe.width = (box.coordinates.size.width / scale).toDouble()
     wireframe.height = (box.coordinates.size.height / scale).toDouble()
+}
+
+/**
+ * Moves [wireframe] in to [part] of its box, in pixels: the part its clip leaves. What it holds
+ * stays where it is on the screen.
+ */
+internal fun ReadState.cutTo(
+    wireframe: Wireframe,
+    part: Rect,
+) {
+    val left = (part.left / scale).toDouble()
+    val top = (part.top / scale).toDouble()
+    wireframe.x += left
+    wireframe.y += top
+    wireframe.width = (part.width / scale).toDouble()
+    wireframe.height = (part.height / scale).toDouble()
+    for (child in wireframe.children) {
+        child.x -= left
+        child.y -= top
+    }
 }
 
 internal fun screenPosition(info: LayoutInfo): Offset? =
