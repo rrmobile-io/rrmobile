@@ -108,6 +108,9 @@ export function LivePlayer({
             width,
             height,
             mouseTail: false,
+            // The visitor types in the app beside the replay, so the replay must not take the
+            // keyboard: by default it focuses its own copy of each field the app focuses.
+            triggerFocus: false,
             insertStyleRules: replayFontRules(window.location.origin),
           },
         }) as unknown as LivePlayerInstance;

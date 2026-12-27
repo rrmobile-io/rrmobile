@@ -2,6 +2,12 @@
 
 What changes for someone who runs `local-replay`, from npm or as a Docker image.
 
+## Unreleased
+
+### Fixed
+
+- A live view no longer takes the keyboard when a field in your app gets the focus.
+
 ## 0.1.2
 
 ### Changed
