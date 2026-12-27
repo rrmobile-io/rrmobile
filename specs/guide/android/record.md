@@ -23,21 +23,22 @@ class App : Application() {
             UploadOptions(
                 serverUrl = "https://replay.example.com/recordings/{recordingId}/events/ws",
                 publicApiKey = "public_key_...",
-                meta = mapOf("appVersion" to BuildConfig.VERSION_NAME),
-            ),
+            ) {
+                meta = mapOf("appVersion" to BuildConfig.VERSION_NAME)
+            },
         )
     }
 }
 ```
 
-| Option         | What it is                                                                                      |
-| -------------- | ----------------------------------------------------------------------------------------------- |
-| `serverUrl`    | Your backend. The uploader puts the recording's ID in place of `{recordingId}`                  |
-| `publicApiKey` | The key your backend knows the app by. It ships inside the app, so it is not a secret           |
-| `meta`         | Data about the whole recording, such as the app's version                                       |
-| `record`       | The recorder's options, such as the [privacy](#privacy) settings: `record = RecordOptions(...)` |
+| Option         | What it is                                                                                         |
+| -------------- | -------------------------------------------------------------------------------------------------- |
+| `serverUrl`    | Your backend. The uploader puts the recording's ID in place of `{recordingId}`                     |
+| `publicApiKey` | The key your backend knows the app by. It ships inside the app, so it is not a secret              |
+| `meta`         | Data about the whole recording, such as the app's version                                          |
+| `record`       | The recorder's options, such as the [privacy](#privacy) settings: `record = RecordOptions { ... }` |
 
-The next release changes how these options are written: see [Options in a block](/guide/android/api#options-in-a-block).
+Options other than the first two are written in a block. In an app that comes from a version before 0.3.0, change them as [Options in a block](/guide/android/api#options-in-a-block) shows.
 
 `BuildConfig` is there when the module sets `buildFeatures { buildConfig = true }`.
 
@@ -141,11 +142,11 @@ Block wins over the others. A screen built with Views takes the same four as fun
 The same controls apply by test tag, set with `Modifier.testTag`, or by the name of a View's `android:id`, without touching the view's code:
 
 ```kotlin
-RecordOptions(
-    blockSelector = listOf("account_map"),
-    maskTextSelector = listOf("account_number", Regex("^payment_")),
-    ignoreSelector = listOf("search_field"),
-)
+RecordOptions {
+    blockSelector = listOf("account_map")
+    maskTextSelector = listOf("account_number", Regex("^payment_"))
+    ignoreSelector = listOf("search_field")
+}
 ```
 
 `maskTextKeywords` and `maskTextPatterns` replace the built-in words and patterns. `maskInputFn` and `maskTextFn` change how a value is masked.
@@ -161,7 +162,7 @@ Image(painter, contentDescription = null, Modifier.rrImageUrl(product.imageUrl))
 An address that carries a token can be cut before it is recorded:
 
 ```kotlin
-RecordOptions(transformImageUrlFn = { url, _ -> url.substringBefore('?') })
+RecordOptions { transformImageUrlFn = { url, _ -> url.substringBefore('?') } }
 ```
 
 In Views, call `rrImageUrl` on the image view: `photo.rrImageUrl(product.imageUrl)`.
@@ -186,7 +187,7 @@ Or `RRWebView`, a `WebView` that records its own pages, or `RRMobile.recordWebVi
 The SDK never throws into the app. What goes wrong is reported to `errorHandler`:
 
 ```kotlin
-RecordOptions(errorHandler = { error -> Log.w("replay", error) })
+RecordOptions { errorHandler = { error -> Log.w("replay", error) } }
 ```
 
 ## Other options
@@ -198,4 +199,4 @@ RecordOptions(errorHandler = { error -> Log.w("replay", error) })
 | `sampling`         | 100 ms  | How often UI changes, scrolling, typing and touch movement are recorded           |
 | `plugins`          | none    | Plugins that add events of their own                                              |
 
-The next release can read options from remote settings: see [Options from data](/guide/android/api#options-from-data).
+Options can also be read from data, such as remote settings: see [Options from data](/guide/android/api#options-from-data).

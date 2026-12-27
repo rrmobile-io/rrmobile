@@ -2,7 +2,7 @@
 
 What changes for an app that uses the iOS SDK: `RRMobileRecord` and `RRMobileUpload`, which share one version.
 
-## Unreleased
+## 0.3.0
 
 ### Added
 

@@ -46,10 +46,10 @@ Add them to the shared module's `build.gradle.kts`:
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("io.rrmobile.kmp:record-compose:0.2.0")
-            implementation("io.rrmobile.kmp:upload:0.2.0")
-            implementation("io.rrmobile.kmp:record-navigation:0.2.0") // optional
-            implementation("io.rrmobile.kmp:record-coil:0.2.0") // optional
+            implementation("io.rrmobile.kmp:record-compose:0.3.0")
+            implementation("io.rrmobile.kmp:upload:0.3.0")
+            implementation("io.rrmobile.kmp:record-navigation:0.3.0") // optional
+            implementation("io.rrmobile.kmp:record-coil:0.3.0") // optional
         }
     }
 }
@@ -64,11 +64,11 @@ kotlin {
 
 ### One version for all of them
 
-The next version of the SDK comes with a BOM, `io.rrmobile.kmp:bom`. An app names the version there, and leaves it out of the other lines:
+The SDK has a BOM, `io.rrmobile.kmp:bom`, from 0.3.0. An app names the version there, and leaves it out of the other lines:
 
 ```kotlin
 commonMain.dependencies {
-    implementation(project.dependencies.platform("io.rrmobile.kmp:bom:<version>"))
+    implementation(project.dependencies.platform("io.rrmobile.kmp:bom:0.3.0"))
     implementation("io.rrmobile.kmp:record-compose")
     implementation("io.rrmobile.kmp:upload")
 }
@@ -90,7 +90,7 @@ compileSdk {
 
 ### iOS
 
-The app adds the iOS SDK itself, as a Swift package. The Kotlin library works with it and does not bring it. In Xcode, choose File > Add Package Dependencies and enter `https://github.com/rrmobile-io/rrmobile`. Take version 0.2.0, and add the products `RRMobileRecord` and `RRMobileUpload` to the app's target. [Install on iOS](/guide/ios/install#add-the-package) has the steps, and [Versions](/guide/#versions) the version that belongs to each release.
+The app adds the iOS SDK itself, as a Swift package. The Kotlin library works with it and does not bring it. In Xcode, choose File > Add Package Dependencies and enter `https://github.com/rrmobile-io/rrmobile`. Take version 0.3.0, and add the products `RRMobileRecord` and `RRMobileUpload` to the app's target. [Install on iOS](/guide/ios/install#add-the-package) has the steps, and [Versions](/guide/#versions) the version that belongs to each release.
 
 An app without the package still builds and runs. The SDK reports to `errorHandler` that it found no iOS SDK, and records nothing.
 

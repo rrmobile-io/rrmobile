@@ -2,7 +2,7 @@
 
 What changes for an app that uses the Kotlin Multiplatform SDK: `record`, `record-compose`, `upload`, `record-navigation`, `record-coil` and `bom`, which share one version.
 
-## Unreleased
+## 0.3.0
 
 ### Breaking
 
@@ -26,8 +26,14 @@ What changes for an app that uses the Kotlin Multiplatform SDK: `record`, `recor
 - `maxDrawingLength` and `maxInlineIconLength` in the record options: how many characters of path data a recorded drawing may have, and how long the address of an icon recorded with its pixels may be. Both are 10,000 by default, as before. Raise them when a large drawing or icon is missing in the replay.
 - A BOM, `io.rrmobile.kmp:bom`: an app names one version there and leaves it out of the SDK's other artifacts. It also has the version of the Android SDK, for an app that adds one of its artifacts in Android code.
 
+### Changed
+
+- Uses the Android SDK 0.3.0. An iOS app adds the iOS SDK's Swift package at 0.3.0: change its version in Xcode. What they bring is in their changelogs: [Android](https://github.com/rrmobile-io/rrmobile/blob/main/sdks/android/CHANGELOG.md), [iOS](https://github.com/rrmobile-io/rrmobile/blob/main/sdks/ios/CHANGELOG.md).
+- On the web, uses the converter `@rrmobile/convert` 0.3.0. A page that starts rrweb itself with `composePlugin()` takes that version too.
+
 ### Fixed
 
+- On iOS, the caret, a text selection and how far a text field has scrolled are no longer recorded in native views. They ended where the typed text ended, so they showed how wide a masked text is.
 - An event too large for the WebSocket, such as the first picture of a screen with a lot on it, is sent again when its request fails. It was sent once, and a recording that lost it could not be replayed from there. Its size is now counted in bytes, and not in characters.
 - A `sessionTimeout` or `maxQueueBytes` that is not allowed no longer stops the recording. It is reported to `errorHandler`, and the default is used.
 - On Android and the desktop, a request may take as long as `requestTimeout` says, 30 seconds by default. A server that needed more than 10 seconds to answer counted as failed, and got the same events again.

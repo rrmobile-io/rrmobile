@@ -40,12 +40,12 @@ Each SDK has a version number of its own, so the numbers differ. These are the n
 
 | SDK                  | Version | Android SDK | iOS SDK |
 | -------------------- | ------- | ----------- | ------- |
-| Android              | 0.2.1   |             |         |
-| iOS                  | 0.2.0   |             |         |
-| React Native         | 0.2.1   | 0.2.1       | 0.2.0   |
-| Flutter              | 0.2.0   | 0.2.1       | 0.2.0   |
-| Kotlin Multiplatform | 0.2.0   | 0.2.1       | 0.2.0   |
-| Converter            | 0.2.1   |             |         |
+| Android              | 0.3.0   |             |         |
+| iOS                  | 0.3.0   |             |         |
+| React Native         | 0.3.0   | 0.3.0       | 0.3.0   |
+| Flutter              | 0.3.0   | 0.3.0       | 0.3.0   |
+| Kotlin Multiplatform | 0.3.0   | 0.3.0       | 0.3.0   |
+| Converter            | 0.3.0   |             |         |
 
 - React Native, Flutter and Kotlin Multiplatform bring the Android SDK with them, and React Native and Flutter bring the iOS SDK too. An app adds neither.
 - **Kotlin Multiplatform on iOS** is the exception: the app adds the iOS SDK's Swift package in Xcode itself. Add the version in the table.

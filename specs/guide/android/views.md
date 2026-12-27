@@ -137,11 +137,11 @@ Ignore works on every view that takes input: editors, spinners, check boxes, swi
 A view's identifier is the name of its `android:id`: `card_number` for `@+id/card_number`. Selectors and keywords are matched against it, so a view can be marked without touching its code:
 
 ```kotlin
-RecordOptions(
-    blockSelector = listOf("account_map"),
-    maskTextSelector = listOf("card_number", Regex("^payment_")),
-    ignoreSelector = listOf("search_field"),
-)
+RecordOptions {
+    blockSelector = listOf("account_map")
+    maskTextSelector = listOf("card_number", Regex("^payment_"))
+    ignoreSelector = listOf("search_field")
+}
 ```
 
 The built-in keywords match an identifier too: a view whose ID holds a word such as `password`, `card`, `email`, `phone` or `address` has its text masked. Choose IDs with that in mind, or turn the keywords off with an empty `maskTextKeywords`.
@@ -181,7 +181,7 @@ photo.rrImageUrl(product.imageUrl)
 A vector drawable drawn in one color and no larger than 36 points, such as most icons, is recorded with its pixels, as a small PNG ([Small one-color pictures](/features/005-small-one-color-pictures)). This works in an `ImageView`, beside a text, as a background, and as the mark of a check box or a radio button. `inlineIconSize` changes the size, and `0` turns it off:
 
 ```kotlin
-RecordOptions(inlineIconSize = 0)
+RecordOptions { inlineIconSize = 0 }
 ```
 
 A vector drawable in several colors, or larger than that, is an empty box: Android does not let an app read a vector drawable's paths. So is a bitmap bundled in the app, such as a PNG.

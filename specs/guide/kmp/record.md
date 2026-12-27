@@ -38,8 +38,9 @@ The uploader starts the recorder and sends its events to a backend. Start it onc
 val uploadOptions = UploadOptions(
     serverUrl = "https://replay.example.com/recordings/{recordingId}/events/ws",
     publicApiKey = "public_key_...",
-    meta = mapOf("appVersion" to "2.4.0"),
-)
+) {
+    meta = mapOf("appVersion" to "2.4.0")
+}
 ```
 
 | Option         | What it is                                                                                               |
@@ -47,9 +48,9 @@ val uploadOptions = UploadOptions(
 | `serverUrl`    | Your backend. The uploader puts the recording's ID in place of `{recordingId}`                           |
 | `publicApiKey` | The key your backend knows the app by. It ships inside the app, so it is not a secret                    |
 | `meta`         | Data about the whole recording, such as the app's version. Each value is a string, a number or a boolean |
-| `record`       | The recorder's options, such as the [privacy](#privacy) settings: `record = RecordOptions(...)`          |
+| `record`       | The recorder's options, such as the [privacy](#privacy) settings: `record = RecordOptions { ... }`       |
 
-The next release changes how these options are written: see [Options in a block](/guide/kmp/api#options-in-a-block).
+Options other than the first two are written in a block. In an app that comes from a version before 0.3.0, change them as [Options in a block](/guide/kmp/api#options-in-a-block) shows.
 
 The uploader sends over a WebSocket and falls back to HTTP POST. It speaks the protocol of rrweb Cloud, the one rrweb's `@rrweb/browser-client` uses. The backend is yours; see [Replay](/guide/replay).
 
@@ -112,7 +113,7 @@ fun main() = application {
 
 - `VisitorStore` says where the visitor's ID is kept between starts of the app: `preferences(name)` in the user's preferences, or `file(folder)` in a folder of the app's. It is used only with `includePii = true`.
 - A desktop app has no ID the system knows. Give one with `domain = "com.example.shop"` in its `UploadOptions`.
-- An app counts as in the background while its window is hidden or minimized. `DesktopOptions(background = DesktopBackground.UNFOCUSED)`, a third argument of `start`, counts an app whose window lost the focus too.
+- An app counts as in the background while its window is hidden or minimized. `DesktopOptions { background = DesktopBackground.UNFOCUSED }`, a third argument of `start`, counts an app whose window lost the focus too.
 
 ### The web
 
@@ -262,11 +263,11 @@ Block wins over the others. For what Compose does not draw, such as a native vie
 The same controls apply by test tag, set with `Modifier.testTag`, without another change to the view's code:
 
 ```kotlin
-RecordOptions(
-    blockSelector = listOf("account_map"),
-    maskTextSelector = listOf("account_number", Regex("^payment_")),
-    ignoreSelector = listOf("search_field"),
-)
+RecordOptions {
+    blockSelector = listOf("account_map")
+    maskTextSelector = listOf("account_number", Regex("^payment_"))
+    ignoreSelector = listOf("search_field")
+}
 ```
 
 `maskTextKeywords` and `maskTextPatterns` replace the built-in words and patterns. `maskInputFn` and `maskTextFn` change how a value is masked.
@@ -290,7 +291,7 @@ The addresses of Coil's images are then recorded by themselves on iOS, the deskt
 An address that carries a token can be cut before it is recorded:
 
 ```kotlin
-RecordOptions(transformImageUrlFn = { url, _ -> url.substringBefore('?') })
+RecordOptions { transformImageUrlFn = { url, _ -> url.substringBefore('?') } }
 ```
 
 Icons and other vector drawings need nothing: they are recorded by their paths ([Vector drawings](/features/001-vector-drawings)).
@@ -315,7 +316,7 @@ It works with a web view composable of any library. [Web views on Kotlin Multipl
 The SDK never throws into the app. What goes wrong is reported to `errorHandler`:
 
 ```kotlin
-RecordOptions(errorHandler = { error -> println("replay: $error") })
+RecordOptions { errorHandler = { error -> println("replay: $error") } }
 ```
 
 With the uploader, set it in `record`.
@@ -331,7 +332,7 @@ With the uploader, set it in `record`.
 | `appVersion`       | none          | The app's version in the recording. On Android and iOS the native SDK knows it already |
 | `appBuild`         | none          | The app's build number, the same way                                                   |
 
-The next release can read options from remote settings: see [Options from data](/guide/kmp/api#options-from-data).
+Options can also be read from data, such as remote settings: see [Options from data](/guide/kmp/api#options-from-data).
 
 ## Limits
 

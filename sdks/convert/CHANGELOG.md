@@ -2,6 +2,12 @@
 
 What changes for a page or a service that uses `@rrmobile/convert`.
 
+## 0.3.0
+
+### Changed
+
+- The README says what the converter converts, and the package is found under the keywords `react-native` and `flutter` on npm. The code is in smaller files and converts a recording as 0.2.1 does. The number follows the SDKs, which are at 0.3.0 too. There is nothing to change in your code: a range such as `^0.2.1` does not take this version, so raise it to `^0.3.0`.
+
 ## 0.2.1
 
 ### Changed

@@ -248,4 +248,4 @@ With the uploader, set it in `record`. The recorder reports an `RRMobileError`, 
 | `plugins`          | none            | Plugins that add events of their own                                              |
 | `emitQueue`        | the SDK's queue | The queue the recorder's closure is called on                                     |
 
-The next release can read options from remote settings: see [Options from data](/guide/ios/api#options-from-data).
+Options can also be read from data, such as remote settings: see [Options from data](/guide/ios/api#options-from-data).

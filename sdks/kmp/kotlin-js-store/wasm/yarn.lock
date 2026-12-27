@@ -2,8 +2,8 @@
 # yarn lockfile v1
 
 
-"@rrmobile/convert@^0.2.0", "@rrmobile/convert@file:../../../convert/build/package":
-  version "0.2.1"
+"@rrmobile/convert@^0.3.0", "@rrmobile/convert@file:../../../convert/build/package":
+  version "0.3.0"
 
 "@rrweb/browser-client@^2.4.1":
   version "2.4.1"

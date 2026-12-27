@@ -35,7 +35,7 @@ An app adds the package in Xcode, with File, Add Package Dependencies and the ad
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/rrmobile-io/rrmobile", .upToNextMinor(from: "0.2.0")),
+    .package(url: "https://github.com/rrmobile-io/rrmobile", .upToNextMinor(from: "0.3.0")),
 ],
 targets: [
     .target(
@@ -64,7 +64,7 @@ AA0000000000000000000001 /* XCRemoteSwiftPackageReference "rrmobile" */ = {
 	repositoryURL = "https://github.com/rrmobile-io/rrmobile";
 	requirement = {
 		kind = upToNextMinorVersion;
-		minimumVersion = 0.2.0;
+		minimumVersion = 0.3.0;
 	};
 };
 AA0000000000000000000002 /* RRMobileRecord */ = {

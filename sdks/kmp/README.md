@@ -1,19 +1,19 @@
 # Kotlin Multiplatform SDK
 
-**All four targets are built: Android, iOS, the desktop and the web. On Android the SDK hands every call to the Android SDK, which records and sends; on the desktop it records and sends itself; on the web rrweb records the page and the SDK adds the Compose canvas to rrweb's recording. On iOS it starts and stops the iOS SDK, which records and sends, and each Compose view joins that recording as its guest. Version 0.2.0 is on Maven Central.**
+**All four targets are built: Android, iOS, the desktop and the web. On Android the SDK hands every call to the Android SDK, which records and sends; on the desktop it records and sends itself; on the web rrweb records the page and the SDK adds the Compose canvas to rrweb's recording. On iOS it starts and stops the iOS SDK, which records and sends, and each Compose view joins that recording as its guest. Version 0.3.0 is on Maven Central.**
 
 Spec: [`specs/platforms/kmp.md`](../../specs/platforms/kmp.md), with the feature specs 013, 014 and 015. The example app is [`apps/kmp`](../../apps/kmp/README.md), which uses this SDK by local path.
 
 ## The artifacts
 
-| Module              | Artifact                            | What it is                                                                                                               |
-| ------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `record`            | `io.rrmobile.kmp:record`            | The public API and the events. It has no Compose in it                                                                   |
-| `record-compose`    | `io.rrmobile.kmp:record-compose`    | `RRMobileRoot`, the markers, and the reader that turns a Compose screen into wireframes                                  |
-| `upload`            | `io.rrmobile.kmp:upload`            | Sends a recording to a backend with the rrweb Cloud protocol. It brings the recorder with it                             |
-| `record-navigation` | `io.rrmobile.kmp:record-navigation` | Optional. Names screens from Navigation Compose. It brings the recorder and Navigation Compose                           |
-| `record-coil`       | `io.rrmobile.kmp:record-coil`       | Optional. Reads the address of an image Coil 3 shows. It brings `record-compose` and Coil's `coil-compose-core`          |
-| `bom`               | `io.rrmobile.kmp:bom`               | No code. One version for the five above, and the Android SDK's version. Not released yet: it comes with the next version |
+| Module              | Artifact                            | What it is                                                                                                      |
+| ------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `record`            | `io.rrmobile.kmp:record`            | The public API and the events. It has no Compose in it                                                          |
+| `record-compose`    | `io.rrmobile.kmp:record-compose`    | `RRMobileRoot`, the markers, and the reader that turns a Compose screen into wireframes                         |
+| `upload`            | `io.rrmobile.kmp:upload`            | Sends a recording to a backend with the rrweb Cloud protocol. It brings the recorder with it                    |
+| `record-navigation` | `io.rrmobile.kmp:record-navigation` | Optional. Names screens from Navigation Compose. It brings the recorder and Navigation Compose                  |
+| `record-coil`       | `io.rrmobile.kmp:record-coil`       | Optional. Reads the address of an image Coil 3 shows. It brings `record-compose` and Coil's `coil-compose-core` |
+| `bom`               | `io.rrmobile.kmp:bom`               | No code. One version for the five above, and the Android SDK's version.                                         |
 
 All five are built for Android, iOS (arm64 and the simulator on arm64), the desktop (JVM) and the web (Wasm). They are built with Kotlin 2.4.21 and Compose Multiplatform 1.13.0, and the two optional ones with Navigation Compose 2.10.0 and Coil 3.6.0. That Kotlin is the lowest an iOS or web app can have, so raising it is a breaking change for apps ([Versions](../../specs/platforms/kmp.md#versions)). On the web `record` brings the npm packages `@rrweb/record` and `@rrmobile/convert`, and `upload` brings `@rrweb/browser-client`.
 
@@ -200,17 +200,17 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             // An app that shares only logic adds io.rrmobile.kmp:record in place of record-compose.
-            implementation("io.rrmobile.kmp:record-compose:0.2.0")
-            implementation("io.rrmobile.kmp:upload:0.2.0")
+            implementation("io.rrmobile.kmp:record-compose:0.3.0")
+            implementation("io.rrmobile.kmp:upload:0.3.0")
         }
     }
 }
 ```
 
-- **One version:** the next release comes with a BOM. An app then names the version once, and leaves it out of the other lines:
+- **One version:** with the BOM an app names the version once, and leaves it out of the other lines:
 
   ```kotlin
-  implementation(project.dependencies.platform("io.rrmobile.kmp:bom:<version>"))
+  implementation(project.dependencies.platform("io.rrmobile.kmp:bom:0.3.0"))
   implementation("io.rrmobile.kmp:record-compose")
   implementation("io.rrmobile.kmp:upload")
   ```
@@ -226,7 +226,7 @@ kotlin {
   }
   ```
 
-- **iOS:** the app targets iOS 17 or later. In Xcode, add the Swift package `https://github.com/rrmobile-io/rrmobile` at 0.2.0, with its products `RRMobileRecord` and `RRMobileUpload`. Without it the app runs, and the SDK reports that it found no iOS SDK and records nothing.
+- **iOS:** the app targets iOS 17 or later. In Xcode, add the Swift package `https://github.com/rrmobile-io/rrmobile` at 0.3.0, with its products `RRMobileRecord` and `RRMobileUpload`. Without it the app runs, and the SDK reports that it found no iOS SDK and records nothing.
 - **The desktop and the web** need nothing more.
 - Put `RRMobileRoot` around the app's content, as the example for the web below does. On Android it does nothing.
 

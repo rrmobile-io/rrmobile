@@ -38,9 +38,9 @@ An app adds them in its module's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("io.rrmobile.android:record:0.2.1")
-    implementation("io.rrmobile.android:record-compose:0.2.1") // for an app with Compose screens
-    implementation("io.rrmobile.android:upload:0.2.1")
+    implementation("io.rrmobile.android:record:0.3.0")
+    implementation("io.rrmobile.android:record-compose:0.3.0") // for an app with Compose screens
+    implementation("io.rrmobile.android:upload:0.3.0")
 }
 ```
 
@@ -70,11 +70,11 @@ With an older one the build stops, and says that a library requires the app "to 
 
 ### One version for all of them
 
-The next version of the SDK comes with a BOM, `io.rrmobile.android:bom`. An app names the version there, and leaves it out of the other lines:
+The SDK has a BOM, `io.rrmobile.android:bom`, from 0.3.0. An app names the version there, and leaves it out of the other lines:
 
 ```kotlin
 dependencies {
-    implementation(platform("io.rrmobile.android:bom:<version>"))
+    implementation(platform("io.rrmobile.android:bom:0.3.0"))
     implementation("io.rrmobile.android:record")
     implementation("io.rrmobile.android:record-compose") // for an app with Compose screens
     implementation("io.rrmobile.android:upload")

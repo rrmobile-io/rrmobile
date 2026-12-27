@@ -2,7 +2,7 @@
 
 What changes for an app that uses `@rrmobile/react-native-record` and `@rrmobile/react-native-upload`, which share one version.
 
-## Unreleased
+## 0.3.0
 
 ### Added
 
@@ -12,10 +12,12 @@ What changes for an app that uses `@rrmobile/react-native-record` and `@rrmobile
 
 ### Changed
 
+- Uses the Android SDK 0.3.0 and the iOS SDK 0.3.0. What they bring is in their changelogs: [Android](https://github.com/rrmobile-io/rrmobile/blob/main/sdks/android/CHANGELOG.md), [iOS](https://github.com/rrmobile-io/rrmobile/blob/main/sdks/ios/CHANGELOG.md).
 - A `RegExp` that JavaScript reads and Android or iOS does not, such as `/(?<card_number>\d{16})/`, matches everything on that platform. It was left out, so what it should hide was recorded. In `maskTextPatterns` it now masks every text, and in a selector it takes every view with an identifier. `errorHandler` is told which option it is in, and no longer gets the pattern: look there, and write one that the platform reads.
 
 ### Fixed
 
+- On iOS, the caret, a text selection and how far a text field has scrolled are no longer recorded. They ended where the typed text ended, so they showed how wide a masked text is.
 - An event too large for the WebSocket, such as the first picture of a screen with a lot on it, is sent again when its request fails. It was sent once, and a recording that lost it could not be replayed from there. Its size is now counted in bytes, and not in characters.
 - A `sessionTimeout` or `maxQueueBytes` that is not allowed no longer stops the recording. It is reported to `errorHandler`, and the default is used.
 - On Android, a request may take as long as `requestTimeout` says, 30 seconds by default. A server that needed more than 10 seconds to answer counted as failed, and got the same events again.

@@ -146,11 +146,10 @@ By default the page loads rrweb's recorder, release 2.4.0, from rrweb's CDN, wit
 To serve the file from the app's own origin, give its address and hash together:
 
 ```kotlin
-WebViewOptions(
-    allowedOrigins = setOf("https://shop.example.com"),
-    scriptUrl = "https://shop.example.com/js/rrweb-record.min.cjs",
-    scriptIntegrity = WebViewOptions.DEFAULT_SCRIPT_INTEGRITY,
-)
+WebViewOptions(allowedOrigins = setOf("https://shop.example.com")) {
+    scriptUrl = "https://shop.example.com/js/rrweb-record.min.cjs"
+    scriptIntegrity = WebViewOptions.DEFAULT_SCRIPT_INTEGRITY
+}
 ```
 
 The file must be the same rrweb build: the default hash fits only that file. The page's content security policy must allow scripts from the address, in `script-src`.
