@@ -122,7 +122,7 @@ Flutter draws every screen itself, so no native SDK can record one: to Android a
 
 ### Privacy
 
-57. The [privacy](/api/privacy) rules hold as on every platform: block, ignore, mask and unmask by marker, by selector, by keyword and by pattern, and the order in which they win.
+57. The [privacy](/api/privacy) rules hold as on every platform: block, ignore, mask and unmask by marker, by selector, by keyword and by pattern, and the order in which they win. What an ignore marker holds of a text field and of a `RangeSlider` is on the [Flutter page](/platforms/flutter#markers).
 58. A marker and an identifier belong to the first render object that the widget's element or an element inside it holds.
 59. A blocked render object is a placeholder labelled `blocked`, and is not painted: its painting code is not run.
 60. What is inside a `SensitiveContent` whose `sensitivity` is `sensitive` is masked, on every platform, as if `RRMask` were around it. `RRUnmask` inside it wins, as inside a mask. Nothing outside it is masked for it, though Flutter then marks its whole view on Android ([feature spec 012](/feature-specs/012-flutter-on-android-and-ios), rule 55).
@@ -188,3 +188,5 @@ Each check maps to a conformance scenario.
 - [ ] Given an app that imports Material only from `package:flutter/material.dart`, and one that imports it only from `material_ui`, the SDK emits the same wireframes for the same screen.
 - [ ] Given a route that opens with Material's page transition, each reading on the way holds the widgets of the two pages and no image in place of a page.
 - [ ] Given a `SensitiveContent` around one text and another text beside it, the first is masked and the second is not.
+- [ ] Given a text field with a hint and a counter, and a `RangeSlider`, inside `RRIgnore`, when their values change, no event names them or anything inside them, and a text beside them under the same marker still changes.
+- [ ] Given a `Slider` and a `RangeSlider` with labels inside `RRIgnore`, when a thumb is dragged, no UI change and no input event is recorded, and a full snapshot on the way holds no bubble. With no marker, the bubble is recorded.

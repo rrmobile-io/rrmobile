@@ -48,6 +48,9 @@ class ScreenReader {
   /// Password fields that an `RRUnmask` may show, by the first render object under the marker.
   final Map<RenderObject, Wireframe> offered = <RenderObject, Wireframe>{};
   final Expando<Still> stills = Expando<Still>('rrmobile still');
+
+  /// The ignored sliders, each with the [stamp] of the reading that saw it.
+  final Expando<int> ignoredSliders = Expando<int>('rrmobile ignored sliders');
   int stamp = 0;
   bool waiting = false;
   int objects = 0;

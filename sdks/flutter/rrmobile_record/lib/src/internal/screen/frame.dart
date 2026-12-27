@@ -99,6 +99,10 @@ class Frame {
   // What holds for everything inside.
   MaskScope scope = MaskScope.byDefault;
   bool ignore = false;
+
+  /// An ignored input that is no control by itself, with all it holds: a text field with its
+  /// hint and its counter, or a range slider.
+  bool wholeInput = false;
   String? owner;
   bool inControl = false;
 

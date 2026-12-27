@@ -8,9 +8,32 @@ import '../drawing/affine.dart';
 import '../tree/wireframe.dart';
 import 'frame.dart';
 import 'reading_context.dart';
+import 'widget_scan.dart';
 
 /// Check boxes, switches, sliders and progress indicators.
 extension Controls on ReadingContext {
+  /// Whether [child] holds a whole input that is no control by itself, so that an ignore marker
+  /// holds for all of it (specs/platforms/flutter.md, Markers, rule 4). The widgets say it, and
+  /// for a range slider with another class name its shape does: one render object with nothing
+  /// inside it that has a place of its own for accessibility and says nothing about itself.
+  bool isWholeInput(RenderObject child, WidgetFacts? facts) {
+    if (facts?.wholeInput ?? false) {
+      return true;
+    }
+    bool holds = false;
+    child.visitChildren((RenderObject _) => holds = true);
+    if (holds) {
+      return false;
+    }
+    final SemanticsConfiguration config = SemanticsConfiguration();
+    try {
+      child.describeSemanticsConfiguration(config);
+    } catch (_) {
+      return false;
+    }
+    return config.isSemanticBoundary && !config.hasBeenAnnotated;
+  }
+
   /// Makes [next] a control when its render object tells accessibility it is one (rules 41 to
   /// 44; specs/platforms/flutter.md, Controls). Gives back what is kept of a progress
   /// indicator.

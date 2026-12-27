@@ -29,10 +29,11 @@ On 2026-12-23 the project owner answered an interview on the SDK.
 6. Windows and Linux are checked by CI, which builds the example app for both, and on virtual machines of the project owner's.
 7. A wireframe's `identifier` comes from, in this order: the SDK's `RRIdentifier` widget, the `identifier` of a `Semantics` widget, and a `Key` that holds a string, such as `Key('pay')` or `ValueKey<String>('pay')`.
 8. The meta event's `toolkit` is `material` or `cupertino` when the SDK finds the app's root widget by its name, `MaterialApp` or `CupertinoApp`, and `flutter` when it finds neither. It never asks the app.
+9. Inside an ignore marker, Material's `RangeSlider` is found by its name, and by its shape where the name is another. It tells accessibility nothing about itself, so what it is cannot be read in the way of the other controls. The project owner chose this on 2026-12-27.
 
 ## Consequences
 
 - An app adds one package for recording, and a second to send recordings to a server.
-- A build with `--obfuscate` changes the names of classes, so its `toolkit` is `flutter`. Nothing else in a recording depends on a name.
+- A build with `--obfuscate` changes the names of classes, so its `toolkit` is `flutter`, and a `RangeSlider` is known by its shape. Nothing else in a recording depends on a name.
 - The SDK cannot be checked on a Flutter version older than the one the example app pins without a second installed version. The minimum is checked before the first release.
 - [Open questions](/open-questions) loses its question on package names, and its question on minimum versions keeps only Compose.
