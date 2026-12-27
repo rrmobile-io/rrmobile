@@ -34,10 +34,10 @@ const embed = appetizeMode(process.env.VITE_APPETIZE_MODE) === "embed";
 const counts = measurementId(process.env.VITE_GA_MEASUREMENT_ID) !== null;
 const tagManager = "https://www.googletagmanager.com";
 // rrweb's recorder, which the SDKs load in the pages of an app's web view. The example apps show this
-// site in one (their row PLC-10). This one file and no other of the host: it is the SDKs' default
-// script, which they check by its hash. No page of the site loads it itself.
-const webViewRecorder =
-  "https://cdn.rrweb.com/record/2.4.0/dist/record.umd.min.cjs";
+// site in one (their row PLC-10). The folder and not one file: an app keeps the rrweb release its SDK
+// came with, so apps in use ask for different ones. The SDKs check their default file by its hash. No
+// page of the site loads it itself.
+const webViewRecorder = "https://cdn.rrweb.com/record/";
 // The web builds of the Flutter and Kotlin Multiplatform example apps, which their demos show in a
 // frame: each only when the build was given its address. The two are usually on one site.
 const webDemos = [
