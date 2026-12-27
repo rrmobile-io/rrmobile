@@ -222,7 +222,7 @@ extension Closing on ReadingContext {
     if (style != null && style['clip'] == true) {
       wireframe.clips = true;
     }
-    if (WireframeType.isControl(type)) {
+    if (f.wholeInput || WireframeType.isControl(type)) {
       wireframe.ignored = f.ignore;
     }
     if (children.isNotEmpty &&

@@ -133,6 +133,12 @@ class ScreenContext extends ReadingContext with LayerPushes {
     }
 
     final WidgetFacts? facts = reader.scan.of(child);
+    final RenderObject? shownFor = facts?.shownFor;
+    if (shownFor != null && reader.ignoredSliders[shownFor] == reader.stamp) {
+      // The bubble of an ignored slider stands where the value puts it
+      // (specs/platforms/flutter.md, Markers, rule 4). The page under it is read before it.
+      return;
+    }
     final String? identifier = facts?.identifier;
     final int flags = identifier == null ? 0 : reader.rules.flags(identifier);
     if (PrivacyRules.blocks(flags, marker: facts?.block ?? false)) {
@@ -269,6 +275,11 @@ class ScreenContext extends ReadingContext with LayerPushes {
       return;
     }
 
+    if (ignore && isWholeInput(child, facts)) {
+      next.wholeInput = true;
+      next.force = true;
+    }
+
     Still? still;
     if (!parent.inControl) {
       still = readControl(child, next);
@@ -282,6 +293,9 @@ class ScreenContext extends ReadingContext with LayerPushes {
         parent.children.add(kept);
         return;
       }
+    }
+    if (ignore && (next.wholeInput || next.type == WireframeType.slider)) {
+      reader.ignoredSliders[child] = reader.stamp;
     }
     if (child is RenderAbstractViewport) {
       // A view that scrolls is always a wireframe, and cuts what is inside it (rules 12, 55

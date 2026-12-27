@@ -13,6 +13,7 @@
 - On Android 15 and newer, a screen with a `SensitiveContent` widget is recorded, and what is inside the widget is masked. The whole screen was an empty box. On the other platforms what is inside it is masked now too.
 - A web view inside `RRWebView` is recorded again after another screen covered it, without loading its page again. It stayed an empty box from then on.
 - On iOS, a native slider, switch or text field inside `RRIgnore` keeps the look it was recorded with until the next full snapshot. Its thumb, its track and its placeholder still followed the value before.
+- `RRIgnore` and `ignoreSelector` hold for a whole text field and for a `RangeSlider`. The label, the hint, the counter and the clear button of an ignored field stay as they were recorded until the next full snapshot, and so does its error text. If you need the error text in the replay, show it outside `RRIgnore`. The bubble with its value that an ignored slider shows while it is dragged is left out.
 
 ## 0.2.0
 

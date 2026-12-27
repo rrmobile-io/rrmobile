@@ -33,6 +33,14 @@ class WidgetFacts {
   /// The provider of the `Image` widget around a `RenderImage`.
   ImageProvider? provider;
 
+  /// It holds a whole input: a text field with its hint and its counter, or a range slider. An
+  /// ignore marker holds for all of it (specs/platforms/flutter.md, Markers, rule 4).
+  bool wholeInput = false;
+
+  /// For what an `OverlayPortal` shows over the page: the one render object its own child comes
+  /// down to. A Material slider shows the bubble with its value so.
+  RenderObject? shownFor;
+
   /// The painter of a `SnapshotWidget`, for its render object, which may paint a picture of its
   /// child in place of the child.
   SnapshotPainter? snapshot;
@@ -80,6 +88,7 @@ class _Pending {
   bool mask = false;
   bool unmask = false;
   bool sensitive = false;
+  bool wholeInput = false;
 
   /// The `RRUnmask` whose first render object is the one this is carried to.
   _UnmaskOffer? offer;
@@ -87,7 +96,13 @@ class _Pending {
   int identifierRank = 0;
 
   bool get isEmpty =>
-      !block && !ignore && !mask && !unmask && !sensitive && identifier == null;
+      !block &&
+      !ignore &&
+      !mask &&
+      !unmask &&
+      !sensitive &&
+      !wholeInput &&
+      identifier == null;
 }
 
 /// Walks the element tree once per reading and notes, for each render object, what the widgets
@@ -98,6 +113,9 @@ class WidgetScan {
   /// `material`, `cupertino` or `flutter`: the app's root widget by its name. Found once.
   String toolkit = 'flutter';
   bool _toolkitKnown = false;
+
+  /// Whether a class of widgets is Material's `RangeSlider`, by its name.
+  final Map<Type, bool> _rangeSliders = <Type, bool>{};
 
   /// The direction of the app's first `Directionality`.
   TextDirection? direction;
@@ -122,7 +140,7 @@ class WidgetScan {
     _facts = Expando<WidgetFacts>('rrmobile facts');
     visited = 0;
     sensitive = false;
-    _visit(root, null, null, null, null, null, null);
+    _visit(root, null, null, null, null, null, null, null);
     // A name is looked for in the first scan that finds an app widget, and never again.
     if (visited > 0 && toolkit != 'flutter') {
       _toolkitKnown = true;
@@ -137,6 +155,7 @@ class WidgetScan {
     EditableTextState? editable,
     _WebOffer? web,
     _UnmaskOffer? unmask,
+    RenderObject? field,
   ) {
     visited++;
     final Widget widget = element.widget;
@@ -190,10 +209,24 @@ class WidgetScan {
           editable = state;
         }
       }
+      // The box nearest to the field is its own. One further out is the app's.
+      if (field != null) {
+        _for(field).wholeInput = true;
+      }
+    } else if (widget is TextFieldTapRegion) {
+      // Material and Cupertino put it around a whole field, with its hint, its counter and its
+      // buttons, so that a tap on one of them does not take the focus away.
+      if (element is RenderObjectElement) {
+        field = element.renderObject;
+      }
     } else if (widget is Directionality) {
       direction ??= widget.textDirection;
     } else if (widget is Title) {
       title ??= widget.title;
+    } else if (widget is OverlayPortal) {
+      _linkOverlay(element);
+    } else if (element is StatefulElement && _isRangeSlider(widget)) {
+      (carried ??= _Pending()).wholeInput = true;
     }
 
     final Key? key = widget.key;
@@ -202,8 +235,8 @@ class WidgetScan {
     }
 
     if (!_toolkitKnown && toolkit == 'flutter') {
-      // The one place a class name is read (decision 0036, point 8). A build with
-      // --obfuscate has other names, and keeps `flutter`.
+      // One of the two places where a class name is read (decision 0036, points 8 and 9). A
+      // build with --obfuscate has other names, and keeps `flutter`.
       final String name = widget.runtimeType.toString();
       if (name == 'MaterialApp') {
         toolkit = 'material';
@@ -221,6 +254,7 @@ class WidgetScan {
         facts.mask = carried.mask;
         facts.unmask = carried.unmask;
         facts.sensitive = carried.sensitive;
+        facts.wholeInput = facts.wholeInput || carried.wholeInput;
         carried.offer?.root = object;
         if (carried.identifier != null &&
             carried.identifierRank > facts.identifierRank) {
@@ -256,11 +290,67 @@ class WidgetScan {
     }
 
     element.visitChildren((Element child) {
-      _visit(child, carried, provider, url, editable, web, unmask);
+      _visit(child, carried, provider, url, editable, web, unmask, field);
     });
     if (opened != null && opened.fields == 1) {
       opened.first!.unmaskWithin = opened.root;
     }
+  }
+
+  /// Material's `RangeSlider` says nothing to accessibility at its own render object, and the SDK
+  /// does not use Material. Where the name is another, as in a build with --obfuscate, the
+  /// reading knows it by its shape (`Controls.isWholeInput`).
+  bool _isRangeSlider(Widget widget) => _rangeSliders[widget.runtimeType] ??=
+      widget.runtimeType.toString() == 'RangeSlider';
+
+  /// Notes which render object the overlay child of [portal] belongs to, while it is shown. The
+  /// overlay child hangs on the portal among the elements, and is painted elsewhere: its render
+  /// object has another parent.
+  void _linkOverlay(Element portal) {
+    final Element? holder = _onlyChild(portal);
+    final RenderObject? around = holder?.renderObject;
+    if (holder == null || around == null) {
+      return;
+    }
+    Element? own;
+    RenderObject? shown;
+    holder.visitChildren((Element child) {
+      final RenderObject? object = child.renderObject;
+      if (object != null && identical(object.parent, around)) {
+        own = child;
+      } else {
+        shown = object;
+      }
+    });
+    final RenderObject? over = shown;
+    Element? at = own;
+    if (over == null || at == null) {
+      return;
+    }
+    while (true) {
+      // A portal further in is nearer to what is inside it: a tooltip around a slider is not the
+      // slider's.
+      if (at!.widget is OverlayPortal) {
+        return;
+      }
+      final Element? next = _onlyChild(at);
+      if (next == null) {
+        break;
+      }
+      at = next;
+    }
+    _for(over).shownFor = at.renderObject;
+  }
+
+  /// The child of [element] when it has exactly one.
+  static Element? _onlyChild(Element element) {
+    Element? only;
+    int count = 0;
+    element.visitChildren((Element child) {
+      only = child;
+      count++;
+    });
+    return count == 1 ? only : null;
   }
 
   /// Adds an identifier to what is carried down. A stronger kind wins; of two of one kind the
