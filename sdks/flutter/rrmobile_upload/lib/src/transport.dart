@@ -6,6 +6,7 @@ import 'dart:math';
 import 'addresses.dart';
 import 'network.dart';
 import 'outgoing.dart';
+import 'poster.dart';
 import 'timing.dart';
 import 'upload_options.dart';
 
@@ -20,6 +21,7 @@ class Transport {
   Transport({
     required this._network,
     required this.addresses,
+    required this.compression,
     required this.options,
     required this.timing,
     required this.log,
@@ -27,8 +29,16 @@ class Transport {
     required this.onRoom,
   }) : _postWait = options.sendInterval;
 
+  late final Poster _poster = Poster(
+    network: _network,
+    addresses: addresses,
+    options: options,
+    compression: compression,
+  );
+
   final Network _network;
   final Addresses addresses;
+  final Compression compression;
   final UploadOptions options;
   final Timing timing;
   final UploaderLog log;
@@ -195,7 +205,7 @@ class Transport {
   }
 
   void _lookIn(int wait) {
-    _look = Timer(_duration(wait), _lookNow);
+    _look = Timer(timerDuration(wait), _lookNow);
   }
 
   void _lookNow() {
@@ -223,9 +233,7 @@ class Transport {
     }
     if (batch.isEmpty) return;
     _posting = true;
-    _post(batch.map((Outgoing item) => item.json).join('\n')).then((
-      String? failure,
-    ) {
+    _poster.send(batch).then((String? failure) {
       if (failure == null) {
         _posted();
       } else {
@@ -270,7 +278,7 @@ class Transport {
   /// An event too large for the socket: a request of its own, at once. When that fails it waits
   /// in the queue (WebSocket, rule 6).
   void _postAlone(Outgoing item) {
-    _post(item.json).then((String? failure) {
+    _poster.send(<Outgoing>[item]).then((String? failure) {
       if (failure == null) return;
       log(
         _closed
@@ -282,44 +290,6 @@ class Transport {
       _putBack(item);
       if (_look == null && !_posting) _lookIn(_postWait);
     });
-  }
-
-  /// Sends [body] and completes with null when it was accepted, or with what went wrong. A
-  /// request with no answer within `requestTimeout` is given up (POST, rule 3).
-  Future<String?> _post(String body) {
-    final Completer<String?> done = Completer<String?>();
-    final PendingPost pending;
-    try {
-      pending = _network.post(
-        addresses.post,
-        body: body,
-        publicApiKey: options.publicApiKey,
-        redirects: options.allowedRedirects,
-      );
-    } catch (error) {
-      return Future<String?>.value('$error');
-    }
-    final Timer timeout = Timer(_duration(options.requestTimeout), () {
-      if (done.isCompleted) return;
-      pending.cancel();
-      done.complete('No answer within ${options.requestTimeout} ms');
-    });
-    pending.status.then(
-      (int status) {
-        timeout.cancel();
-        if (done.isCompleted) return;
-        done.complete(
-          status >= 200 && status < 300
-              ? null
-              : 'Bad response from POST: $status',
-        );
-      },
-      onError: (Object error) {
-        timeout.cancel();
-        if (!done.isCompleted) done.complete('$error');
-      },
-    );
-    return done.future;
   }
 
   void _opened(SocketHandle socket) {
@@ -370,10 +340,6 @@ class Transport {
     if (_queue.isNotEmpty && _look == null && !_posting) _lookIn(_postWait);
   }
 }
-
-/// A browser's timer takes no longer time than this, and ends at once when given one.
-Duration _duration(int milliseconds) =>
-    Duration(milliseconds: min(milliseconds, 0x7fffffff));
 
 class _Listener implements SocketListener {
   _Listener(this._transport);

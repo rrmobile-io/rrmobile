@@ -111,6 +111,7 @@ public actual object RRMobileUpload {
             "requestTimeout" to options.requestTimeout,
             "maxRequestBytes" to options.maxRequestBytes,
             "maxSocketMessageBytes" to options.maxSocketMessageBytes,
+            "compressRequests" to options.compressRequests,
             "allowedRedirects" to
                 when (options.allowedRedirects) {
                     AllowedRedirects.ANY -> "any"

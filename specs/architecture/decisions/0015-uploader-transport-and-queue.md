@@ -7,6 +7,8 @@ date: 2026-12-12
 
 # 0015: The uploader sends by WebSocket, then POST, from a queue in memory
 
+Point 3 is replaced by [decision 0046](/architecture/decisions/0046-compressed-traffic): the WebSocket is compressed when the backend takes it, and an option compresses the requests sent by POST.
+
 ## Context
 
 [Decision 0012](/architecture/decisions/0012-uploader-wraps-recorder) makes the uploader follow `@rrweb/browser-client` and left four things open: how it sends events, what happens to events that are not sent yet, whether it compresses them, and on which networks it sends.

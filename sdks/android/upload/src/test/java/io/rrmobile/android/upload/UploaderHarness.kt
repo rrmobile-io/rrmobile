@@ -15,6 +15,10 @@ import okhttp3.OkHttpClient
 import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
+import okio.Buffer
+import okio.ByteString
+import okio.GzipSource
+import okio.buffer
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Before
@@ -35,6 +39,9 @@ abstract class UploaderHarness {
         val contentType: String?,
         val body: String,
         val cookie: String? = null,
+        val encoding: String? = null,
+        /** How many bytes the body had on its way. */
+        val sent: Int = body.toByteArray().size,
     ) {
         val lines: List<JSONObject> get() = body.split("\n").map(::JSONObject)
     }
@@ -48,6 +55,9 @@ abstract class UploaderHarness {
     @Volatile internal var acceptSocket = false
 
     @Volatile internal var postCode = 200
+
+    /** The answer to a compressed POST, when it is another one. */
+    @Volatile internal var compressedPostCode: Int? = null
 
     /** How long the backend takes to answer a POST, in milliseconds. */
     @Volatile internal var postDelay = 0L
@@ -148,14 +158,19 @@ abstract class UploaderHarness {
         val target = redirectPostsTo
         if (target != null && request.url.encodedPath != "/moved") return redirect(target)
         // Read before a test can see the request, and change what the next one gets.
-        val code = postCode
+        val encoding = request.headers["Content-Encoding"]
+        val code = compressedPostCode?.takeIf { encoding != null } ?: postCode
+        val sent = request.body ?: ByteString.EMPTY
+        val body = if (encoding == "gzip") GzipSource(Buffer().write(sent)).buffer().readByteString() else sent
         posts +=
             Post(
                 request.url.encodedPath,
                 request.headers["Authorization"],
                 request.headers["Content-Type"],
-                request.body?.utf8().orEmpty(),
+                body.utf8(),
                 request.headers["Cookie"],
+                encoding,
+                sent.size,
             )
         // Every answer sets a cookie. The uploader keeps none.
         return MockResponse
@@ -216,6 +231,7 @@ abstract class UploaderHarness {
         requestTimeout: Long = 2_000,
         maxRequestBytes: Long = 65_000,
         maxSocketMessageBytes: Long = 1_000_000,
+        compressRequests: Boolean = false,
     ) = UploadOptions(serverUrl = serverUrl, publicApiKey = "key_1") {
         this.allowedRedirects = allowedRedirects
         this.meta = meta
@@ -226,6 +242,7 @@ abstract class UploaderHarness {
         this.requestTimeout = requestTimeout
         this.maxRequestBytes = maxRequestBytes
         this.maxSocketMessageBytes = maxSocketMessageBytes
+        this.compressRequests = compressRequests
         record =
             RecordOptions {
                 errorHandler = { errors += it }

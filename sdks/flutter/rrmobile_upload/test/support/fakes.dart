@@ -54,10 +54,17 @@ class FakeRecorder implements RecorderPort {
 
 /// One request to the made-up network.
 class FakePost implements PendingPost {
-  FakePost(this.address, this.body, this.publicApiKey, this.redirects);
+  FakePost(
+    this.address,
+    this.body,
+    this.publicApiKey,
+    this.redirects, {
+    required this.compressed,
+  });
 
   final Uri address;
   final String body;
+  final bool compressed;
   final String publicApiKey;
   final AllowedRedirects redirects;
   final Completer<int> _status = Completer<int>();
@@ -137,6 +144,12 @@ class FakeNetwork implements Network {
   final List<FakeSocket> sockets = <FakeSocket>[];
   int? autoStatus = 200;
 
+  /// The answer to a compressed request, when it is another one.
+  int? compressedStatus;
+
+  @override
+  bool canCompress = true;
+
   /// Every socket opens as soon as it is asked for, in a microtask.
   bool autoOpen = false;
 
@@ -144,12 +157,21 @@ class FakeNetwork implements Network {
   PendingPost post(
     Uri address, {
     required String body,
+    required bool compressed,
     required String publicApiKey,
     required AllowedRedirects redirects,
   }) {
-    final FakePost post = FakePost(address, body, publicApiKey, redirects);
+    final FakePost post = FakePost(
+      address,
+      body,
+      publicApiKey,
+      redirects,
+      compressed: compressed,
+    );
     posts.add(post);
-    final int? status = autoStatus;
+    final int? status = compressed
+        ? compressedStatus ?? autoStatus
+        : autoStatus;
     if (status != null) scheduleMicrotask(() => post.answer(status));
     return post;
   }

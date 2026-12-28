@@ -65,6 +65,7 @@ internal class Posted(
     val address: String,
     val key: String,
     val body: String,
+    val compressed: Boolean,
 ) {
     val lines: List<String> get() = body.split("\n")
 }
@@ -72,6 +73,9 @@ internal class Posted(
 internal class FakeNetwork : Network {
     var opens = true
     var status = 200
+
+    /** The answer to a compressed request, when it is another one. */
+    var compressedStatus: Int? = null
     var hangs = false
     val opened = ArrayList<String>()
     val sockets = ArrayList<FakeSocket>()
@@ -81,10 +85,11 @@ internal class FakeNetwork : Network {
         address: String,
         publicApiKey: String,
         body: String,
+        compressed: Boolean,
     ): Answer {
-        posts += Posted(address, publicApiKey, body)
+        posts += Posted(address, publicApiKey, body, compressed)
         if (hangs) awaitCancellation()
-        return Answer(status, "said")
+        return Answer(compressedStatus?.takeIf { compressed } ?: status, "said")
     }
 
     override suspend fun open(address: String): Socket {

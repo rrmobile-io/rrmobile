@@ -37,6 +37,8 @@ export type UploadOptions = {
   maxRequestBytes?: number;
   /** An event with more bytes than this goes by POST, and never over the WebSocket. */
   maxSocketMessageBytes?: number;
+  /** Compresses the requests sent by POST with gzip. Turn it on when your backend reads them. */
+  compressRequests?: boolean;
   allowedRedirects?: "any" | "sameHost" | "none";
   /** The record options other than emit. includePii and errorHandler are set here. */
   record?: RecordOptionsWithoutEmit;

@@ -7,6 +7,7 @@ import Foundation
 final class Transport: @unchecked Sendable {
   private let network: Network
   private let addresses: Addresses
+  private let poster: Poster
   private let options: UploadOptions
   private let timing: Timing
   private let scheduler: Scheduler
@@ -44,7 +45,7 @@ final class Transport: @unchecked Sendable {
   private var askedForRoom = false
 
   init(
-    network: Network, addresses: Addresses, options: UploadOptions,
+    network: Network, addresses: Addresses, options: UploadOptions, compression: Compression,
     timing: Timing, scheduler: Scheduler,
     log: @escaping (String) -> Void, onLoss: @escaping () -> Void, onRoom: @escaping () -> Void
   ) {
@@ -56,6 +57,9 @@ final class Transport: @unchecked Sendable {
     self.log = log
     self.onLoss = onLoss
     self.onRoom = onRoom
+    poster = Poster(
+      network: network, scheduler: scheduler, addresses: addresses, options: options,
+      compression: compression)
     postWait = options.sendInterval
   }
 
@@ -215,14 +219,14 @@ final class Transport: @unchecked Sendable {
     }
     guard !batch.isEmpty else { return }
     posting = true
-    post(batch.map(\.json).joined(separator: "\n")) { [weak self] problem in
+    poster.send(batch) { [weak self] problem in
       if let problem { self?.failed(batch, problem) } else { self?.posted() }
     }
   }
 
   /// An event too large for the socket: a request of its own, at once. When that fails it waits in the queue.
   private func postAlone(_ item: Outgoing) {
-    post(item.json) { [weak self] problem in
+    poster.send([item]) { [weak self] problem in
       if let problem { self?.failedAlone(item, problem) }
     }
   }
@@ -230,20 +234,6 @@ final class Transport: @unchecked Sendable {
   private func putBack(_ items: [Outgoing]) {
     queue.insert(contentsOf: items, at: 0)
     queuedBytes += items.reduce(0) { $0 + $1.bytes }
-  }
-
-  /// The completion gets what went wrong, or nil.
-  private func post(_ body: String, completion: @escaping (String?) -> Void) {
-    network.post(
-      addresses.post, publicApiKey: options.publicApiKey, body: Data(body.utf8),
-      timeout: TimeInterval(options.requestTimeout) / 1000
-    ) { result in
-      switch result {
-      case .success(let status) where (200..<300).contains(status): completion(nil)
-      case .success(let status): completion("the answer was \(status)")
-      case .failure(let error): completion(error.localizedDescription)
-      }
-    }
   }
 
   private func finishBackgroundIfIdle() {

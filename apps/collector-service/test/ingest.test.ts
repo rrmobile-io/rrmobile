@@ -1,10 +1,12 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { gzipSync } from "node:zlib";
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import {
+  ingest,
   parseEvents,
   socketIngest,
   socketRefusal,
@@ -253,5 +255,58 @@ describe("the WebSocket route", () => {
     expect(socketRefusal("rec", "key_android, key_ios")?.status).toBe(401);
     expect(socketRefusal("rec", "")?.status).toBe(401);
     expect(socketRefusal("rec", null)?.status).toBe(401);
+  });
+});
+
+describe("a compressed request", () => {
+  let dir = "";
+  beforeEach(async () => {
+    dir = await mkdtemp(path.join(tmpdir(), "collector-gzip-"));
+    process.env.COLLECTOR_DATA_DIR = dir;
+  });
+  afterEach(async () => {
+    delete process.env.COLLECTOR_DATA_DIR;
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  const post = (body: Uint8Array<ArrayBuffer> | string, encoding?: string) =>
+    ingest(
+      new Request("http://localhost/recordings/r/events", {
+        method: "POST",
+        body,
+        headers: encoding ? { "Content-Encoding": encoding } : {},
+      }),
+      "r",
+    );
+  const packed = (text: string) => new Uint8Array(gzipSync(text));
+  const LINES =
+    '{"type":4,"timestamp":1,"data":{"href":"Übersicht"}}\n{"type":2,"timestamp":2,"data":{}}';
+
+  it("is unpacked and stored as one that came as it is", async () => {
+    expect((await post(packed(LINES), "gzip")).status).toBe(200);
+    expect((await post(LINES)).status).toBe(200);
+    const events = await readEvents("r");
+    expect(events).toHaveLength(4);
+    expect(events?.[0]).toMatchObject({ data: { href: "Übersicht" } });
+    expect(events?.slice(2)).toMatchObject(events?.slice(0, 2) ?? []);
+  });
+
+  it("answers 415 for another encoding", async () => {
+    expect((await post(LINES, "br")).status).toBe(415);
+    expect((await post(packed(LINES), "gzip, gzip")).status).toBe(415);
+    expect(await readEvents("r")).toBeNull();
+  });
+
+  it("answers 400 for a body that is not gzip", async () => {
+    expect((await post(LINES, "gzip")).status).toBe(400);
+    expect((await post(packed(LINES).slice(0, 30), "gzip")).status).toBe(400);
+    expect(await readEvents("r")).toBeNull();
+  });
+
+  it("counts the limit after it is unpacked", async () => {
+    const body = packed(" ".repeat(33 * 1024 * 1024));
+    expect(body.byteLength).toBeLessThan(100_000);
+    expect((await post(body, "gzip")).status).toBe(413);
+    expect(await readEvents("r")).toBeNull();
   });
 });

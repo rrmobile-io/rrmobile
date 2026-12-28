@@ -2,9 +2,8 @@
 // @rrweb/browser-client tries first, and the POST it falls back to.
 
 import type { RecordedEvent } from "../lib/types.ts";
+import { readBody } from "./body.server.ts";
 import { appendEvents, isRecordingId } from "./storage.server.ts";
-
-const MAX_BODY_BYTES = 32 * 1024 * 1024;
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -95,15 +94,12 @@ export async function ingest(
   const apiKey = apiKeyOf(request);
   if (!keyAccepted(apiKey)) return refuse(401, "This API key is not accepted.");
 
-  if (Number(request.headers.get("content-length")) > MAX_BODY_BYTES)
-    return refuse(413, "The request is larger than 32 MB.");
-  const body = await request.text();
-  if (Buffer.byteLength(body) > MAX_BODY_BYTES)
-    return refuse(413, "The request is larger than 32 MB.");
+  const body = await readBody(request);
+  if ("error" in body) return refuse(body.status, body.error);
 
   let events: RecordedEvent[];
   try {
-    events = parseEvents(body);
+    events = parseEvents(new TextDecoder().decode(body.bytes));
   } catch (error) {
     return refuse(400, `${(error as Error).message} Nothing was stored.`);
   }

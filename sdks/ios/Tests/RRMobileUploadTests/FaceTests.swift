@@ -33,6 +33,7 @@ final class FaceTests: XCTestCase {
         "requestTimeout": 5000,
         "maxRequestBytes": 6000,
         "maxSocketMessageBytes": 7000,
+        "compressRequests": true,
         "allowedRedirects": "sameHost",
         "record": ["maskAllInputs": false, "checkoutEveryNth": 10],
       ], emit: { _, _, _ in }, error: { _ in })
@@ -47,6 +48,7 @@ final class FaceTests: XCTestCase {
     XCTAssertEqual(options.requestTimeout, 5000)
     XCTAssertEqual(options.maxRequestBytes, 6000)
     XCTAssertEqual(options.maxSocketMessageBytes, 7000)
+    XCTAssertTrue(options.compressRequests)
     XCTAssertEqual(options.allowedRedirects, .sameHost)
     XCTAssertFalse(options.record.maskAllInputs)
     XCTAssertEqual(options.record.checkoutEveryNth, 10)
@@ -64,6 +66,7 @@ final class FaceTests: XCTestCase {
     XCTAssertEqual(options.requestTimeout, 30_000)
     XCTAssertEqual(options.maxRequestBytes, 65_000)
     XCTAssertEqual(options.maxSocketMessageBytes, 1_000_000)
+    XCTAssertFalse(options.compressRequests)
     XCTAssertEqual(options.allowedRedirects, .any)
     XCTAssertTrue(options.meta.isEmpty)
     XCTAssertNil(options.emit)

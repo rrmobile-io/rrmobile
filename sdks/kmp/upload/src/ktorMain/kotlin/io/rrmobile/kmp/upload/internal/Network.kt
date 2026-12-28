@@ -14,7 +14,9 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.URLBuilder
 import io.ktor.http.Url
+import io.ktor.http.content.OutgoingContent
 import io.ktor.http.content.TextContent
+import io.ktor.http.headersOf
 import io.ktor.http.takeFrom
 import io.ktor.websocket.CloseReason
 import io.ktor.websocket.Frame
@@ -46,11 +48,12 @@ internal interface Socket {
 
 /** The network, as the transport uses it. Tests put a made-up one behind it. */
 internal interface Network {
-    /** Sends [body] as NDJSON and returns the answer. Throws when there is none. */
+    /** Sends [body] as NDJSON, [compressed] with gzip or as it is, and returns the answer. Throws when there is none. */
     suspend fun post(
         address: String,
         publicApiKey: String,
         body: String,
+        compressed: Boolean = false,
     ): Answer
 
     /** Opens a WebSocket. Throws when it does not open. */
@@ -69,11 +72,12 @@ internal class KtorNetwork(
         address: String,
         publicApiKey: String,
         body: String,
+        compressed: Boolean,
     ): Answer {
         val asked = Url(address)
         var target = asked
         var method = HttpMethod.Post
-        var content: String? = body
+        var content: OutgoingContent? = if (compressed) Gzipped(gzip(body)) else TextContent(body, NDJSON)
         // The key goes only to the scheme, host and port that were asked. A request that left
         // them does not carry it again, as in a browser.
         var withKey = publicApiKey.isNotEmpty()
@@ -92,7 +96,7 @@ internal class KtorNetwork(
                             socketTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS
                         }
                         if (withKey) header(HttpHeaders.Authorization, "Bearer $publicApiKey")
-                        if (sends != null) setBody(TextContent(sends, NDJSON))
+                        if (sends != null) setBody(sends)
                     }.execute { response ->
                         // The answer's body is not read: only its first line counts.
                         Answer(response.status.value, response.status.description) to response.headers[HttpHeaders.Location]
@@ -123,6 +127,17 @@ internal class KtorNetwork(
     // The opening of the WebSocket follows no redirect: a backend that answers it with one does
     // not open a socket, and gets the events by POST (specs/platforms/kmp.md, "Uploader").
     override suspend fun open(address: String): Socket = KtorSocket(client().webSocketSession(address))
+
+    /** Events that were compressed, with the header that says so. */
+    private class Gzipped(
+        private val packed: ByteArray,
+    ) : OutgoingContent.ByteArrayContent() {
+        override val contentType = NDJSON
+        override val contentLength = packed.size.toLong()
+        override val headers = headersOf(HttpHeaders.ContentEncoding, "gzip")
+
+        override fun bytes() = packed
+    }
 
     private class KtorSocket(
         private val session: DefaultClientWebSocketSession,

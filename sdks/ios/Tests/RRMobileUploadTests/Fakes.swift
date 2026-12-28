@@ -90,6 +90,7 @@ final class FakeNetwork: Network {
     let url: URL
     let publicApiKey: String
     let body: String
+    let compressed: Bool
     let timeout: TimeInterval
     let completion: (Result<Int, Error>) -> Void
 
@@ -113,12 +114,13 @@ final class FakeNetwork: Network {
   }
 
   func post(
-    _ url: URL, publicApiKey: String, body: Data, timeout: TimeInterval,
+    _ url: URL, publicApiKey: String, body: Data, compressed: Bool, timeout: TimeInterval,
     completion: @escaping (Result<Int, Error>) -> Void
   ) {
     let post = Post(
-      url: url, publicApiKey: publicApiKey, body: String(decoding: body, as: UTF8.self),
-      timeout: timeout, completion: completion)
+      url: url, publicApiKey: publicApiKey,
+      body: String(decoding: compressed ? unpacked(body) : body, as: UTF8.self),
+      compressed: compressed, timeout: timeout, completion: completion)
     posts.append(post)
     pending.append(post)
   }
@@ -131,6 +133,12 @@ final class FakeNetwork: Network {
   func fail() {
     pending.removeFirst().completion(.failure(URLError(.notConnectedToInternet)))
   }
+}
+
+/// What is inside a gzip file with a header of 10 bytes and no name, or nothing.
+func unpacked(_ data: Data) -> Data {
+  let inside = data.dropFirst(10).dropLast(8)
+  return ((try? (Data(inside) as NSData).decompressed(using: .zlib)) ?? NSData()) as Data
 }
 
 /// A clock a test moves by hand.

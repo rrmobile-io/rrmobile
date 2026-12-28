@@ -75,7 +75,10 @@ class LocalBackend {
       socket.listen((Object? data) => messages.add(data! as String));
       return;
     }
-    final String body = await utf8.decodeStream(request);
+    final bool packed = request.headers.value('content-encoding') == 'gzip';
+    final String body = await utf8.decodeStream(
+      packed ? gzip.decoder.bind(request) : request,
+    );
     final String? to = redirectPostsTo;
     if (to != null && request.uri.path != '/moved') {
       request.response
@@ -256,10 +259,31 @@ void main() {
         .post(
           Uri.parse('${backend.origin}/recordings/abc/events'),
           body: '{"a":1}',
+          compressed: false,
           publicApiKey: 'key_1',
           redirects: redirects,
         )
         .status;
+
+    test('a compressed request says so, also through a redirect', () async {
+      backend.redirectPostsTo = '${backend.origin}/moved';
+      final String body = '{"a":"Übersicht"}\n' * 5000;
+      final int status = await IoNetwork()
+          .post(
+            Uri.parse('${backend.origin}/recordings/abc/events'),
+            body: body,
+            compressed: true,
+            publicApiKey: 'key_1',
+            redirects: AllowedRedirects.any,
+          )
+          .status;
+      expect(status, 200);
+      final Received post = await backend.nextPost();
+      expect(post.path, '/moved');
+      expect(post.header('content-encoding'), 'gzip');
+      expect(int.parse(post.header('content-length')!), lessThan(2000));
+      expect(post.body, body);
+    });
 
     test('any follows to another host, without the key', () async {
       backend.redirectPostsTo = '${other.origin}/elsewhere';

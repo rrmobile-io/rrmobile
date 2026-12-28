@@ -54,6 +54,7 @@ internal class Uploader(
     private class Run(
         val options: UploadOptions,
         val platform: Platform,
+        val compression: Compression,
     ) {
         lateinit var transport: Transport
         lateinit var recordingMeta: Event
@@ -93,7 +94,8 @@ internal class Uploader(
             return
         }
         stop(resetRecordingId = false, keepWaiting = true)
-        val run = Run(checkedOptions(options, timing.leastWait) { report(options, it) }, platform)
+        val compression = Compression(options.compressRequests) { report(options, it) }
+        val run = Run(checkedOptions(options, timing.leastWait) { report(options, it) }, platform, compression)
         synchronized(lock) {
             if (!open(run, now())) {
                 report(options, IllegalArgumentException("serverUrl is not an http, https, ws or wss URL: ${options.serverUrl}"))
@@ -262,6 +264,7 @@ internal class Uploader(
                 client(),
                 options,
                 addresses,
+                run.compression,
                 timing,
                 timer,
                 log,

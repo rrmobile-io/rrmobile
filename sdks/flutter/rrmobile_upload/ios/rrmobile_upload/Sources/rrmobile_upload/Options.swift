@@ -24,6 +24,7 @@ enum Options {
     if let value = whole(map["requestTimeout"]) { options.requestTimeout = value }
     if let value = whole(map["maxRequestBytes"]) { options.maxRequestBytes = value }
     if let value = whole(map["maxSocketMessageBytes"]) { options.maxSocketMessageBytes = value }
+    options.compressRequests = map["compressRequests"] as? Bool == true
     switch map["allowedRedirects"] as? String {
     case "sameHost": options.allowedRedirects = .sameHost
     case "none": options.allowedRedirects = AllowedRedirects.none

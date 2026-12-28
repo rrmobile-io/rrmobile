@@ -85,10 +85,11 @@ public struct UploadOptions : @unchecked Swift.Sendable {
   public var requestTimeout: Swift.Int
   public var maxRequestBytes: Swift.Int
   public var maxSocketMessageBytes: Swift.Int
+  public var compressRequests: Swift.Bool
   public var allowedRedirects: RRMobileUpload.AllowedRedirects
   public var record: RRMobileRecord.RecordOptions
   public var emit: (@Sendable (_ event: RRMobileRecord.Event, _ isCheckout: Swift.Bool, _ sequenceId: Swift.Int64?) -> Swift.Void)?
-  public init(serverUrl: Swift.String, publicApiKey: Swift.String, meta: [Swift.String : RRMobileUpload.MetaValue] = [:], sessionTimeout: Swift.Int = 30 * 60 * 1000, maxQueueBytes: Swift.Int = 10_000_000, sendInterval: Swift.Int = 5_000, maxRetryInterval: Swift.Int = 60_000, requestTimeout: Swift.Int = 30_000, maxRequestBytes: Swift.Int = 65_000, maxSocketMessageBytes: Swift.Int = 1_000_000, allowedRedirects: RRMobileUpload.AllowedRedirects = .any, record: RRMobileRecord.RecordOptions = RecordOptions(), emit: (@Sendable (_ event: RRMobileRecord.Event, _ isCheckout: Swift.Bool, _ sequenceId: Swift.Int64?) -> Swift.Void)? = nil)
+  public init(serverUrl: Swift.String, publicApiKey: Swift.String, meta: [Swift.String : RRMobileUpload.MetaValue] = [:], sessionTimeout: Swift.Int = 30 * 60 * 1000, maxQueueBytes: Swift.Int = 10_000_000, sendInterval: Swift.Int = 5_000, maxRetryInterval: Swift.Int = 60_000, requestTimeout: Swift.Int = 30_000, maxRequestBytes: Swift.Int = 65_000, maxSocketMessageBytes: Swift.Int = 1_000_000, compressRequests: Swift.Bool = false, allowedRedirects: RRMobileUpload.AllowedRedirects = .any, record: RRMobileRecord.RecordOptions = RecordOptions(), emit: (@Sendable (_ event: RRMobileRecord.Event, _ isCheckout: Swift.Bool, _ sequenceId: Swift.Int64?) -> Swift.Void)? = nil)
   public static func from(_ settings: Swift.String, base: RRMobileUpload.UploadOptions) -> RRMobileUpload.UploadOptions
   public static func from(_ settings: [Swift.String : Any], base: RRMobileUpload.UploadOptions) -> RRMobileUpload.UploadOptions
 }

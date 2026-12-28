@@ -169,6 +169,7 @@ class HostUploader with WidgetsBindingObserver {
       'requestTimeout': options.requestTimeout,
       'maxRequestBytes': options.maxRequestBytes,
       'maxSocketMessageBytes': options.maxSocketMessageBytes,
+      'compressRequests': options.compressRequests,
       'allowedRedirects': options.allowedRedirects.name,
       'record': <String, Object?>{
         'checkoutEveryNth': record.checkoutEveryNth,

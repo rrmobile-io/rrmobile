@@ -65,6 +65,7 @@ public final class RRMobileRNUploadBridge: NSObject {
     if let value = RRMobileRNOptions.int(object["maxSocketMessageBytes"]) {
       options.maxSocketMessageBytes = value
     }
+    if let value = object["compressRequests"] as? Bool { options.compressRequests = value }
     switch object["allowedRedirects"] as? String {
     case "any": options.allowedRedirects = .any
     case "sameHost": options.allowedRedirects = .sameHost

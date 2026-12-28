@@ -26,6 +26,7 @@ class NativeUploaderTest {
         assertEquals(theirs.requestTimeout, ours.requestTimeout)
         assertEquals(theirs.maxRequestBytes, ours.maxRequestBytes)
         assertEquals(theirs.maxSocketMessageBytes, ours.maxSocketMessageBytes)
+        assertEquals(theirs.compressRequests, ours.compressRequests)
         assertEquals(theirs.allowedRedirects, ours.allowedRedirects)
         assertNull(ours.emit)
         assertEquals(theirs.record.maskAllInputs, ours.record.maskAllInputs)
@@ -48,6 +49,7 @@ class NativeUploaderTest {
                     requestTimeout = 5_000
                     maxRequestBytes = 6_000
                     maxSocketMessageBytes = 7_000
+                    compressRequests = true
                     record = RecordOptions { includePii = true }
                     emit = { event, isCheckout, sequenceId -> seen.add(Triple(event, isCheckout, sequenceId)) }
                     allowedRedirects = AllowedRedirects.SAME_HOST
@@ -63,6 +65,7 @@ class NativeUploaderTest {
         assertEquals(5_000L, native.requestTimeout)
         assertEquals(6_000L, native.maxRequestBytes)
         assertEquals(7_000L, native.maxSocketMessageBytes)
+        assertEquals(true, native.compressRequests)
         assertEquals(true, native.record.includePii)
         assertEquals(NativeAllowedRedirects.SAME_HOST, native.allowedRedirects)
         val data = mapOf("tag" to "a")

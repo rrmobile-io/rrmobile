@@ -51,6 +51,8 @@ public class UploadOptions(
         internal set
     public var maxSocketMessageBytes: Long = 1_000_000L
         internal set
+    public var compressRequests: Boolean = false
+        internal set
     public var record: RecordOptions = RecordOptions()
         internal set
     public var emit: ((event: Event, isCheckout: Boolean, sequenceId: Long?) -> Unit)? = null
@@ -71,6 +73,7 @@ public class UploadOptions(
             it.requestTimeout = requestTimeout
             it.maxRequestBytes = maxRequestBytes
             it.maxSocketMessageBytes = maxSocketMessageBytes
+            it.compressRequests = compressRequests
             it.record = record
             it.emit = emit
             it.allowedRedirects = allowedRedirects
@@ -148,6 +151,14 @@ public class UploadOptions(
             get() = options.maxSocketMessageBytes
             set(value) {
                 options.maxSocketMessageBytes = value
+            }
+
+        /** Compresses the requests sent by POST with gzip. Turn it on when your backend reads them. */
+        public var compressRequests: Boolean
+            @Deprecated(SET_ONLY, level = DeprecationLevel.ERROR)
+            get() = options.compressRequests
+            set(value) {
+                options.compressRequests = value
             }
 
         /** The recorder's options. Its `errorHandler` also receives the uploader's errors. */

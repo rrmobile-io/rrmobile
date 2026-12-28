@@ -60,6 +60,8 @@ public struct UploadOptions: @unchecked Sendable {
   public var maxRequestBytes: Int
   /// An event of more bytes than this is sent by POST, also while the WebSocket is open.
   public var maxSocketMessageBytes: Int
+  /// Compresses the requests sent by POST with gzip. Turn it on when your backend reads them.
+  public var compressRequests: Bool
   /// Which redirects are followed.
   public var allowedRedirects: AllowedRedirects
   /// The recorder's options.
@@ -79,6 +81,7 @@ public struct UploadOptions: @unchecked Sendable {
     requestTimeout: Int = 30_000,
     maxRequestBytes: Int = 65_000,
     maxSocketMessageBytes: Int = 1_000_000,
+    compressRequests: Bool = false,
     allowedRedirects: AllowedRedirects = .any,
     record: RecordOptions = RecordOptions(),
     emit: (@Sendable (_ event: Event, _ isCheckout: Bool, _ sequenceId: Int64?) -> Void)? = nil
@@ -93,6 +96,7 @@ public struct UploadOptions: @unchecked Sendable {
     self.requestTimeout = requestTimeout
     self.maxRequestBytes = maxRequestBytes
     self.maxSocketMessageBytes = maxSocketMessageBytes
+    self.compressRequests = compressRequests
     self.allowedRedirects = allowedRedirects
     self.record = record
     self.emit = emit
@@ -121,7 +125,8 @@ public struct UploadOptions: @unchecked Sendable {
 public enum RRMobileUploadError: Error, Sendable, Equatable, CustomStringConvertible {
   /// `start` was called on a thread that is not the main thread. Nothing was started.
   case notOnMainThread
-  /// An option had a value it cannot have. A number is replaced by the option's default. With any other
+  /// An option had a value it cannot have, or one that does not fit the backend. A number is replaced by
+  /// the option's default, and `compressRequests` is turned off until the next `start`. With any other
   /// option nothing was started.
   case invalidOption(String)
   /// The queue of unsent events is full. Events are dropped until it has been sent.

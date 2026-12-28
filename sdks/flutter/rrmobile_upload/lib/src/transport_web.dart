@@ -12,10 +12,16 @@ Network createNetwork() => WebNetwork();
 /// rule 9). `credentials: 'omit'` sends and stores no cookie (specs/api/uploader.md,
 /// Redirects and cookies, rule 5).
 class WebNetwork implements Network {
+  // A page may send the header to another site only when that site allows it (specs/api/uploader.md,
+  // Compressed requests, rule 7).
+  @override
+  bool get canCompress => false;
+
   @override
   PendingPost post(
     Uri address, {
     required String body,
+    required bool compressed,
     required String publicApiKey,
     required AllowedRedirects redirects,
   }) {

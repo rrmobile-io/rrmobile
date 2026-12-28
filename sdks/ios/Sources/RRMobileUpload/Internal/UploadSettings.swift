@@ -35,6 +35,7 @@ enum UploadSettings {
     options.maxRequestBytes = settings.int("maxRequestBytes") ?? options.maxRequestBytes
     options.maxSocketMessageBytes =
       settings.int("maxSocketMessageBytes") ?? options.maxSocketMessageBytes
+    options.compressRequests = settings.bool("compressRequests") ?? options.compressRequests
     options.allowedRedirects =
       settings.word("allowedRedirects", redirects) ?? options.allowedRedirects
     if let inner = settings.inner("record") {

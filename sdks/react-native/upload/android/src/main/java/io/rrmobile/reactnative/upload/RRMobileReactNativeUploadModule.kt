@@ -139,6 +139,7 @@ class RRMobileReactNativeUploadModule(
             requestTimeout = number(json, "requestTimeout", report)?.toLong() ?: defaults.requestTimeout
             maxRequestBytes = number(json, "maxRequestBytes", report)?.toLong() ?: defaults.maxRequestBytes
             maxSocketMessageBytes = number(json, "maxSocketMessageBytes", report)?.toLong() ?: defaults.maxSocketMessageBytes
+            compressRequests = json.optBoolean("compressRequests", defaults.compressRequests)
             this.record = record
             emit =
                 if (sendsEvents) {

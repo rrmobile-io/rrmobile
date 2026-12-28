@@ -28,6 +28,7 @@ class UploadOptions {
     this.requestTimeout = 30000,
     this.maxRequestBytes = 65000,
     this.maxSocketMessageBytes = 1000000,
+    this.compressRequests = false,
     this.allowedRedirects = AllowedRedirects.any,
     this.record = const RecordOptions(),
     this.emit,
@@ -83,6 +84,10 @@ class UploadOptions {
   /// An event with more bytes than this goes by POST, and never over the WebSocket.
   final int maxSocketMessageBytes;
 
+  /// Compresses the requests sent by POST with gzip. Turn it on when your backend reads them. Not
+  /// used on the web.
+  final bool compressRequests;
+
   /// Which redirects are followed. On the web only [AllowedRedirects.any] applies.
   final AllowedRedirects allowedRedirects;
 
@@ -118,6 +123,7 @@ class UploadOptions {
     int? requestTimeout,
     int? maxRequestBytes,
     int? maxSocketMessageBytes,
+    bool? compressRequests,
     AllowedRedirects? allowedRedirects,
     RecordOptions? record,
     Object? emit = _unset,
@@ -136,6 +142,7 @@ class UploadOptions {
       maxRequestBytes: maxRequestBytes ?? this.maxRequestBytes,
       maxSocketMessageBytes:
           maxSocketMessageBytes ?? this.maxSocketMessageBytes,
+      compressRequests: compressRequests ?? this.compressRequests,
       allowedRedirects: allowedRedirects ?? this.allowedRedirects,
       record: record ?? this.record,
       emit: identical(emit, _unset) ? this.emit : emit as UploaderEmit?,
