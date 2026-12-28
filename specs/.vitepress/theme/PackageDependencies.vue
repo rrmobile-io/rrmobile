@@ -1,9 +1,10 @@
 <!--
   The diagram on the page "Packages": one box for each package this repo builds for release,
-  colored by platform, and an arrow from a package to each package it depends on. Pointing at a
-  box, or moving the keyboard's focus to it, shows only its own arrows; a click keeps them shown.
-  Plain SVG, drawn the same on the server and in the browser. The table on the page says the same
-  in text.
+  colored by platform, a legend of the colors, and an arrow from a package to each package it
+  depends on. Pointing at a box, or moving the keyboard's focus to it, shows only its own arrows;
+  pointing at a platform in the legend shows its packages and everything they need. A click keeps
+  them shown. Plain SVG, drawn the same on the server and in the browser. The table on the page
+  says the same in text.
 -->
 <script setup lang="ts">
 import { computed, ref } from 'vue'
@@ -12,7 +13,7 @@ interface Pack {
   /** The platform's color. */
   tone: 'teal' | 'blue' | 'amber' | 'purple' | 'green' | 'gray'
   name: string
-  /** The platform, and where the package is published. */
+  /** The platform, or where the converter runs, and where the package is published. */
   of: string
   x: number
   y: number
@@ -27,7 +28,7 @@ const packs: Record<string, Pack> = {
   flR: { tone: 'blue', name: 'rrmobile_record', of: 'Flutter, pub.dev', x: 350, y: 120 },
   rnU: { tone: 'teal', name: 'react-native-upload', of: 'React Native, npm', x: 680, y: 460 },
   rnR: { tone: 'teal', name: 'react-native-record', of: 'React Native, npm', x: 350, y: 460 },
-  cv: { tone: 'amber', name: '@rrmobile/convert', of: 'Converter, npm', x: 0, y: 180 },
+  cv: { tone: 'amber', name: '@rrmobile/convert', of: 'Node.js, browser, npm', x: 0, y: 180 },
   kN: { tone: 'purple', name: 'record-navigation', of: 'Kotlin Multiplatform', x: 680, y: 190 },
   kC: { tone: 'purple', name: 'record-compose', of: 'Kotlin Multiplatform', x: 680, y: 260 },
   kL: { tone: 'purple', name: 'record-coil', of: 'Kotlin Multiplatform', x: 940, y: 260 },
@@ -50,6 +51,25 @@ const needs: [string, string][] = [
   ['kC', 'aC'], ['kR', 'cv'],
 ]
 const loads: [string, string][] = [['flR', 'cv']]
+
+/** The legend, in the order of the platforms in the sidebar. `w` makes room for the name. */
+const LEGEND_Y = 60
+const LEGEND_H = 32
+let nextX = 0
+const legend = (
+  [
+    { tone: 'green', platform: 'Android', w: 96 },
+    { tone: 'gray', platform: 'iOS', w: 68 },
+    { tone: 'teal', platform: 'React Native', w: 128 },
+    { tone: 'blue', platform: 'Flutter', w: 90 },
+    { tone: 'purple', platform: 'Kotlin Multiplatform', w: 172 },
+    { tone: 'amber', platform: 'Converter (Node.js, browser)', w: 236 },
+  ] satisfies { tone: Pack['tone']; platform: string; w: number }[]
+).map((entry) => {
+  const x = nextX
+  nextX += entry.w + 8
+  return { ...entry, x }
+})
 
 const ids = Object.keys(packs)
 const midX = (Math.min(...ids.map((id) => packs[id].x)) + Math.max(...ids.map((id) => packs[id].x)) + W) / 2
@@ -111,31 +131,39 @@ const arrows = [
 const PAD = 16
 const left = Math.min(...ids.map((id) => packs[id].x), ...arrows.map((arrow) => arrow.left)) - PAD
 const right = Math.max(...ids.map((id) => packs[id].x + W), ...arrows.map((arrow) => arrow.right)) + PAD
-const top = Math.min(...ids.map((id) => packs[id].y)) - PAD
+const top = LEGEND_Y - PAD
 const bottom = Math.max(...ids.map((id) => packs[id].y + H)) + PAD
 const viewBox = `${left} ${top} ${right - left} ${bottom - top}`
 // Never drawn so small that the names are hard to read: the figure scrolls sideways instead.
 const minWidth = `${Math.round((right - left) * 0.8)}px`
 
+// What is pointed at and what is kept: a box, by its key in `packs`, or a platform, by its color.
 const pointed = ref<string | null>(null)
 const kept = ref<string | null>(null)
 const shown = computed(() => kept.value ?? pointed.value)
 
-/** The boxes at the other end of the shown box's arrows, and the box itself. */
-const lit = computed(() => {
-  const id = shown.value
-  const set = new Set<string>()
-  if (!id) return set
-  set.add(id)
-  for (const arrow of arrows) {
-    if (arrow.from === id) set.add(arrow.to)
-    if (arrow.to === id) set.add(arrow.from)
-  }
-  return set
+/** The arrows that are shown: a box's own, or those of a platform's packages and all they need. */
+const litArrows = computed(() => {
+  const key = shown.value
+  if (!key) return []
+  if (key in packs) return arrows.filter((arrow) => arrow.from === key || arrow.to === key)
+  const tree = new Set(ids.filter((id) => packs[id].tone === key))
+  // A set also walks through what is added on the way, so this reaches what a need needs.
+  for (const id of tree) for (const arrow of arrows) if (arrow.from === id) tree.add(arrow.to)
+  return arrows.filter((arrow) => tree.has(arrow.from))
 })
 
-function keep(id: string) {
-  kept.value = kept.value === id ? null : id
+/** The boxes that are shown: those at the ends of the arrows, and the one or the platform picked. */
+const lit = computed(() => {
+  const picked = ids.filter((id) => id === shown.value || packs[id].tone === shown.value)
+  return new Set([...picked, ...litArrows.value.flatMap((arrow) => [arrow.from, arrow.to])])
+})
+
+/** The platforms of those boxes, for the legend. */
+const litTones = computed(() => new Set<string>([...lit.value].map((id) => packs[id].tone)))
+
+function keep(key: string) {
+  kept.value = kept.value === key ? null : key
 }
 </script>
 
@@ -154,8 +182,8 @@ function keep(id: string) {
       >
         <title id="packages-title">How the packages depend on each other</title>
         <desc id="packages-desc">
-          Fifteen packages, one box each, colored by platform, with an arrow from a package to each package it depends
-          on. The table below the diagram lists the same.
+          Fifteen packages, one box each, colored by platform as the legend at the top says, with an arrow from a
+          package to each package it depends on. The table below the diagram lists the same.
         </desc>
         <defs>
           <marker id="packages-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -163,12 +191,34 @@ function keep(id: string) {
           </marker>
         </defs>
 
+        <g
+          v-for="entry in legend"
+          :key="entry.tone"
+          class="entry"
+          :class="[entry.tone, { on: litTones.has(entry.tone), kept: kept === entry.tone }]"
+          :transform="`translate(${entry.x} ${LEGEND_Y})`"
+          role="button"
+          tabindex="0"
+          :aria-pressed="kept === entry.tone"
+          :aria-label="`${entry.platform}: its packages and what they need`"
+          @mouseenter="pointed = entry.tone"
+          @mouseleave="pointed = null"
+          @focus="pointed = entry.tone"
+          @blur="pointed = null"
+          @click.stop="keep(entry.tone)"
+          @keydown.enter.space.prevent="keep(entry.tone)"
+        >
+          <rect class="area" :width="entry.w" :height="LEGEND_H" rx="8" />
+          <rect class="swatch" x="8" y="8" width="16" height="16" rx="4" />
+          <text x="32" :y="LEGEND_H / 2">{{ entry.platform }}</text>
+        </g>
+
         <path
           v-for="arrow in arrows"
           :key="arrow.from + arrow.to"
           :d="arrow.d"
           class="arrow"
-          :class="{ loaded: arrow.loaded, on: shown === arrow.from || shown === arrow.to }"
+          :class="{ loaded: arrow.loaded, on: litArrows.includes(arrow) }"
           marker-end="url(#packages-arrow)"
         />
 
@@ -187,8 +237,7 @@ function keep(id: string) {
           @focus="pointed = id"
           @blur="pointed = null"
           @click.stop="keep(id)"
-          @keydown.enter.prevent="keep(id)"
-          @keydown.space.prevent="keep(id)"
+          @keydown.enter.space.prevent="keep(id)"
         >
           <rect :width="W" :height="H" rx="8" />
           <text :x="W / 2" y="15" class="name">{{ packs[id].name }}</text>
@@ -275,7 +324,8 @@ svg {
   --name: #d1d1d1;
 }
 
-.pack {
+.pack,
+.entry {
   cursor: pointer;
   outline: none;
   transition: opacity 0.15s;
@@ -284,6 +334,23 @@ svg {
   fill: var(--fill);
   stroke: var(--edge);
   stroke-width: 0.75;
+}
+.entry .area {
+  fill: transparent;
+}
+.entry .swatch {
+  fill: var(--fill);
+  stroke: var(--edge);
+}
+.entry text {
+  fill: var(--vp-c-text-1);
+  font-size: 14px;
+  dominant-baseline: central;
+}
+.entry.kept .area,
+.entry:focus-visible .area {
+  stroke: var(--edge);
+  stroke-width: 2;
 }
 .pack.kept rect,
 .pack:focus-visible rect {
@@ -325,7 +392,8 @@ svg {
 .showing .arrow:not(.on) {
   opacity: 0.1;
 }
-.showing .pack:not(.on) {
+.showing .pack:not(.on),
+.showing .entry:not(.on) {
   opacity: 0.4;
 }
 </style>
