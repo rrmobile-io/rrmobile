@@ -39,7 +39,8 @@ jobs:
     name: Build ${{ matrix.app }} (${{ matrix.platform }})
     if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ${{ matrix.platform == 'ios' && 'macos-26' || 'ubuntu-24.04' }}
-    timeout-minutes: 90
+    # A build takes up to 25 minutes on a Mac and 15 on Linux. The wait for a runner does not count.
+    timeout-minutes: ${{ matrix.platform == 'ios' && 45 || 30 }}
     strategy:
       fail-fast: false
       matrix:
