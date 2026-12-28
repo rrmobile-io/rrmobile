@@ -7,7 +7,9 @@ aside: false
 
 # Packages
 
-Everything an app adds from rrmobile is a package: an artifact on Maven Central, a product of the Swift package, or a package on npm or pub.dev. There are fifteen. This page shows them all and which of them each one depends on. All of them are published. Each SDK has a version number of its own, and [Versions](/guide/#versions) says which ones belong together.
+This page helps you understand the dependency tree you get when you add rrmobile to your app. Find your platform in the diagram and follow the arrows from the packages you add: they lead to the other rrmobile packages that yours need.
+
+Everything an app adds from rrmobile is a package: an artifact on Maven Central, a product of the Swift package, or a package on npm or pub.dev. There are fifteen, and all of them are published. Each SDK has a version number of its own, and [Versions](/guide/#versions) says which ones belong together.
 
 <PackageDependencies />
 
