@@ -7,17 +7,17 @@ aside: false
 
 # Packages
 
-This page helps you understand the dependency tree you get when you add rrmobile to your app. Find your platform in the diagram and follow the arrows from the packages you add: they lead to the other rrmobile packages that yours need.
+This page helps you understand the dependency tree you get when you add rrmobile to your app. Point at your platform in the diagram and follow the arrows from the packages you add: they lead to the other rrmobile packages that yours need.
 
 Everything an app adds from rrmobile is a package: an artifact on Maven Central, a product of the Swift package, or a package on npm or pub.dev. There are fifteen, and all of them are published. Each SDK has a version number of its own, and [Versions](/guide/#versions) says which ones belong together.
 
 <PackageDependencies />
 
-Each box is one package, in the color its platform has in the row above the diagram. An arrow points from a package to a package it depends on. The dashed arrow is not a declared dependency: on the web, the Flutter recorder loads the converter in the page.
+Each box is one package, in the color its platform has in the legend at the top. An arrow points from a package to a package it depends on. The dashed arrow is not a declared dependency: on the web, the Flutter recorder loads the converter in the page.
 
 You use the converter where you replay the recordings, in Node.js or in the browser.
 
-Point at a box, or move to it with the Tab key, to see only its own arrows: what it depends on, and what depends on it. Click it, or press Enter, to keep them shown; click it again, or anywhere beside the boxes, to let go.
+Point at a platform in the legend to see its packages and everything they need: the tree your app gets. Point at a box, or move to it with the Tab key, to see only its own arrows: what it depends on, and what depends on it. A click, or Enter, keeps either one shown; click it again, or anywhere beside it, to let go.
 
 ## What each package depends on
 
