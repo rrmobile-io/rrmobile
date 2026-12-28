@@ -168,6 +168,7 @@ The payload of the first `recording-meta` event, in this order. A later entry re
 4. When the socket fails or is closed by the backend, the uploader opens it again after a wait. The first wait is between 0.5 and 1.5 seconds, chosen at random; each next wait is twice as long, up to 64 times the first.
 5. When the backend sends a message that is JSON with `"type": "error"`, or with `"type": "upstream-result"` and no true `ok`, the uploader MUST stop sending over that socket. Events then wait in the queue and go out by POST. Any other message is ignored.
 6. An event whose JSON has more than `maxSocketMessageBytes` bytes MUST NOT be sent over the socket. It is sent at once, in a POST of its own. When that fails, the event goes to the front of the queue and is sent by POST until it is accepted. The events behind it wait, also when the socket is open.
+7. The uploader offers to compress its messages when it opens the socket, with `permessage-deflate` ([RFC 7692](https://www.rfc-editor.org/rfc/rfc7692)), on Android, on iOS and on the desktop with Kotlin Multiplatform. The backend decides: when it takes the offer, messages are compressed, and when it does not, they are sent as they are. An event is the same text either way, and `maxSocketMessageBytes` and `maxQueueBytes` count it as it is before it is compressed.
 
 ### POST
 
@@ -249,5 +250,5 @@ A queue on disk would close the first and the third. It is planned and not speci
 ## Not in this version
 
 - A queue on disk, so that events survive the end of the process and a long time without a network.
-- Compression.
+- Compression of the requests sent by [POST](#post).
 - An option to send only on an unmetered network.
