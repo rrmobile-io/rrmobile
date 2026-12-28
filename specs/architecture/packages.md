@@ -13,7 +13,7 @@ Everything an app adds from rrmobile is a package: an artifact on Maven Central,
 
 <PackageDependencies />
 
-Each box is one package, in the color of its platform. An arrow points from a package to a package it depends on. The dashed arrow is not a declared dependency: on the web, the Flutter recorder loads the converter in the page.
+Each box is one package, in the color its platform has in the row above the diagram. An arrow points from a package to a package it depends on. The dashed arrow is not a declared dependency: on the web, the Flutter recorder loads the converter in the page.
 
 Point at a box, or move to it with the Tab key, to see only its own arrows: what it depends on, and what depends on it. Click it, or press Enter, to keep them shown; click it again, or anywhere beside the boxes, to let go.
 

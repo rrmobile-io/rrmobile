@@ -1,9 +1,9 @@
 <!--
   The diagram on the page "Packages": one box for each package this repo builds for release,
-  colored by platform, and an arrow from a package to each package it depends on. Pointing at a
-  box, or moving the keyboard's focus to it, shows only its own arrows; a click keeps them shown.
-  Plain SVG, drawn the same on the server and in the browser. The table on the page says the same
-  in text.
+  colored by platform, with a legend of the colors above, and an arrow from a package to each
+  package it depends on. Pointing at a box, or moving the keyboard's focus to it, shows only its
+  own arrows; a click keeps them shown. Plain SVG, drawn the same on the server and in the
+  browser. The table on the page says the same in text.
 -->
 <script setup lang="ts">
 import { computed, ref } from 'vue'
@@ -17,6 +17,16 @@ interface Pack {
   x: number
   y: number
 }
+
+/** The legend, in the order of the platforms in the sidebar. */
+const legend: { tone: Pack['tone']; platform: string }[] = [
+  { tone: 'green', platform: 'Android' },
+  { tone: 'gray', platform: 'iOS' },
+  { tone: 'teal', platform: 'React Native' },
+  { tone: 'blue', platform: 'Flutter' },
+  { tone: 'purple', platform: 'Kotlin Multiplatform' },
+  { tone: 'amber', platform: 'Converter' },
+]
 
 const W = 180
 const H = 48
@@ -141,6 +151,11 @@ function keep(id: string) {
 
 <template>
   <figure class="packages">
+    <ul class="legend" aria-label="The color of each platform">
+      <li v-for="entry in legend" :key="entry.tone">
+        <span class="swatch" :class="entry.tone" aria-hidden="true" />{{ entry.platform }}
+      </li>
+    </ul>
     <div class="scroll">
       <svg
         :viewBox="viewBox"
@@ -202,6 +217,29 @@ function keep(id: string) {
 <style scoped>
 .packages {
   margin: 24px 0;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 20px;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.swatch {
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  background: var(--fill);
 }
 .scroll {
   overflow-x: auto;
