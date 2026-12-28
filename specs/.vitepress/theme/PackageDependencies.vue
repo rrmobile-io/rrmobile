@@ -12,7 +12,7 @@ interface Pack {
   /** The platform's color. */
   tone: 'teal' | 'blue' | 'amber' | 'purple' | 'green' | 'gray'
   name: string
-  /** The platform, and where the package is published. */
+  /** The platform, or where the converter runs, and where the package is published. */
   of: string
   x: number
   y: number
@@ -37,7 +37,7 @@ const packs: Record<string, Pack> = {
   flR: { tone: 'blue', name: 'rrmobile_record', of: 'Flutter, pub.dev', x: 350, y: 120 },
   rnU: { tone: 'teal', name: 'react-native-upload', of: 'React Native, npm', x: 680, y: 460 },
   rnR: { tone: 'teal', name: 'react-native-record', of: 'React Native, npm', x: 350, y: 460 },
-  cv: { tone: 'amber', name: '@rrmobile/convert', of: 'Converter, npm', x: 0, y: 180 },
+  cv: { tone: 'amber', name: '@rrmobile/convert', of: 'Node.js, browser, npm', x: 0, y: 180 },
   kN: { tone: 'purple', name: 'record-navigation', of: 'Kotlin Multiplatform', x: 680, y: 190 },
   kC: { tone: 'purple', name: 'record-compose', of: 'Kotlin Multiplatform', x: 680, y: 260 },
   kL: { tone: 'purple', name: 'record-coil', of: 'Kotlin Multiplatform', x: 940, y: 260 },
