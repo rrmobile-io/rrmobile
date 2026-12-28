@@ -15,27 +15,29 @@ Everything an app adds from rrmobile is a package: an artifact on Maven Central,
 
 Each box is one package, in the color its platform has in the row above the diagram. An arrow points from a package to a package it depends on. The dashed arrow is not a declared dependency: on the web, the Flutter recorder loads the converter in the page.
 
+You use the converter where you replay the recordings, in Node.js or in the browser.
+
 Point at a box, or move to it with the Tab key, to see only its own arrows: what it depends on, and what depends on it. Click it, or press Enter, to keep them shown; click it again, or anywhere beside the boxes, to let go.
 
 ## What each package depends on
 
-| Package                              | Platform             | Published to      | Depends on                                                                                    |
-| ------------------------------------ | -------------------- | ----------------- | --------------------------------------------------------------------------------------------- |
-| `io.rrmobile.android:record`         | Android              | Maven Central     | Nothing of rrmobile                                                                           |
-| `io.rrmobile.android:record-compose` | Android              | Maven Central     | `record`                                                                                      |
-| `io.rrmobile.android:upload`         | Android              | Maven Central     | `record`                                                                                      |
-| `RRMobileRecord`                     | iOS                  | The Swift package | Nothing of rrmobile                                                                           |
-| `RRMobileUpload`                     | iOS                  | The Swift package | `RRMobileRecord`                                                                              |
-| `@rrmobile/convert`                  | Converter            | npm               | Nothing of rrmobile                                                                           |
-| `@rrmobile/react-native-record`      | React Native         | npm               | Android's `record`, and `RRMobileRecord`                                                      |
-| `@rrmobile/react-native-upload`      | React Native         | npm               | `@rrmobile/react-native-record`, Android's `upload`, and `RRMobileUpload`                     |
-| `rrmobile_record`                    | Flutter              | pub.dev           | Android's `record`, and `RRMobileRecord`. On the web it loads `@rrmobile/convert` in the page |
-| `rrmobile_upload`                    | Flutter              | pub.dev           | `rrmobile_record`, Android's `upload`, and `RRMobileUpload`                                   |
-| `io.rrmobile.kmp:record`             | Kotlin Multiplatform | Maven Central     | Android's `record`, `RRMobileRecord`, and on the web `@rrmobile/convert`                      |
-| `io.rrmobile.kmp:record-compose`     | Kotlin Multiplatform | Maven Central     | `io.rrmobile.kmp:record`, and Android's `record-compose`                                      |
-| `io.rrmobile.kmp:upload`             | Kotlin Multiplatform | Maven Central     | `io.rrmobile.kmp:record`, Android's `upload`, and `RRMobileUpload`                            |
-| `io.rrmobile.kmp:record-navigation`  | Kotlin Multiplatform | Maven Central     | `io.rrmobile.kmp:record`                                                                      |
-| `io.rrmobile.kmp:record-coil`        | Kotlin Multiplatform | Maven Central     | `io.rrmobile.kmp:record-compose`                                                              |
+| Package                              | Platform                     | Published to      | Depends on                                                                                    |
+| ------------------------------------ | ---------------------------- | ----------------- | --------------------------------------------------------------------------------------------- |
+| `io.rrmobile.android:record`         | Android                      | Maven Central     | Nothing of rrmobile                                                                           |
+| `io.rrmobile.android:record-compose` | Android                      | Maven Central     | `record`                                                                                      |
+| `io.rrmobile.android:upload`         | Android                      | Maven Central     | `record`                                                                                      |
+| `RRMobileRecord`                     | iOS                          | The Swift package | Nothing of rrmobile                                                                           |
+| `RRMobileUpload`                     | iOS                          | The Swift package | `RRMobileRecord`                                                                              |
+| `@rrmobile/convert`                  | Converter (Node.js, browser) | npm               | Nothing of rrmobile                                                                           |
+| `@rrmobile/react-native-record`      | React Native                 | npm               | Android's `record`, and `RRMobileRecord`                                                      |
+| `@rrmobile/react-native-upload`      | React Native                 | npm               | `@rrmobile/react-native-record`, Android's `upload`, and `RRMobileUpload`                     |
+| `rrmobile_record`                    | Flutter                      | pub.dev           | Android's `record`, and `RRMobileRecord`. On the web it loads `@rrmobile/convert` in the page |
+| `rrmobile_upload`                    | Flutter                      | pub.dev           | `rrmobile_record`, Android's `upload`, and `RRMobileUpload`                                   |
+| `io.rrmobile.kmp:record`             | Kotlin Multiplatform         | Maven Central     | Android's `record`, `RRMobileRecord`, and on the web `@rrmobile/convert`                      |
+| `io.rrmobile.kmp:record-compose`     | Kotlin Multiplatform         | Maven Central     | `io.rrmobile.kmp:record`, and Android's `record-compose`                                      |
+| `io.rrmobile.kmp:upload`             | Kotlin Multiplatform         | Maven Central     | `io.rrmobile.kmp:record`, Android's `upload`, and `RRMobileUpload`                            |
+| `io.rrmobile.kmp:record-navigation`  | Kotlin Multiplatform         | Maven Central     | `io.rrmobile.kmp:record`                                                                      |
+| `io.rrmobile.kmp:record-coil`        | Kotlin Multiplatform         | Maven Central     | `io.rrmobile.kmp:record-compose`                                                              |
 
 ## What the diagram does not show
 

@@ -25,7 +25,7 @@ const legend: { tone: Pack['tone']; platform: string }[] = [
   { tone: 'teal', platform: 'React Native' },
   { tone: 'blue', platform: 'Flutter' },
   { tone: 'purple', platform: 'Kotlin Multiplatform' },
-  { tone: 'amber', platform: 'Converter' },
+  { tone: 'amber', platform: 'Converter (Node.js, browser)' },
 ]
 
 const W = 180
