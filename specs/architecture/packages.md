@@ -1,13 +1,13 @@
 ---
 title: Packages
-description: Every package rrmobile builds for release, by platform, and which of them each one depends on.
-status: draft
+description: Every package rrmobile releases, by platform, and which of them each one depends on.
+status: accepted
 aside: false
 ---
 
 # Packages
 
-Everything an app adds from rrmobile is a package: an artifact on Maven Central, a product of the Swift package, or a package on npm or pub.dev. There are fifteen. This page shows them all and which of them each one depends on. Which are published already is on each platform's page under [Platforms](/platforms/android).
+Everything an app adds from rrmobile is a package: an artifact on Maven Central, a product of the Swift package, or a package on npm or pub.dev. There are fifteen. This page shows them all and which of them each one depends on. All of them are published. Each SDK has a version number of its own, and [Versions](/guide/#versions) says which ones belong together.
 
 <PackageDependencies />
 
@@ -37,10 +37,10 @@ Point at a box, or move to it with the Tab key, to see only its own arrows: what
 
 ## What the diagram does not show
 
-- **The two BOMs.** `io.rrmobile.android:bom` and `io.rrmobile.kmp:bom` hold no code: they let an app write one version for the artifacts of that SDK. They come with the next version of each.
-- **The Compose reader under React Native and Flutter.** Their recorders bring Android's `record-compose` only in an app that asks for it, with `rrmobile.compose=true` in `android/gradle.properties` ([React Native](/platforms/react-native), [Flutter](/platforms/flutter)).
-- **How Kotlin Multiplatform holds the iOS SDK.** The arrows to `RRMobileRecord` and `RRMobileUpload` are calls: the Kotlin library does not hold the iOS SDK, and the app adds the Swift package itself ([Kotlin Multiplatform](/platforms/kmp#name-and-package)).
+- **The two BOMs.** `io.rrmobile.android:bom` and `io.rrmobile.kmp:bom` hold no code: they let an app write one version for the artifacts of that SDK. Both are there from version 0.3.0 ([Android](/guide/android/install#one-version-for-all-of-them), [Kotlin Multiplatform](/guide/kmp/install#one-version-for-all-of-them)).
+- **The Compose reader under React Native and Flutter.** Their recorders bring Android's `record-compose` only in an app that asks for it, with `rrmobile.compose=true` in `android/gradle.properties` ([React Native](/guide/react-native/components#jetpack-compose), [Flutter](/guide/flutter/install#android)).
+- **How Kotlin Multiplatform holds the iOS SDK.** The arrows to `RRMobileRecord` and `RRMobileUpload` are calls: the Kotlin library does not hold the iOS SDK, and the app adds the Swift package itself ([Kotlin Multiplatform](/guide/kmp/install#ios)).
 - **The targets with no native SDK.** On the desktop the Kotlin Multiplatform SDK records and sends itself, and so does the Flutter SDK on macOS, Windows and Linux. No package of rrmobile is under them there.
-- **Libraries of others.** Compose, Kotlin's coroutines, OkHttp, Ktor, rrweb's packages and the like are on each platform's page.
+- **Libraries of others.** Compose, Kotlin's coroutines, OkHttp, Ktor, rrweb's packages and the like are left out.
 
-The [architecture overview](/architecture/overview) says what each part does.
+The [guide](/guide/) says how the packages work together, and how to add them to an app.
