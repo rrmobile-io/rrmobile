@@ -1,7 +1,7 @@
 import { once } from "node:events";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { request as httpRequest } from "node:http";
-import type { AddressInfo } from "node:net";
+import type { AddressInfo, Socket } from "node:net";
 import { homedir, tmpdir } from "node:os";
 import path from "node:path";
 
@@ -224,5 +224,51 @@ describe("createCollector", () => {
     await once(socket, "message");
     await collector.stop();
     expect(await readEvents("socket")).toHaveLength(1);
+  });
+
+  it("takes compressed messages from a client that offers them", async () => {
+    const socket = new WebSocket(
+      `ws://${base}/recordings/compressed/events/ws?token=local`,
+    );
+    await once(socket, "open");
+    expect(socket.extensions).toContain("permessage-deflate");
+    const text = "The same words again. ".repeat(5_000);
+    for (const timestamp of [1, 2])
+      socket.send(JSON.stringify({ type: 5, timestamp, data: { text } }));
+    socket.send("not an event");
+    await once(socket, "message");
+    const sent = (socket as unknown as { _socket: Socket })._socket;
+    expect(sent.bytesWritten).toBeLessThan(10_000);
+    await collector.stop();
+    expect(await readEvents("compressed")).toMatchObject([
+      { timestamp: 1, data: { text } },
+      { timestamp: 2, data: { text } },
+    ]);
+  });
+
+  it("takes messages as they are from a client that offers nothing", async () => {
+    const socket = new WebSocket(
+      `ws://${base}/recordings/plain/events/ws?token=local`,
+      { perMessageDeflate: false },
+    );
+    await once(socket, "open");
+    expect(socket.extensions).toBe("");
+    socket.send('{"type":4,"timestamp":1}');
+    socket.send("not an event");
+    await once(socket, "message");
+    await collector.stop();
+    expect(await readEvents("plain")).toHaveLength(1);
+  });
+
+  it("closes a socket whose message is too large once it is unpacked", async () => {
+    const socket = new WebSocket(
+      `ws://${base}/recordings/bomb/events/ws?token=local`,
+    );
+    await once(socket, "open");
+    const text = "a".repeat(5 * 1024 * 1024);
+    socket.send(JSON.stringify({ type: 5, timestamp: 1, data: { text } }));
+    const [code] = (await once(socket, "close")) as [number];
+    expect(code).toBe(1009);
+    expect(await readEvents("bomb")).toBeNull();
   });
 });

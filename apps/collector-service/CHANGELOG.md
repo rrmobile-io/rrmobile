@@ -4,6 +4,10 @@ What changes for someone who runs `local-replay`, from npm or as a Docker image.
 
 ## Unreleased
 
+### Changed
+
+- Your app's recording arrives compressed over the WebSocket, with about an eighth of the data, where the SDK offers it: on Android and iOS, and on the desktop with Kotlin Multiplatform. There is nothing to change in your app.
+
 ### Fixed
 
 - A live view no longer takes the keyboard when a field in your app gets the focus.

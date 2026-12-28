@@ -55,7 +55,7 @@ The body is one event per line: wireframe-format events, or rrweb's own events w
 
 A recording that rrweb made itself is taken too when its metadata has no `eventFormat`: rrweb's browser client does not say it, so a page that starts the client itself sends such a recording. Its first meta event has no `rrmobile` object, which is how the service tells it from a recording in the wireframe format then. The web app of [`apps/kmp`](../kmp/README.md#recording) sends through the same client and says `eventFormat: rrweb`. It is stored and replayed as it is, with no conversion, and the admin UI shows its platform as unknown.
 
-The WebSocket it tries first is here too: `ws://localhost:4100/recordings/{recordingId}/events/ws?token=<public API key>`, one event as JSON per text message. An uploader that speaks the rrweb Cloud protocol can be pointed at this service with either address.
+The WebSocket it tries first is here too: `ws://localhost:4100/recordings/{recordingId}/events/ws?token=<public API key>`, one event as JSON per text message. The service takes the client's offer to compress its messages (`permessage-deflate`); a message may have 4 MB after it is unpacked. An uploader that speaks the rrweb Cloud protocol can be pointed at this service with either address.
 
 | From                        | Address                  |
 | --------------------------- | ------------------------ |

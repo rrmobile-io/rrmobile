@@ -6,11 +6,24 @@ import type { IncomingMessage } from "node:http";
 import type { Duplex } from "node:stream";
 
 import { WebSocketServer } from "ws";
+import type { ServerOptions } from "ws";
 
 const ROUTE = /^\/recordings\/([^/]+)\/events\/ws$/;
 
 /** The client never sends an event longer than 1,000,000 characters over the socket. */
 const MAX_MESSAGE_BYTES = 4 * 1024 * 1024;
+
+/**
+ * What the service agrees to on a socket. The Android and iOS SDKs and browsers offer to compress
+ * their messages, and do it only when the server takes the offer.
+ */
+export const SOCKET_OPTIONS = {
+  // Holds for a message as it was before it was compressed, too.
+  maxPayload: MAX_MESSAGE_BYTES,
+  // The replies are short. Without a memory of the earlier ones, they go out as they are, and an
+  // open socket costs no compressor.
+  perMessageDeflate: { serverNoContextTakeover: true },
+} satisfies ServerOptions;
 
 const REASONS: Record<number, string> = {
   400: "Bad Request",
@@ -46,10 +59,7 @@ export interface SocketRoute {
 
 /** The route, with [load] giving the module that stores what arrives. */
 export function socketRoute(load: () => Promise<IngestModule>): SocketRoute {
-  const sockets = new WebSocketServer({
-    noServer: true,
-    maxPayload: MAX_MESSAGE_BYTES,
-  });
+  const sockets = new WebSocketServer({ noServer: true, ...SOCKET_OPTIONS });
   const open = new Set<() => Promise<void>>();
 
   const accept = async (
