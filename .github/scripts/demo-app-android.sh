@@ -54,6 +54,11 @@ if [ -z "${JAVA_HOME:-}" ] && [ -d "$studio" ]; then export JAVA_HOME=$studio; f
 # has.
 properties=("-PCOLLECTOR_URL=$COLLECTOR" -PMAPS_API_KEY=)
 
+# How much memory Gradle and the Kotlin compiler may take, each. Flutter's app sets 8 GB, more than
+# a CI runner has for both. React Native's two set 2 GB, and 512 MB for Java's classes: Expo's build
+# has run out of either one, and out of the second it hangs.
+export GRADLE_OPTS="-Dorg.gradle.jvmargs='-Xmx4G -XX:MaxMetaspaceSize=2G'"
+
 build_native() {
   (cd "$APP_DIR" && ./gradlew --no-daemon --quiet :app:assembleRelease "${properties[@]}")
   BUILT=$APP_DIR/app/build/outputs/apk/release/app-release.apk
@@ -65,10 +70,7 @@ build_flutter() {
   (
     cd "$APP_DIR"
     "${flutter[@]}" pub get --enforce-lockfile
-    # The app's own settings let Gradle take 8 GB and the Kotlin compiler as much again, more than
-    # a CI runner has.
-    GRADLE_OPTS="-Dorg.gradle.jvmargs='-Xmx4G -XX:MaxMetaspaceSize=1G'" \
-      "${flutter[@]}" build apk --release \
+    "${flutter[@]}" build apk --release \
       --target-platform "$flutter_platform" "--dart-define=COLLECTOR_URL=$COLLECTOR"
   )
   BUILT=$APP_DIR/build/app/outputs/flutter-apk/app-release.apk

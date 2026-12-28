@@ -39,7 +39,8 @@ jobs:
     name: Build ${{ matrix.app }} (${{ matrix.platform }})
     if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ${{ matrix.platform == 'ios' && 'macos-26' || 'ubuntu-24.04' }}
-    timeout-minutes: 90
+    # The slowest build takes about 15 minutes. The wait for a runner does not count.
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
