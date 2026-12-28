@@ -48,21 +48,22 @@ A `MetaValue` is a string, a number or a boolean, and is written as a literal: `
 UploadOptions(serverUrl: "https://replay.example.com/recordings/{recordingId}/events/ws", publicApiKey: "public_key_...")
 ```
 
-| Option                  | Type                               | Default           | What it is                                                                                                                                     |
-| ----------------------- | ---------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `serverUrl`             | `String`                           | required          | Where events are sent: an `http`, `https`, `ws` or `wss` URL. `{recordingId}` is replaced by the ID                                            |
-| `publicApiKey`          | `String`                           | required          | The backend's public, write-only key, sent with every request                                                                                  |
-| `meta`                  | `[String: MetaValue]`              | `[:]`             | Added to the recording's metadata when it starts                                                                                               |
-| `sessionTimeout`        | `Int`                              | `1800000`, 30 min | Milliseconds in the background after which the app's return starts a new recording                                                             |
-| `maxQueueBytes`         | `Int`                              | `10_000_000`      | The most the queue of unsent events holds, in bytes of JSON                                                                                    |
-| `sendInterval`          | `Int`                              | `5_000`           | Milliseconds an event waits before it is sent by POST, while the WebSocket is not open. At least 1000                                          |
-| `maxRetryInterval`      | `Int`                              | `60_000`          | The wait doubles after each request that failed, up to this many milliseconds. At least 1000                                                   |
-| `requestTimeout`        | `Int`                              | `30_000`          | A request with no answer after this many milliseconds has failed, and is sent again. At least 1000                                             |
-| `maxRequestBytes`       | `Int`                              | `65_000`          | The most bytes of events in one request. A larger event has a request of its own                                                               |
-| `maxSocketMessageBytes` | `Int`                              | `1_000_000`       | An event with more bytes than this is sent by POST, also while the WebSocket is open. Set it to what your server or proxy takes in one message |
-| `allowedRedirects`      | `AllowedRedirects`                 | `.any`            | Which redirects are followed: `.any`, `.sameHost` (same scheme, host and port) or `.none`                                                      |
-| `record`                | `RecordOptions`                    | `RecordOptions()` | The recorder's options. Its `errorHandler` also gets the uploader's errors                                                                     |
-| `emit`                  | `((Event, Bool, Int64?) -> Void)?` | `nil`             | Also gets every event, with its place in the recording. A `recording-meta` event has none                                                      |
+| Option                  | Type                               | Default           | What it is                                                                                                                                                 |
+| ----------------------- | ---------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `serverUrl`             | `String`                           | required          | Where events are sent: an `http`, `https`, `ws` or `wss` URL. `{recordingId}` is replaced by the ID                                                        |
+| `publicApiKey`          | `String`                           | required          | The backend's public, write-only key, sent with every request                                                                                              |
+| `meta`                  | `[String: MetaValue]`              | `[:]`             | Added to the recording's metadata when it starts                                                                                                           |
+| `sessionTimeout`        | `Int`                              | `1800000`, 30 min | Milliseconds in the background after which the app's return starts a new recording                                                                         |
+| `maxQueueBytes`         | `Int`                              | `10_000_000`      | The most the queue of unsent events holds, in bytes of JSON                                                                                                |
+| `sendInterval`          | `Int`                              | `5_000`           | Milliseconds an event waits before it is sent by POST, while the WebSocket is not open. At least 1000                                                      |
+| `maxRetryInterval`      | `Int`                              | `60_000`          | The wait doubles after each request that failed, up to this many milliseconds. At least 1000                                                               |
+| `requestTimeout`        | `Int`                              | `30_000`          | A request with no answer after this many milliseconds has failed, and is sent again. At least 1000                                                         |
+| `maxRequestBytes`       | `Int`                              | `65_000`          | The most bytes of events in one request. A larger event has a request of its own                                                                           |
+| `maxSocketMessageBytes` | `Int`                              | `1_000_000`       | An event with more bytes than this is sent by POST, also while the WebSocket is open. Set it to what your server or proxy takes in one message             |
+| `compressRequests`      | `Bool`                             | `false`           | Compresses the requests sent by POST with gzip, from 1,024 bytes on. Turn it on when your server reads `Content-Encoding: gzip`. Comes in the next release |
+| `allowedRedirects`      | `AllowedRedirects`                 | `.any`            | Which redirects are followed: `.any`, `.sameHost` (same scheme, host and port) or `.none`                                                                  |
+| `record`                | `RecordOptions`                    | `RecordOptions()` | The recorder's options. Its `errorHandler` also gets the uploader's errors                                                                                 |
+| `emit`                  | `((Event, Bool, Int64?) -> Void)?` | `nil`             | Also gets every event, with its place in the recording. A `recording-meta` event has none                                                                  |
 
 The recorder's `includePii` also decides what the uploader puts in the recording's metadata.
 
@@ -331,17 +332,17 @@ public struct RecordedWebView: UIViewRepresentable {
 
 `errorHandler` gets the recorder's `RRMobileError` and the uploader's `RRMobileUploadError`. Without one, the uploader writes its errors to the unified log.
 
-| Error                                 | When                                                                                |
-| ------------------------------------- | ----------------------------------------------------------------------------------- |
-| `RRMobileError.notOnMainThread`       | `record` is called off the main thread. Nothing is started                          |
-| `RRMobileError.alreadyRecording`      | `record` is called while a recording is active. No second one is started            |
-| `RRMobileError.invalidOption`         | An option has a value it cannot have. Its default is used                           |
-| `RRMobileError.readFailed`            | The UI could not be read this time. The recorder tries again                        |
-| `RRMobileError.unreadableSystem`      | This release of iOS keeps its UI in a form the SDK cannot read. The recording stops |
-| `RRMobileError.reservedPluginName`    | A plugin's name starts with `rrmobile/`. The plugin is left out                     |
-| `RRMobileError.webView`               | A web view cannot be recorded as asked, or a recorded page reported a failure       |
-| `RRMobileUploadError.notOnMainThread` | `start` is called off the main thread. Nothing is started                           |
-| `RRMobileUploadError.invalidOption`   | An option has a value it cannot have. Nothing is started                            |
-| `RRMobileUploadError.queueFull`       | The queue of unsent events is full. Events are dropped until it has been sent       |
+| Error                                 | When                                                                                                                                                                                                  |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `RRMobileError.notOnMainThread`       | `record` is called off the main thread. Nothing is started                                                                                                                                            |
+| `RRMobileError.alreadyRecording`      | `record` is called while a recording is active. No second one is started                                                                                                                              |
+| `RRMobileError.invalidOption`         | An option has a value it cannot have. Its default is used                                                                                                                                             |
+| `RRMobileError.readFailed`            | The UI could not be read this time. The recorder tries again                                                                                                                                          |
+| `RRMobileError.unreadableSystem`      | This release of iOS keeps its UI in a form the SDK cannot read. The recording stops                                                                                                                   |
+| `RRMobileError.reservedPluginName`    | A plugin's name starts with `rrmobile/`. The plugin is left out                                                                                                                                       |
+| `RRMobileError.webView`               | A web view cannot be recorded as asked, or a recorded page reported a failure                                                                                                                         |
+| `RRMobileUploadError.notOnMainThread` | `start` is called off the main thread. Nothing is started                                                                                                                                             |
+| `RRMobileUploadError.invalidOption`   | An option has a value it cannot have. A number gets its default, and with any other option nothing is started. In the next release also when your server answers a compressed request with 400 or 415 |
+| `RRMobileUploadError.queueFull`       | The queue of unsent events is full. Events are dropped until it has been sent                                                                                                                         |
 
 Each error's `description` says what happened. A send that fails is not reported: the uploader sends the events again.

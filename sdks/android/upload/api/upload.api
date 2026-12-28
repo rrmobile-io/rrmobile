@@ -29,6 +29,7 @@ public final class io/rrmobile/android/upload/UploadOptions {
 	public static final fun from (Ljava/lang/String;Lio/rrmobile/android/upload/UploadOptions;)Lio/rrmobile/android/upload/UploadOptions;
 	public static final fun from (Ljava/util/Map;Lio/rrmobile/android/upload/UploadOptions;)Lio/rrmobile/android/upload/UploadOptions;
 	public final fun getAllowedRedirects ()Lio/rrmobile/android/upload/AllowedRedirects;
+	public final fun getCompressRequests ()Z
 	public final fun getEmit ()Lkotlin/jvm/functions/Function3;
 	public final fun getMaxQueueBytes ()J
 	public final fun getMaxRequestBytes ()J
@@ -48,6 +49,7 @@ public final class io/rrmobile/android/upload/UploadOptions$Builder {
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
 	public final fun build ()Lio/rrmobile/android/upload/UploadOptions;
 	public final fun getAllowedRedirects ()Lio/rrmobile/android/upload/AllowedRedirects;
+	public final fun getCompressRequests ()Z
 	public final fun getEmit ()Lkotlin/jvm/functions/Function3;
 	public final fun getMaxQueueBytes ()J
 	public final fun getMaxRequestBytes ()J
@@ -59,6 +61,7 @@ public final class io/rrmobile/android/upload/UploadOptions$Builder {
 	public final fun getSendInterval ()J
 	public final fun getSessionTimeout ()J
 	public final fun setAllowedRedirects (Lio/rrmobile/android/upload/AllowedRedirects;)V
+	public final fun setCompressRequests (Z)V
 	public final fun setEmit (Lkotlin/jvm/functions/Function3;)V
 	public final fun setMaxQueueBytes (J)V
 	public final fun setMaxRequestBytes (J)V

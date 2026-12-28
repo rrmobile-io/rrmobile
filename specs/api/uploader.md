@@ -67,10 +67,11 @@ The model is `@rrweb/browser-client` at the rrweb release that [rrweb parity](/a
 | `requestTimeout`        | number of milliseconds                   | `30000`    | A request with no answer by then has failed                                                                  |
 | `maxRequestBytes`       | number of bytes                          | `65000`    | The most one request carries, but for a single event that is larger                                          |
 | `maxSocketMessageBytes` | number of bytes                          | `1000000`  | An event larger than this is sent by POST, also while the [WebSocket](#websocket) is open                    |
+| `compressRequests`      | boolean                                  | `false`    | Compresses the requests sent by [POST](#post) with gzip. See [Compressed requests](#compressed-requests)     |
 | `allowedRedirects`      | `any`, `sameHost` or `none`              | `any`      | Which redirects the uploader follows. See [Redirects and cookies](#redirects-and-cookies)                    |
 
 1. `emit` is optional here, because the uploader supplies the recorder's `emit` itself.
-2. `allowedRedirects` and every option above that is a number are rrmobile's own.
+2. `allowedRedirects`, `compressRequests` and every option above that is a number are rrmobile's own.
 3. Every other record option is passed to the recorder unchanged. Uploader errors go to the record option `errorHandler`.
 4. A number below its least is reported to `errorHandler`, and its default is used. The uploader starts all the same. The least is 0 for `sessionTimeout`, 1,000 for `sendInterval`, `maxRetryInterval` and `requestTimeout`, and 1 for the options that are a number of bytes.
 5. A `maxRetryInterval` below `sendInterval` counts as `sendInterval`.
@@ -186,6 +187,19 @@ Authorization: Bearer <publicApiKey>
 3. Any `2xx` answer means the events were accepted. Anything else, an error or no answer within `requestTimeout` means they were not: they go back to the front of the queue and the wait before the next look doubles, up to `maxRetryInterval`. A request that succeeds sets the wait back to `sendInterval`.
 4. The defaults, 5 seconds, 60 seconds, 30 seconds and 65,000 bytes, are rrweb's numbers. A backend sees the same requests from an app that leaves them as from a web page.
 
+### Compressed requests
+
+A client cannot ask whether a backend reads a compressed request, so the app says it, with `compressRequests`.
+
+1. With `compressRequests: true`, the uploader MUST send a request whose body has 1,024 bytes or more with its body compressed with gzip and with the header `Content-Encoding: gzip`. The other headers stay as they are. A shorter body is sent as it is, so a backend has to take both.
+2. `maxRequestBytes`, `maxSocketMessageBytes` and `maxQueueBytes` count the events before they are compressed.
+3. When the backend answers a compressed request with 400 or 415, the uploader MUST send the same events again at once, uncompressed, also after `stop`. It compresses nothing more until the next `start`, and reports this to `errorHandler` once. A backend that cannot read gzip then costs one request, and not the recording.
+4. Any other answer, and no answer, is treated as for a request that is not compressed.
+5. A redirect that keeps the body keeps the header with it.
+6. The option changes nothing about the [WebSocket](#websocket).
+7. It has no effect on the web. A page may send the header to another site only when that site allows it, and a request that is refused for this looks like one with no network, so rule 3 could not help.
+8. The uploader MUST NOT compress on the thread that runs the UI.
+
 ### Redirects and cookies
 
 1. `allowedRedirects` says what the uploader does when the backend answers a request, or the opening of the WebSocket, with a redirect. With `any`, the default, it follows the redirect, as rrweb's client does in a browser.
@@ -242,6 +256,7 @@ A queue on disk would close the first and the third. It is planned and not speci
 | The visitor ID is a cookie that lasts a year               | A value in the app's private storage                                                         |
 | No limit on the queue                                      | `maxQueueBytes`                                                                              |
 | The waits and the size of a request are fixed              | The same by default, and [options](#options) of the uploader                                 |
+| Compresses no request                                      | `compressRequests`, off by default                                                           |
 | An event of over 1,000,000 characters is sent by POST once | `maxSocketMessageBytes`, in bytes, and the event is sent again when its POST fails           |
 | A POST that takes over 30 seconds is left running          | It is cancelled after `requestTimeout`, 30 seconds by default, and its events are sent again |
 | `emit` may be the name of a global function                | A function only                                                                              |
@@ -250,5 +265,4 @@ A queue on disk would close the first and the third. It is planned and not speci
 ## Not in this version
 
 - A queue on disk, so that events survive the end of the process and a long time without a network.
-- Compression of the requests sent by [POST](#post).
 - An option to send only on an unmetered network.

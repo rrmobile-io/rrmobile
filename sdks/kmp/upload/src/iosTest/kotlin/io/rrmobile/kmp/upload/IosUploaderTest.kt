@@ -26,6 +26,7 @@ class IosUploaderTest {
                     requestTimeout = 5000
                     maxRequestBytes = 6000
                     maxSocketMessageBytes = 7000
+                    compressRequests = true
                     record = RecordOptions { maskAllInputs = false }
                     allowedRedirects = AllowedRedirects.SAME_HOST
                     domain = "not handed over"
@@ -41,6 +42,7 @@ class IosUploaderTest {
         assertEquals(5000L, map["requestTimeout"])
         assertEquals(6000L, map["maxRequestBytes"])
         assertEquals(7000L, map["maxSocketMessageBytes"])
+        assertEquals(true, map["compressRequests"])
         assertEquals("sameHost", map["allowedRedirects"])
         assertEquals(false, assertIs<Map<*, *>>(map["record"])["maskAllInputs"])
         assertTrue("domain" !in map)

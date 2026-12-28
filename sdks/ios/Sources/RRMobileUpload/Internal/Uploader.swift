@@ -34,6 +34,7 @@ final class Uploader: @unchecked Sendable {
     let language: String?
     let personal: [String: JSONValue]
     let beginBackgroundWork: () -> (() -> Void)
+    let compression: Compression
     var transport: Transport!
     var recordingMeta: Event!
     var stopRecorder: (() -> Void)?
@@ -43,12 +44,13 @@ final class Uploader: @unchecked Sendable {
     var ready = false
     var backgroundedAt: Int64?
 
-    init(options: UploadOptions, platform: Platform) {
+    init(options: UploadOptions, platform: Platform, compression: Compression) {
       self.options = options
       appId = platform.appId
       language = platform.language()
       personal = options.record.includePii ? platform.personal() : [:]
       beginBackgroundWork = platform.beginBackgroundWork
+      self.compression = compression
     }
   }
 
@@ -104,7 +106,10 @@ final class Uploader: @unchecked Sendable {
     let (options, invalid) = Uploader.valid(given)
     for problem in invalid { report(RRMobileUploadError.invalidOption(problem), to: options) }
     stop(resetRecordingId: false, keepWaiting: true)
-    let run = Run(options: options, platform: platform)
+    let compression = Compression(wanted: options.compressRequests) { [weak self] problem in
+      self?.report(RRMobileUploadError.invalidOption(problem), to: options)
+    }
+    let run = Run(options: options, platform: platform, compression: compression)
     network.allow(options.allowedRedirects)
     lock.lock()
     stopped = false
@@ -267,7 +272,7 @@ final class Uploader: @unchecked Sendable {
     }
     let recorder = recorder
     run.transport = Transport(
-      network: network, addresses: addresses, options: options,
+      network: network, addresses: addresses, options: options, compression: run.compression,
       timing: timing, scheduler: scheduler, log: log,
       onLoss: { [weak self] in
         self?.report(

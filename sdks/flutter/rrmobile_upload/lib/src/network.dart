@@ -9,11 +9,15 @@ import 'transport_io.dart'
 ///
 /// No method throws, and no callback is called before the method that set it up has returned.
 abstract interface class Network {
-  /// Sends [body] as ndjson to [address], with `Authorization: Bearer <publicApiKey>` for the
+  /// Whether [post] can compress what it sends. It cannot on the web.
+  bool get canCompress;
+
+  /// Sends [body] as ndjson, with gzip when [compressed], to [address], with `Authorization: Bearer <publicApiKey>` for the
   /// scheme, host and port of [address] only. Follows redirects as [redirects] says.
   PendingPost post(
     Uri address, {
     required String body,
+    required bool compressed,
     required String publicApiKey,
     required AllowedRedirects redirects,
   });

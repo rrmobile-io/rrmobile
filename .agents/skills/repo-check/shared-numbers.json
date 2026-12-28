@@ -112,6 +112,12 @@
       "android": [{ "file": "upload", "text": "MOST" }],
       "flutter": ["mostRedirects"],
       "kmp": ["MOST_REDIRECTS"]
+    },
+    "Shortest body that is compressed": {
+      "android": ["LEAST_BYTES"],
+      "ios": ["leastBytes"],
+      "flutter": ["leastBytes"],
+      "kmp": ["LEAST_BYTES"]
     }
   },
   "defaults": {

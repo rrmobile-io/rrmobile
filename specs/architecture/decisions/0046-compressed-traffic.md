@@ -1,7 +1,7 @@
 ---
 title: "0046: The uploader's traffic is compressed when the backend takes it"
 description: WebSocket messages are compressed when the backend agrees to it, which the SDKs already offer. A new option, off by default, compresses the requests sent by POST with gzip.
-status: draft
+status: accepted
 date: 2026-12-28
 ---
 
@@ -43,14 +43,14 @@ One new option of the uploader:
 
 1. With `true`, a request whose body has 1,024 bytes or more is sent with its body compressed and the header `Content-Encoding: gzip`. The other headers stay as they are. A shorter body is sent as it is, so a backend has to take both.
 2. `maxRequestBytes`, `maxSocketMessageBytes` and `maxQueueBytes` count the events before they are compressed. They mean the same with the option and without it.
-3. When the backend answers a compressed request with 400 or 415, the uploader sends the same events again at once, uncompressed, and compresses nothing more until the next `start`. It reports this to `errorHandler` once. A backend that cannot read gzip then costs one request, and not the recording.
+3. When the backend answers a compressed request with 400 or 415, the uploader sends the same events again at once, uncompressed, also after `stop`, and compresses nothing more until the next `start`. It reports this to `errorHandler` once. A backend that cannot read gzip then costs one request, and not the recording.
 4. Every other answer, and no answer, is treated as for an uncompressed request.
 5. A redirect that keeps the body keeps the header with it.
 6. The option changes nothing about the WebSocket.
 7. `UploadOptions.from` reads it, as `compressRequests`.
 8. It has no effect on the web, in the Flutter and Kotlin Multiplatform SDKs. A page may send the header to another site only when that site allows it, and a request that is refused for this looks like one with no network, so rule 3 could not help.
-9. The work is done on the uploader's own thread, never on the one that runs the UI.
-10. The collector reads a body with `Content-Encoding: gzip`. Its limit for a request counts the body after it is unpacked, and it stops unpacking there. It answers any other encoding with 415.
+9. The work is never done on the thread that runs the UI.
+10. The collector reads a body with `Content-Encoding: gzip`. Its limit for a request counts the body after it is unpacked, and it stops unpacking there. It answers any other encoding with 415, and a body that is not gzip with 400.
 
 ## Turned down
 
@@ -63,4 +63,4 @@ One new option of the uploader:
 - With the WebSocket, an app sends about an eighth of what it sent, as soon as its backend takes the offer. It needs no new version of the SDK.
 - `compressRequests` helps only where events go by POST: where a network lets no WebSocket through, with a backend that has none, and with an event over `maxSocketMessageBytes`. None of the 233,000 events measured was that large.
 - The 1,024 bytes of rule 1 join the [shared numbers](/architecture/shared-numbers).
-- The names and rules above go to [Uploader](/api/uploader) and [rrweb parity](/api/rrweb-parity) in the change that builds them.
+- The names and rules above are in [Uploader](/api/uploader#compressed-requests).

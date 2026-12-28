@@ -6,7 +6,7 @@ import io.ktor.server.application.install
 import io.ktor.server.cio.CIO
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.request.httpMethod
-import io.ktor.server.request.receiveText
+import io.ktor.server.request.receive
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import io.ktor.server.routing.get
@@ -31,6 +31,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.zip.GZIPInputStream
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -48,6 +49,9 @@ class NetworkTest {
         val authorization: String?,
         val cookie: String?,
         val body: String,
+        val encoding: String?,
+        /** How many bytes the body had on its way. */
+        val sent: Int,
     )
 
     private val requests = CopyOnWriteArrayList<Request>()
@@ -67,6 +71,9 @@ class NetworkTest {
             routing {
                 suspend fun io.ktor.server.routing.RoutingContext.note() {
                     val headers = call.request.headers
+                    val encoding = headers[HttpHeaders.ContentEncoding]
+                    val sent = call.receive<ByteArray>()
+                    val body = if (encoding == "gzip") GZIPInputStream(sent.inputStream()).readBytes() else sent
                     requests +=
                         Request(
                             call.request.httpMethod.value,
@@ -74,7 +81,9 @@ class NetworkTest {
                             headers[HttpHeaders.ContentType],
                             headers[HttpHeaders.Authorization],
                             headers[HttpHeaders.Cookie],
-                            call.receiveText(),
+                            body.decodeToString(),
+                            encoding,
+                            sent.size,
                         )
                 }
                 post("/recordings/{id}/events") {
@@ -199,6 +208,22 @@ class NetworkTest {
             // A backend that redirects in a circle is given up on.
             assertEquals(307, network().post("http://127.0.0.1:$port/loop/abc/events", "key", "{}").status)
             assertEquals(21, requests.size)
+        }
+
+    @Test
+    fun aCompressedPostSaysSoAndHoldsTheSameEvents() =
+        runBlocking {
+            val body = List(20_000) { """{"a":"ü and words"}""" }.joinToString("\n")
+            // The header goes with the events, also through a redirect, and not with the GET of a 302.
+            assertEquals(204, network().post("http://127.0.0.1:$port/same/abc/events", "key", body, compressed = true).status)
+            assertEquals(200, network().post("http://127.0.0.1:$port/found/abc/events", "key", body, compressed = true).status)
+            assertEquals(listOf("gzip", "gzip", "gzip", null), requests.map { it.encoding })
+            for (request in requests.take(3)) {
+                assertEquals(body, request.body)
+                assertTrue(request.sent < 10_000, "${request.sent}")
+                assertEquals("application/x-ndjson", request.contentType)
+            }
+            assertEquals("", requests.last().body)
         }
 
     @Test

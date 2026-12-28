@@ -37,6 +37,7 @@ UploadOptions _read(SettingsReader settings, UploadOptions base) {
     requestTimeout: settings.integer('requestTimeout'),
     maxRequestBytes: settings.integer('maxRequestBytes'),
     maxSocketMessageBytes: settings.integer('maxSocketMessageBytes'),
+    compressRequests: settings.boolean('compressRequests'),
     allowedRedirects: settings.word(
       'allowedRedirects',
       <String, AllowedRedirects>{

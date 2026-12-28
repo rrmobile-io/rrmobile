@@ -31,6 +31,7 @@ internal object Options {
             requestTimeout = (map["requestTimeout"] as? Number)?.toLong() ?: standard.requestTimeout
             maxRequestBytes = (map["maxRequestBytes"] as? Number)?.toLong() ?: standard.maxRequestBytes
             maxSocketMessageBytes = (map["maxSocketMessageBytes"] as? Number)?.toLong() ?: standard.maxSocketMessageBytes
+            compressRequests = map["compressRequests"] == true
             this.record = record
             allowedRedirects =
                 when (map["allowedRedirects"]) {

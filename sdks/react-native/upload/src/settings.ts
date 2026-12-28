@@ -27,6 +27,7 @@ export function uploadSettings<T extends UploadOptionsInput>(
     requestTimeout: settings.number("requestTimeout"),
     maxRequestBytes: settings.number("maxRequestBytes"),
     maxSocketMessageBytes: settings.number("maxSocketMessageBytes"),
+    compressRequests: settings.boolean("compressRequests"),
     allowedRedirects: settings.word("allowedRedirects", [
       "any",
       "sameHost",

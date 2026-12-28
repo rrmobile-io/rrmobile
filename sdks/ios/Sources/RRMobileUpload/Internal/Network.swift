@@ -23,10 +23,11 @@ protocol Network: AnyObject {
   /// Which redirects are followed from now on.
   func allow(_ redirects: AllowedRedirects)
   func openSocket(_ url: URL, events: SocketEvents) -> Socket
-  /// Sends `body` as NDJSON. The completion gets the HTTP status, or the error. It is called on a
-  /// thread of the network's own, never from inside this call.
+  /// Sends `body` as NDJSON, which is `compressed` with gzip or not. The completion gets the HTTP
+  /// status, or the error. It is called on a thread of the network's own, never from inside this
+  /// call.
   func post(
-    _ url: URL, publicApiKey: String, body: Data, timeout: TimeInterval,
+    _ url: URL, publicApiKey: String, body: Data, compressed: Bool, timeout: TimeInterval,
     completion: @escaping (Result<Int, Error>) -> Void)
 }
 
@@ -118,13 +119,14 @@ final class URLSessionNetwork: NSObject, Network, URLSessionWebSocketDelegate, @
   }
 
   func post(
-    _ url: URL, publicApiKey: String, body: Data, timeout: TimeInterval,
+    _ url: URL, publicApiKey: String, body: Data, compressed: Bool, timeout: TimeInterval,
     completion: @escaping (Result<Int, Error>) -> Void
   ) {
     var request = URLRequest(url: url, timeoutInterval: timeout)
     request.httpMethod = "POST"
     request.setValue("application/x-ndjson", forHTTPHeaderField: "Content-Type")
     request.setValue("Bearer \(publicApiKey)", forHTTPHeaderField: "Authorization")
+    if compressed { request.setValue("gzip", forHTTPHeaderField: "Content-Encoding") }
     request.httpBody = body
     let task = session.dataTask(with: request) { _, response, error in
       if let error {

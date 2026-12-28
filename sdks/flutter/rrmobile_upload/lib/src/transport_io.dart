@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -31,9 +32,13 @@ class IoNetwork implements Network {
   HttpClient get _client => _given ?? (_made ??= HttpClient());
 
   @override
+  bool get canCompress => true;
+
+  @override
   PendingPost post(
     Uri address, {
     required String body,
+    required bool compressed,
     required String publicApiKey,
     required AllowedRedirects redirects,
   }) {
@@ -41,7 +46,8 @@ class IoNetwork implements Network {
     pending.status = _send(
       pending,
       address,
-      utf8.encode(body),
+      body,
+      compressed,
       publicApiKey,
       redirects,
     );
@@ -51,10 +57,12 @@ class IoNetwork implements Network {
   Future<int> _send(
     _IoPost pending,
     Uri address,
-    Uint8List body,
+    String text,
+    bool compressed,
     String publicApiKey,
     AllowedRedirects redirects,
   ) async {
+    final List<int> body = compressed ? await _packed(text) : utf8.encode(text);
     Uri target = address;
     String method = 'POST';
     for (int followed = 0; ; followed++) {
@@ -77,6 +85,9 @@ class IoNetwork implements Network {
           HttpHeaders.contentTypeHeader,
           'application/x-ndjson',
         );
+        if (compressed) {
+          request.headers.set(HttpHeaders.contentEncodingHeader, 'gzip');
+        }
         request.contentLength = body.length;
         request.add(body);
       }
@@ -96,6 +107,10 @@ class IoNetwork implements Network {
       target = next;
     }
   }
+
+  /// [text] with gzip, made in an isolate of its own: this one draws the app.
+  static Future<List<int>> _packed(String text) =>
+      Isolate.run(() => gzip.encode(utf8.encode(text)));
 
   @override
   SocketHandle connect(

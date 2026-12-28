@@ -398,6 +398,7 @@ No report may hold a value, so a test fails when one has the word `secret`, whic
         "requestTimeout": 15000,
         "maxRequestBytes": 32000,
         "maxSocketMessageBytes": 500000,
+        "compressRequests": true,
         "allowedRedirects": "sameHost",
         "record": { "includePii": true, "sampling": { "scroll": 250 } }
       },
@@ -410,6 +411,7 @@ No report may hold a value, so a test fails when one has the word `secret`, whic
         "requestTimeout": 15000,
         "maxRequestBytes": 32000,
         "maxSocketMessageBytes": 500000,
+        "compressRequests": true,
         "allowedRedirects": "sameHost",
         "record": { "includePii": true, "sampling": { "scroll": 250 } }
       },

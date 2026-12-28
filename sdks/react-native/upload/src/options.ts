@@ -22,6 +22,7 @@ export type NativeUploadOptions = {
   requestTimeout?: number;
   maxRequestBytes?: number;
   maxSocketMessageBytes?: number;
+  compressRequests?: boolean;
   allowedRedirects?: "any" | "sameHost" | "none";
   record: NativeRecordOptions;
 };
@@ -75,6 +76,7 @@ export type UploadOptionsInput = {
   requestTimeout?: number;
   maxRequestBytes?: number;
   maxSocketMessageBytes?: number;
+  compressRequests?: boolean;
   allowedRedirects?: "any" | "sameHost" | "none";
   record?: RecordOptionsWithoutEmit;
 };
@@ -109,6 +111,12 @@ export function nativeUploadOptions(
     if (typeof value === "number" && Number.isFinite(value)) out[key] = value;
     else report(`The option ${key} must be a number; its default is used.`);
   }
+  if (typeof options.compressRequests === "boolean")
+    out.compressRequests = options.compressRequests;
+  else if (options.compressRequests !== undefined)
+    report(
+      "The option compressRequests must be true or false; its default is used.",
+    );
   if (options.allowedRedirects !== undefined) {
     const value = options.allowedRedirects;
     if (value === "any" || value === "sameHost" || value === "none")

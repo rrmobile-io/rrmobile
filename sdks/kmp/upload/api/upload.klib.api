@@ -29,6 +29,8 @@ final class io.rrmobile.kmp.upload/UploadOptions { // io.rrmobile.kmp.upload/Upl
 
     final var allowedRedirects // io.rrmobile.kmp.upload/UploadOptions.allowedRedirects|{}allowedRedirects[0]
         final fun <get-allowedRedirects>(): io.rrmobile.kmp.upload/AllowedRedirects // io.rrmobile.kmp.upload/UploadOptions.allowedRedirects.<get-allowedRedirects>|<get-allowedRedirects>(){}[0]
+    final var compressRequests // io.rrmobile.kmp.upload/UploadOptions.compressRequests|{}compressRequests[0]
+        final fun <get-compressRequests>(): kotlin/Boolean // io.rrmobile.kmp.upload/UploadOptions.compressRequests.<get-compressRequests>|<get-compressRequests>(){}[0]
     final var domain // io.rrmobile.kmp.upload/UploadOptions.domain|{}domain[0]
         final fun <get-domain>(): kotlin/String? // io.rrmobile.kmp.upload/UploadOptions.domain.<get-domain>|<get-domain>(){}[0]
     final var emit // io.rrmobile.kmp.upload/UploadOptions.emit|{}emit[0]
@@ -60,6 +62,9 @@ final class io.rrmobile.kmp.upload/UploadOptions { // io.rrmobile.kmp.upload/Upl
         final var allowedRedirects // io.rrmobile.kmp.upload/UploadOptions.Builder.allowedRedirects|{}allowedRedirects[0]
             final fun <get-allowedRedirects>(): io.rrmobile.kmp.upload/AllowedRedirects // io.rrmobile.kmp.upload/UploadOptions.Builder.allowedRedirects.<get-allowedRedirects>|<get-allowedRedirects>(){}[0]
             final fun <set-allowedRedirects>(io.rrmobile.kmp.upload/AllowedRedirects) // io.rrmobile.kmp.upload/UploadOptions.Builder.allowedRedirects.<set-allowedRedirects>|<set-allowedRedirects>(io.rrmobile.kmp.upload.AllowedRedirects){}[0]
+        final var compressRequests // io.rrmobile.kmp.upload/UploadOptions.Builder.compressRequests|{}compressRequests[0]
+            final fun <get-compressRequests>(): kotlin/Boolean // io.rrmobile.kmp.upload/UploadOptions.Builder.compressRequests.<get-compressRequests>|<get-compressRequests>(){}[0]
+            final fun <set-compressRequests>(kotlin/Boolean) // io.rrmobile.kmp.upload/UploadOptions.Builder.compressRequests.<set-compressRequests>|<set-compressRequests>(kotlin.Boolean){}[0]
         final var domain // io.rrmobile.kmp.upload/UploadOptions.Builder.domain|{}domain[0]
             final fun <get-domain>(): kotlin/String? // io.rrmobile.kmp.upload/UploadOptions.Builder.domain.<get-domain>|<get-domain>(){}[0]
             final fun <set-domain>(kotlin/String?) // io.rrmobile.kmp.upload/UploadOptions.Builder.domain.<set-domain>|<set-domain>(kotlin.String?){}[0]

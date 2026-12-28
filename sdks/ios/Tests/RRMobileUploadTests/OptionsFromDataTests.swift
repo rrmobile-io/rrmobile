@@ -43,6 +43,7 @@ final class OptionsFromDataTests: XCTestCase {
       "requestTimeout": options.requestTimeout,
       "maxRequestBytes": options.maxRequestBytes,
       "maxSocketMessageBytes": options.maxSocketMessageBytes,
+      "compressRequests": options.compressRequests,
       "allowedRedirects": redirects,
       "record": [
         "maskAllInputs": options.record.maskAllInputs,

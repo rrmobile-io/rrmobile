@@ -5,7 +5,7 @@ import XCTest
 
 /// An uploader with a made-up recorder, network and clock behind it.
 @MainActor
-private final class Rig {
+final class Rig {
   let recorder = FakeRecorder()
   let network = FakeNetwork()
   let scheduler = ManualScheduler()

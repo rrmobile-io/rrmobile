@@ -36,6 +36,7 @@ internal object UploadSettings {
                 settings.long("requestTimeout")?.let { requestTimeout = it }
                 settings.long("maxRequestBytes")?.let { maxRequestBytes = it }
                 settings.long("maxSocketMessageBytes")?.let { maxSocketMessageBytes = it }
+                settings.boolean("compressRequests")?.let { compressRequests = it }
                 settings.word("allowedRedirects", redirects)?.let { allowedRedirects = it }
                 settings.inner("record")?.let { record = RecordSettings.apply(it, base.record) }
             }

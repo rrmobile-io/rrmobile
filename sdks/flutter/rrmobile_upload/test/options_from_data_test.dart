@@ -34,6 +34,7 @@ Map<String, Object?> _describe(UploadOptions options) {
     'requestTimeout': options.requestTimeout,
     'maxRequestBytes': options.maxRequestBytes,
     'maxSocketMessageBytes': options.maxSocketMessageBytes,
+    'compressRequests': options.compressRequests,
     'allowedRedirects': options.allowedRedirects.name,
     'record': <String, Object?>{
       'maskAllInputs': options.record.maskAllInputs,

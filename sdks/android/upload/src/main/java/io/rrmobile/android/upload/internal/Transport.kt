@@ -1,12 +1,8 @@
 package io.rrmobile.android.upload.internal
 
 import io.rrmobile.android.upload.UploadOptions
-import okhttp3.Call
-import okhttp3.Callback
-import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
@@ -27,6 +23,7 @@ internal class Transport(
     client: OkHttpClient,
     private val options: UploadOptions,
     private val addresses: Addresses,
+    compression: Compression,
     private val timing: Timing,
     private val timer: ScheduledExecutorService,
     private val log: (message: String, error: Throwable?) -> Unit,
@@ -36,7 +33,7 @@ internal class Transport(
     private val onRoom: () -> Unit,
 ) {
     private val socketClient = socketClient(client, options.allowedRedirects)
-    private val postClient = postClient(client, options.allowedRedirects, options.requestTimeout)
+    private val poster = Poster(client, options, addresses, compression)
 
     private val lock = Any()
     private val queue = ArrayDeque<Outgoing>()
@@ -203,23 +200,7 @@ internal class Transport(
         }
         if (batch.isEmpty()) return
         posting = true
-        post(batch.joinToString("\n") { it.json }).enqueue(
-            object : Callback {
-                override fun onResponse(
-                    call: Call,
-                    response: Response,
-                ) {
-                    val failure =
-                        response.use { if (it.isSuccessful) null else IOException("Bad response from POST: ${it.code} ${it.message}") }
-                    if (failure == null) posted() else failed(batch, failure)
-                }
-
-                override fun onFailure(
-                    call: Call,
-                    e: IOException,
-                ) = failed(batch, e)
-            },
-        )
+        poster.send(batch) { failure -> if (failure == null) posted() else failed(batch, failure) }
     }
 
     private fun posted() {
@@ -258,23 +239,7 @@ internal class Transport(
 
     /** An event too large for the socket: a request of its own, at once. When that fails it waits in the queue. */
     private fun postAlone(item: Outgoing) {
-        post(item.json).enqueue(
-            object : Callback {
-                override fun onResponse(
-                    call: Call,
-                    response: Response,
-                ) {
-                    response.use {
-                        if (!it.isSuccessful) failedAlone(item, IOException("Bad response from POST: ${it.code} ${it.message}"))
-                    }
-                }
-
-                override fun onFailure(
-                    call: Call,
-                    e: IOException,
-                ) = failedAlone(item, e)
-            },
-        )
+        poster.send(listOf(item)) { failure -> if (failure != null) failedAlone(item, failure) }
     }
 
     private fun failedAlone(
@@ -288,16 +253,6 @@ internal class Transport(
             if (look == null && !posting) lookIn(postWait)
         }
     }
-
-    private fun post(body: String): Call =
-        postClient.newCall(
-            Request
-                .Builder()
-                .url(addresses.post)
-                .header("Authorization", "Bearer ${options.publicApiKey}")
-                .post(body.toRequestBody(NDJSON))
-                .build(),
-        )
 
     private val listener =
         object : WebSocketListener() {
@@ -377,6 +332,5 @@ internal class Transport(
 
     private companion object {
         const val NORMAL_CLOSURE = 1000
-        val NDJSON = "application/x-ndjson".toMediaType()
     }
 }

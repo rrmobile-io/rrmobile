@@ -73,6 +73,22 @@ test("every option that is a number is written, and a wrong one is left out", ()
   assert.equal(reports.length, 7);
 });
 
+test("compressRequests is written, and what is not true or false is left out", () => {
+  const reports: string[] = [];
+  const needed = { serverUrl: "https://x", publicApiKey: "k" };
+  const write = (value: unknown) =>
+    nativeUploadOptions(
+      { ...needed, compressRequests: value as boolean },
+      {},
+      (message) => reports.push(message),
+    );
+  assert.equal(write(true)?.compressRequests, true);
+  assert.equal(write(false)?.compressRequests, false);
+  assert.deepEqual(reports, []);
+  assert.deepEqual(write("yes"), { ...needed, record: {} });
+  assert.equal(reports.length, 1);
+});
+
 test("meta keeps strings, finite numbers and booleans (rule 6)", () => {
   const reports: string[] = [];
   assert.deepEqual(

@@ -2,6 +2,12 @@
 
 What changes for an app that uses `@rrmobile/react-native-record` and `@rrmobile/react-native-upload`, which share one version.
 
+## Unreleased
+
+### Added
+
+- `compressRequests` in the uploader's options compresses the requests sent by POST with gzip. It is off by default, so there is nothing to change. Turn it on when your server reads a body with `Content-Encoding: gzip`: it helps where a network or a server allows no WebSocket. A server that answers 400 or 415 gets the same events again uncompressed, and `errorHandler` is told once.
+
 ## 0.3.0
 
 ### Added

@@ -4,6 +4,10 @@ What changes for someone who runs `local-replay`, from npm or as a Docker image.
 
 ## Unreleased
 
+### Added
+
+- A request may come compressed with `Content-Encoding: gzip`, as the uploader's option `compressRequests` sends it. The limit of 32 MB counts it after it is unpacked.
+
 ### Changed
 
 - Your app's recording arrives compressed over the WebSocket, with about an eighth of the data, where the SDK offers it: on Android and iOS, and on the desktop with Kotlin Multiplatform. There is nothing to change in your app.

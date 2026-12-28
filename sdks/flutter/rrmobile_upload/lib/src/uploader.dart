@@ -9,6 +9,7 @@ import 'events.dart';
 import 'network.dart';
 import 'options_problem.dart';
 import 'outgoing.dart';
+import 'poster.dart';
 import 'recorder_port.dart';
 import 'recorder_types.dart';
 import 'recording_metadata.dart';
@@ -18,9 +19,10 @@ import 'upload_options.dart';
 
 /// One `start`, until the `stop` that ends it.
 class _Run {
-  _Run(this.options);
+  _Run(this.options, this.compression);
 
   final UploadOptions options;
+  final Compression compression;
   late Transport transport;
   late RREvent recordingMeta;
   void Function()? stopRecorder;
@@ -95,6 +97,10 @@ class Uploader {
       checkedOptions(
         options,
         leastWait: _timing.leastWait,
+        report: (Object error) => _report(options, error),
+      ),
+      Compression(
+        wanted: options.compressRequests,
         report: (Object error) => _report(options, error),
       ),
     );
@@ -302,6 +308,7 @@ class Uploader {
     run.transport = Transport(
       network: _madeNetwork ??= _network(),
       addresses: addresses,
+      compression: run.compression,
       options: options,
       timing: _timing,
       log: _log,

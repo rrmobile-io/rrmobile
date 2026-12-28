@@ -109,6 +109,7 @@ public final class UploaderFaceImpl: NSObject, UploaderFace {
     if let value = FaceValues.int(map["maxSocketMessageBytes"]) {
       options.maxSocketMessageBytes = value
     }
+    if let value = map["compressRequests"] as? Bool { options.compressRequests = value }
     switch map["allowedRedirects"] as? String {
     case "sameHost": options.allowedRedirects = .sameHost
     case "none": options.allowedRedirects = .none

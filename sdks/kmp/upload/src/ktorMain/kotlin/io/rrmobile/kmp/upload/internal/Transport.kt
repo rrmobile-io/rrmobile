@@ -22,6 +22,7 @@ internal class Transport(
     private val scope: CoroutineScope,
     private val network: Network,
     private val addresses: Addresses,
+    private val compression: Compression,
     private val options: UploadOptions,
     private val timing: Timing,
     private val log: (message: String) -> Unit,
@@ -289,7 +290,7 @@ internal class Transport(
         if (batch.isEmpty()) return
         posting = true
         scope.launch {
-            val failure = post(batch.joinToString("\n") { it.json })
+            val failure = post(batch)
             posting = false
             if (failure == null) {
                 postWait = options.sendInterval
@@ -323,7 +324,7 @@ internal class Transport(
     /** An event too large for the socket: a request of its own, at once. When that fails it waits in the queue. */
     private fun postAlone(item: Outgoing) {
         scope.launch {
-            val failure = post(item.json) ?: return@launch
+            val failure = post(listOf(item)) ?: return@launch
             if (closed) {
                 say("Could not send an oversized event: $failure")
                 return@launch
@@ -334,10 +335,14 @@ internal class Transport(
         }
     }
 
-    /** Null when the backend accepted [body]; otherwise what went wrong. */
-    private suspend fun post(body: String): String? =
+    /** Null when the backend accepted [events]; otherwise what went wrong. */
+    private suspend fun post(events: List<Outgoing>): String? =
         try {
-            val answer = withTimeoutOrNull(options.requestTimeout) { network.post(addresses.post, options.publicApiKey, body) }
+            val body = events.joinToString("\n") { it.json }
+            val compressed = compression.applies(events.sumOf { it.bytes } + events.size - 1)
+            var answer = ask(body, compressed)
+            // A backend that does not read gzip gets the same events again at once.
+            if (compressed && answer != null && compression.refused(answer.status)) answer = ask(body, compressed = false)
             when {
                 answer == null -> "no answer in ${options.requestTimeout} ms"
                 answer.status in 200..299 -> null
@@ -346,6 +351,15 @@ internal class Transport(
         } catch (error: Throwable) {
             currentCoroutineContext().ensureActive()
             describe(error)
+        }
+
+    /** Null when there is no answer in time. */
+    private suspend fun ask(
+        body: String,
+        compressed: Boolean,
+    ): Answer? =
+        withTimeoutOrNull(options.requestTimeout) {
+            network.post(addresses.post, options.publicApiKey, body, compressed)
         }
 
     private fun describe(error: Throwable): String = "${error::class.simpleName}: ${error.message.orEmpty().take(SAID)}"

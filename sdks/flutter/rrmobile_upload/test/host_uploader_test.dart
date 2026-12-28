@@ -37,6 +37,7 @@ void main() {
     requestTimeout: 5000,
     maxRequestBytes: 6000,
     maxSocketMessageBytes: 7000,
+    compressRequests: true,
     record: RecordOptions(
       errorHandler: errors.add,
       maskTextPatterns: <RegExp>[RegExp('order [0-9]+', caseSensitive: false)],
@@ -108,6 +109,7 @@ void main() {
       expect(sent['requestTimeout'], 5000);
       expect(sent['maxRequestBytes'], 6000);
       expect(sent['maxSocketMessageBytes'], 7000);
+      expect(sent['compressRequests'], isTrue);
       expect(record['maxInlineIconLength'], 8000);
       expect(record['maxDrawingLength'], 9000);
       expect(record['appVersion'], '3.2.1');

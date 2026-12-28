@@ -40,6 +40,7 @@ internal class Uploader(
         val options: UploadOptions,
         val platform: Platform,
         var recordingId: String,
+        val compression: Compression,
     ) {
         var transport: Transport? = null
         var addresses: Addresses? = null
@@ -122,7 +123,8 @@ internal class Uploader(
         }
         halt(reset = false, keepWaiting = true, byApp = false)
         val mark = halts.value
-        val run = Run(checkedOptions(options, timing.leastWait) { report(options, it) }, platform, getRecordingId())
+        val compression = Compression(options.compressRequests) { report(options, it) }
+        val run = Run(checkedOptions(options, timing.leastWait) { report(options, it) }, platform, getRecordingId(), compression)
         post(Command.Start(run, now()))
         val stopRecorder =
             try {
@@ -328,6 +330,7 @@ internal class Uploader(
                     scope,
                     network(options.allowedRedirects),
                     addresses,
+                    run.compression,
                     options,
                     timing,
                     log,
