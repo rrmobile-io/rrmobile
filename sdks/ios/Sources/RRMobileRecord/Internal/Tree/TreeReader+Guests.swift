@@ -12,11 +12,12 @@ extension TreeReader {
     if let guest {
       // The places of the guest's touches are measured in its view (rule 23).
       let inWindow = view.convert(CGPoint.zero, to: nil)
-      let window = view.window?.frame.origin ?? keyOrigin
+      let place =
+        view.window.map { WindowPlace.point(inWindow, of: $0) }
+        ?? CGPoint(x: inWindow.x + keyOrigin.x, y: inWindow.y + keyOrigin.y)
       Guests.shared.place(
         guest,
-        origin: CGPoint(
-          x: inWindow.x + window.x - keyOrigin.x, y: inWindow.y + window.y - keyOrigin.y),
+        origin: CGPoint(x: place.x - keyOrigin.x, y: place.y - keyOrigin.y),
         hidden: hidden)
       // The pages of the web views inside it are not recorded while it is hidden.
       Guests.shared.readWebs(guest, hidden: hidden, into: &webViews)

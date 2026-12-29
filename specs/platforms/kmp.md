@@ -375,6 +375,7 @@ The rules of the [Android page](/platforms/android) for Compose hold for this SD
 2. A picture comes from Compose's resources, not from Android's: a vector XML file and an SVG file are drawn from paths and recorded with [`vector`](/format/wireframes#drawings) where the reader can read the paths; a PNG, WebP or JPEG file is an image with no `vector`.
 3. A text's `letterSpacing`, shadow and line height are read in points. The rules of the Android page that correct for how one Android version draws a text do not hold: Skia draws the text on every target here.
 4. A scrollbar of the desktop is what its node draws, and is recorded as a drawing.
+5. [The keyboard of an input](/platforms/android#the-keyboard-of-an-input) is recorded on iOS only, as Compose asks iOS for it. `enterKey` is the action the app chose: `done`, `go`, `next`, `search` or `send`. Without one the return key is plain, also for a single line, and `enterKey` is left out. What the app sets in `PlatformImeOptions` comes first: its `returnKeyType` and its `keyboardType` are recorded by the table on the [iOS page](/platforms/ios#inputs). The kind of the input is still that of Compose's own keyboard type.
 
 ### What the reader does not give
 

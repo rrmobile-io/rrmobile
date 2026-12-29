@@ -129,6 +129,13 @@ class ContentTest : RecorderTest() {
         assertEquals(true, all.tagged("plain")["disabled"])
         assertEquals("tel", all.tagged("state")["inputType"])
         assertEquals("555", all.tagged("state")["value"])
+
+        // What the return key does: what the app asked for, and otherwise done for a single line (feature spec 017, rule 43).
+        assertEquals("search", all.tagged("search")["enterKey"])
+        for (tag in listOf("number", "plain", "state")) assertEquals(tag, "done", all.tagged(tag)["enterKey"])
+        assertEquals("done", email["enterKey"])
+        assertNull(all.tagged("area")["enterKey"])
+        assertNull(password["enterKey"])
     }
 
     @Suppress("DEPRECATION") // Sliders made from a value and a callback are deprecated, and still in every app.

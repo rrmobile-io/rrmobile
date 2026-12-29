@@ -231,12 +231,14 @@ Neither Compose nor Views tell the SDK what changed. The SDK looks.
 
 1. The root wireframe has the size of the window of the activity in front. Every other window the user can see, such as a dialog, is placed in it. The window of an activity that is stopped, because another covers it, is not recorded.
 2. When that size changes, for example when the device is turned, the SDK emits a [viewport resize](/format/events#viewport-resize) and then a checkout.
+3. Android can push a window up to keep the focused input above the keyboard, as `adjustPan` asks for. The root wireframe stays where it is, and the window's wireframe moves up in it by as much. Touches and the keyboard's height are measured from the window's place without the push.
 
 ### Lifecycle and keyboard
 
 1. The app is in the background when none of its activities is started. An activity that Android builds again for a new configuration does not count.
 2. In the background the SDK does not read the UI. A change made there is recorded after the app returns.
 3. The [keyboard event](/format/events#plugin) comes from the window's insets on Android 11 (API 30) and newer. Older versions do not say where the keyboard is: there it is taken to be whatever covers more than an eighth of the bottom of the window beyond the navigation bar.
+4. The event's `language` is the `languageTag` of `InputMethodManager.getCurrentInputMethodSubtype()`, or, where that is empty, its older `locale` with `-` for `_`. The SDK asks when the keyboard opens and every 500 ms while it is open, because Android does not say when the language changes. A keyboard that names no language, or gives `zz`, `und`, `mul` or `zxx`, has none in the event.
 
 ### Touches
 
@@ -316,6 +318,8 @@ An `EditText` or a subclass is an `input`, in the box its letters are typed in. 
 2. An `EditText` written in XML with no input type takes several lines on Android, so it is a `textarea`.
 3. A `Spinner` is an `input` of kind `select` whose value is the text of the item it shows.
 4. An input has the `textAlign` of the side the editor puts its first line on, so a centered editor, such as the one in a `NumberPicker`, has its value centered.
+
+5. The input says what [its keyboard](#the-keyboard-of-an-input) looks like.
 
 #### Controls of a view
 
@@ -464,6 +468,21 @@ Every Compose text field is an `input`: `BasicTextField`, `TextField`, `Outlined
 7. An input of one line is as high as its letters, also in a field that is higher, because the replay centers the value in the input. A `textarea` has the height the field gives its letters.
 8. The SDK finds the letters by their size: every text field of Compose shows them in a view that holds an empty view as large as the text's layout. A field that shows its value its own way, such as a code entry with a box for each digit, has no such view. Its input is the whole field and holds what the field shows.
 9. A block marker inside the field, around its letters, blocks the input: the value is not recorded. An ignore marker on the field holds for all of it ([Ignore](/api/privacy#ignore)).
+
+### The keyboard of an input
+
+An input of Views or of Compose says in [`enterKey`](/format/wireframes#input) what the return key of its keyboard does:
+
+| `enterKey`                     | The keyboard action     |
+| ------------------------------ | ----------------------- |
+| `done`, `go`, `next` or `send` | The action of that name |
+| `search`                       | The search action       |
+| Left out                       | None, or any other      |
+
+1. When the app chose no action, the SDK records the one the system chooses. In Compose that is `done` for a single line. In Views it is `next` when another view can take the focus after this one, and otherwise `done`. That is known once the input has had the focus, and is left out before.
+2. An input of several lines has a key for a new line, and no `enterKey`. In Compose it has one when the app chose an action for it.
+3. An `EditText` with a date or a time as its input type has `keyboard: "date"` or `keyboard: "time"`, because its keyboard has digits. Its kind stays `text`. No other input has `keyboard`.
+4. A password input and a `select` have neither.
 
 ### Controls
 

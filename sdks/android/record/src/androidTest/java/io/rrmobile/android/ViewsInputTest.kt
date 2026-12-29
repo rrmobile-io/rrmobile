@@ -1,5 +1,6 @@
 package io.rrmobile.android
 
+import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
@@ -86,6 +87,54 @@ class ViewsInputTest : ViewsRecorderTest() {
         assertEquals(2, all.count { it["inputType"] == "search" })
         assertEquals("select", kind("dropdown"))
         assertEquals("Medium", all.tagged("dropdown")["value"])
+    }
+
+    /** Feature spec 017, rules 41 to 43. */
+    @Test
+    fun keysOfTheKeyboard() {
+        val text = InputType.TYPE_CLASS_TEXT
+        var first: EditText? = null
+        var last: EditText? = null
+
+        fun keyed(
+            context: Context,
+            name: String,
+            type: Int,
+            options: Int,
+        ) = editor(context, name, type).also { it.imeOptions = options }
+        val screen =
+            showView { context ->
+                column(
+                    context,
+                    editor(context, "first", text).also { first = it },
+                    keyed(context, "go", text, EditorInfo.IME_ACTION_GO),
+                    keyed(context, "send", text, EditorInfo.IME_ACTION_SEND),
+                    keyed(context, "find", text, EditorInfo.IME_ACTION_SEARCH),
+                    keyed(context, "none", text, EditorInfo.IME_ACTION_NONE),
+                    keyed(context, "plain", text, EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_ENTER_ACTION),
+                    keyed(context, "lines", text or InputType.TYPE_TEXT_FLAG_MULTI_LINE, EditorInfo.IME_ACTION_SEND),
+                    keyed(context, "secret", text or InputType.TYPE_TEXT_VARIATION_PASSWORD, EditorInfo.IME_ACTION_GO),
+                    editor(context, "date", InputType.TYPE_CLASS_DATETIME or InputType.TYPE_DATETIME_VARIATION_DATE),
+                    editor(context, "time", InputType.TYPE_CLASS_DATETIME or InputType.TYPE_DATETIME_VARIATION_TIME),
+                    editor(context, "last", InputType.TYPE_CLASS_NUMBER).also { last = it },
+                )
+            }
+        onUi(screen) { first!!.requestFocus() }
+        val all = recorded("views-input-keys")
+        assertEquals("next", all.tagged("first")["enterKey"])
+        assertEquals("go", all.tagged("go")["enterKey"])
+        assertEquals("send", all.tagged("send")["enterKey"])
+        assertEquals("search", all.tagged("find")["enterKey"])
+        for (name in listOf("none", "plain", "lines", "secret", "last")) assertNull(name, all.tagged(name)["enterKey"])
+        assertEquals("date", all.tagged("date")["keyboard"])
+        assertEquals("time", all.tagged("time")["keyboard"])
+        for (name in listOf("first", "secret", "last")) assertNull(name, all.tagged(name)["keyboard"])
+
+        // Android chooses done for the last one. The key of an editor stays known after the focus has left it.
+        onUi(screen) { last!!.requestFocus() }
+        val after = again("views-input-keys-last")
+        assertEquals("done", after.tagged("last")["enterKey"])
+        assertEquals("next", after.tagged("first")["enterKey"])
     }
 
     @Test

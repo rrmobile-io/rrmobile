@@ -24,6 +24,7 @@ import io.rrmobile.android.internal.views.ViewHits
 import io.rrmobile.android.internal.views.ViewMarks
 import io.rrmobile.android.internal.views.ViewReading
 import io.rrmobile.android.internal.views.ViewTraits
+import io.rrmobile.android.internal.views.windowOnScreen
 import io.rrmobile.android.internal.web.WebViewRegistry
 import io.rrmobile.android.internal.widgets.ControlWidget
 import io.rrmobile.android.internal.widgets.EditorWidget
@@ -166,7 +167,7 @@ internal class TreeWalker(
         reading.walk++
         reading.labelled = null
         compose?.begin()
-        main.getLocationOnScreen(location)
+        windowOnScreen(main, location)
         val originX = location[0]
         val originY = location[1]
         guests.begin(originX, originY)

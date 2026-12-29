@@ -136,7 +136,7 @@ From this folder, with Android Studio's JDK as `JAVA_HOME`:
 ```sh
 ./gradlew :record:jvmTest :record-compose:jvmTest :upload:jvmTest :record-navigation:jvmTest :record-coil:jvmTest
 ./gradlew :record:testAndroidHostTest :upload:testAndroidHostTest
-./gradlew :record:iosSimulatorArm64Test :upload:iosSimulatorArm64Test
+./gradlew :record:iosSimulatorArm64Test :record-compose:iosSimulatorArm64Test :upload:iosSimulatorArm64Test
 ./gradlew :record-compose:compileKotlinIosSimulatorArm64 :record-compose:compileKotlinWasmJs :record-compose:compileAndroidMain :upload:compileKotlinIosSimulatorArm64 :upload:compileAndroidMain
 ./gradlew :record-navigation:compileKotlinIosSimulatorArm64 :record-navigation:compileKotlinWasmJs :record-navigation:compileAndroidMain :record-coil:compileKotlinIosSimulatorArm64 :record-coil:compileKotlinWasmJs :record-coil:compileAndroidMain
 ./gradlew :record:wasmJsNodeTest :upload:wasmJsNodeTest

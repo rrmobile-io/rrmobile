@@ -13,6 +13,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import io.rrmobile.kmp.InputKind
 import io.rrmobile.kmp.compose.internal.ComposeInternals
+import io.rrmobile.kmp.compose.internal.FieldKeyboard
 import io.rrmobile.kmp.compose.internal.NodePrivacy
 import io.rrmobile.kmp.compose.internal.ReadState
 import io.rrmobile.kmp.internal.Inherited
@@ -23,12 +24,15 @@ internal class InputRead(
     val value: String,
     val type: String,
     val layout: TextLayoutResult?,
+    private val keys: InputKeys?,
 ) {
     /** Writes what an input wireframe says of its value into [props]. */
     fun into(props: MutableMap<String, Any?>) {
         props["inputType"] = type
         props["value"] = value
         if (typed.masked) props["masked"] = true
+        keys?.keyboard?.let { props["keyboard"] = it }
+        keys?.enterKey?.let { props["enterKey"] = it }
     }
 }
 
@@ -63,7 +67,8 @@ internal class InputReader(
         // does not say it is a password: it is one for the recording.
         val shown = editable.text
         val hidden = shown != whole && shown.length == whole.length && shown.isNotEmpty() && shown.all { it == shown[0] }
-        val keyboard = keyboardOf(modifiers, nodes)
+        val asked = keyboardOf(modifiers, nodes)
+        val keyboard = asked?.type
         // A password keyboard makes a password input, whatever else the field says (specs/platforms/android.md, "Inputs", rule 2).
         val password =
             hidden || semantics.contains(SemanticsProperties.Password) ||
@@ -71,7 +76,15 @@ internal class InputReader(
         val layout = layoutOf(semantics)
         val kind = kindOf(semantics, keyboard, whole, layout)
         val (recorded, isMasked) = privacy.input(whole, kind, password, node.markers, node.identifier, node.sensitive, node.around)
-        return InputRead(TypedText(whole, shown, isMasked, password), recorded, if (password) "password" else kind.key, layout)
+        // A password and a dropdown say nothing of a keyboard (feature spec 017, rule 42).
+        val keys =
+            if (password || kind == InputKind.Select) {
+                null
+            } else {
+                inputKeysOf(semantics.getOrNull(SemanticsProperties.ImeAction), asked?.platform)
+            }
+        val type = if (password) "password" else kind.key
+        return InputRead(TypedText(whole, shown, isMasked, password), recorded, type, layout, keys)
     }
 
     /**
@@ -99,10 +112,10 @@ internal class InputReader(
     private fun keyboardOf(
         modifiers: List<ModifierInfo>,
         nodes: List<Modifier.Node>?,
-    ): KeyboardType? {
+    ): FieldKeyboard? {
         if (!keyboardReadable || tree.limited) return null
         return try {
-            var keyboard: KeyboardType? = null
+            var keyboard: FieldKeyboard? = null
             for ((index, modifier) in modifiers.withIndex()) {
                 ComposeInternals.keyboard(modifier.modifier, nodes?.get(index))?.let { keyboard = it }
             }

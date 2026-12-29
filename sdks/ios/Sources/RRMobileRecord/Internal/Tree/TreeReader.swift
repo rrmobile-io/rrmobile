@@ -53,7 +53,7 @@ final class TreeReader {
   var listPath: [String]?
   private(set) var rightToLeft = false
   private(set) var screenScale: CGFloat = 3
-  /// Where the key window is on the screen, in this reading.
+  /// Where the area that is recorded starts in the scene, in this reading.
   private(set) var keyOrigin = CGPoint.zero
   /// Whether the hosting view that is being read is in the dark appearance.
   var dark = false
@@ -117,7 +117,7 @@ final class TreeReader {
   func read(key: UIWindow, windows: [UIWindow]) throws -> Node {
     rightToLeft = key.effectiveUserInterfaceLayoutDirection == .rightToLeft
     screenScale = key.screen.scale
-    keyOrigin = key.frame.origin
+    keyOrigin = WindowPlace.area(of: key)
     let root = Node(
       id: IDStore.root, type: .root, frame: CGRect(origin: .zero, size: key.bounds.size))
     keptPlaces.startReading()
@@ -128,8 +128,8 @@ final class TreeReader {
       keptPlaces.endReading()
     }
     for window in windows {
-      let origin = CGPoint(
-        x: window.frame.minX - key.frame.minX, y: window.frame.minY - key.frame.minY)
+      let box = WindowPlace.box(of: window)
+      let origin = CGPoint(x: box.x - keyOrigin.x, y: box.y - keyOrigin.y)
       if let node = try view(window, at: origin, context: Context(), collapse: false) {
         root.children.append(node)
       }

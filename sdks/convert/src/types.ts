@@ -147,6 +147,10 @@ export interface Wireframe {
   /** The device made a line taller for the letters it raised or lowered in it. */
   shiftGrowsLines?: boolean;
   inputType?: string;
+  /** The keys of the input's keyboard, when they are not those of its kind. */
+  keyboard?: string;
+  /** What the return key of the input's keyboard does. */
+  enterKey?: string;
   value?: string | number;
   checked?: boolean;
   min?: number;

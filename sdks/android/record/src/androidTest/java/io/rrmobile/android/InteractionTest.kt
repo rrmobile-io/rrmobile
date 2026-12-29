@@ -608,6 +608,12 @@ class InteractionTest : RecorderTest() {
         val expected = keyboardPixels() / density
         assertEquals(expected, keyboard["height"] as Float, 0.11f)
         assertTrue(expected > 100f)
+        // The language is the keyboard's own, and is missing when the keyboard names none (feature spec 017, rule 30).
+        val subtype = (rule.activity.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).currentInputMethodSubtype
+
+        @Suppress("DEPRECATION")
+        val language = subtype?.languageTag?.ifEmpty { null } ?: subtype?.locale?.replace('_', '-')
+        assertEquals(language?.ifEmpty { null }, keyboard["language"])
 
         val before = events.size
         rule.runOnUiThread {

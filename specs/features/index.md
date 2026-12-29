@@ -26,5 +26,6 @@ Each feature adds something to what a replay shows. Its page says what that is, 
 | [014](/features/014-kotlin-multiplatform-on-android-and-ios) | Kotlin Multiplatform on Android and iOS: Compose screens, native screens and web views in one recording. Built on Android, and on iOS without Compose screens so far |
 | [015](/features/015-compose-multiplatform-on-the-web)        | Compose Multiplatform on the web: an rrweb recording that also shows what the Compose canvas shows. Built, not published                                             |
 | [016](/features/016-flutter-on-the-web)                      | Flutter on the web: one recording by rrweb, with the Flutter screens, the page around them and the HTML inside them. Drafted, not built                              |
+| [017](/features/017-keyboard-in-the-replay)                  | The keyboard in the replay: a simple keyboard drawn while the phone's is open, with keys that fit the field. Built, not published                                    |
 
 Each feature also has a spec with its rules, in `specs/feature-specs/`, written before the feature is built. The specs are internal: they are in the repo, and not on the published site.

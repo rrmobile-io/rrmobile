@@ -123,7 +123,32 @@ internal class ContentReader(
         wireframe.password = password
         wireframe.inputKind = kind
         wireframe.put("inputType", if (password) "password" else kind.key)
+        if (!password && kind != InputKind.Select) {
+            enterKey(semantics.getOrNull(SemanticsProperties.ImeAction), singleLine)?.let { wireframe.put("enterKey", it) }
+        }
     }
+
+    /** What the return key does, or null for a plain one (feature spec 017, rule 43). */
+    private fun enterKey(
+        action: ImeAction?,
+        singleLine: Boolean,
+    ): String? =
+        when (action) {
+            ImeAction.Done -> "done"
+
+            ImeAction.Go -> "go"
+
+            ImeAction.Next -> "next"
+
+            ImeAction.Search -> "search"
+
+            ImeAction.Send -> "send"
+
+            // Compose asks for done in a field of one line, and for a new line in any other.
+            ImeAction.Default -> if (singleLine) "done" else null
+
+            else -> null
+        }
 
     /** How an image fills its box. Null for the format's default, `contain`. */
     fun fit(painter: Any): String? =

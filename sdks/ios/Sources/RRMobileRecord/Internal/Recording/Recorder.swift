@@ -32,6 +32,8 @@ final class Recorder: @unchecked Sendable {
     var touches: TouchRecorder?
     /// How much of the app's window the keyboard covered when it was last reported.
     var keyboardHeight: CGFloat = 0
+    /// The language that was reported with it, or nil when it is not known or no keyboard is open.
+    var keyboardLanguage: String?
     /// True from the app going to the background until it returns. The UI is not read meanwhile.
     var inBackground = false
     /// True from the app's return until the checkout that follows it was read.

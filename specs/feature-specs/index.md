@@ -28,6 +28,7 @@ The specs are internal, like the decisions: they are in the repo and the local p
 | [014](/feature-specs/014-kotlin-multiplatform-on-android-and-ios) | Kotlin Multiplatform on Android and iOS: the native SDK owns the recording, and Compose on iOS is its guest. Built on Android, and on iOS without Compose screens so far                            |
 | [015](/feature-specs/015-compose-multiplatform-on-the-web)        | Compose Multiplatform on the web: rrweb records the page, and the canvas is read, converted in the browser and added to its recording. Built, not published                                         |
 | [016](/feature-specs/016-flutter-on-the-web)                      | Flutter on the web: rrweb is the host, the Flutter recorder its guest, and the converter runs in the browser. Drafted, not built                                                                    |
+| [017](/feature-specs/017-keyboard-in-the-replay)                  | The keyboard in the replay: the converter draws a stand-in while the phone's keyboard is open, with keys that fit the field. Built with blank letter keys; the keyboard's language is not built     |
 
 ## Writing a feature
 

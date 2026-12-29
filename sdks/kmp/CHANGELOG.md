@@ -7,6 +7,7 @@ What changes for an app that uses the Kotlin Multiplatform SDK: `record`, `recor
 ### Added
 
 - `compressRequests` in the uploader's options compresses the requests sent by POST with gzip. It is off by default, so there is nothing to change. Turn it on when your server reads a body with `Content-Encoding: gzip`: it helps where a network or a server allows no WebSocket. A server that answers 400 or 415 gets the same events again uncompressed, and `errorHandler` is told once. It is not used on the web.
+- On iOS a text field of Compose says what the return key of its keyboard does, such as `next` or `search`, and which keys the keyboard has when you set `keyboardType` in `PlatformImeOptions`. A replay made with the next release of `@rrmobile/convert` draws those keys. A password says neither. There is nothing to change.
 
 ## 0.3.0
 

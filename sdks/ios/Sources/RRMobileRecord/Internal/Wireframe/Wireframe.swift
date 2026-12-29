@@ -81,6 +81,10 @@ final class Node: @unchecked Sendable {
   var masked = false
 
   var inputKind: InputKind?
+  /// The keys of an input's keyboard, when they are not those of its kind.
+  var keyboard: String?
+  /// What the return key of an input's keyboard does. Nil for a plain one.
+  var enterKey: String?
   var isPassword = false
   var value: String?
   /// True for the input the keyboard types into. It is not part of the wireframe; a change is a focus or blur event.
@@ -199,6 +203,8 @@ final class Node: @unchecked Sendable {
     case .input:
       out["inputType"] = .string(isPassword ? "password" : (inputKind ?? .text).rawValue)
       out["value"] = .string(value ?? "")
+      if let keyboard { out["keyboard"] = .string(keyboard) }
+      if let enterKey { out["enterKey"] = .string(enterKey) }
     case .switchControl:
       out["checked"] = .bool(checked ?? false)
     case .slider:
@@ -227,6 +233,7 @@ final class Node: @unchecked Sendable {
       && disabled == other.disabled && scroll == other.scroll && contentSize == other.contentSize
       && text == other.text && lineBreaks == other.lineBreaks
       && spans == other.spans && masked == other.masked && inputKind == other.inputKind
+      && keyboard == other.keyboard && enterKey == other.enterKey
       && isPassword == other.isPassword
       && value == other.value && checked == other.checked && number == other.number
       && minimum == other.minimum

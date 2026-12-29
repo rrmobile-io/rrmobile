@@ -19,6 +19,7 @@ import {
   STYLE_TEXT_ID,
 } from "./ids.ts";
 import { emptyMutation, isEmptyMutation } from "./recording/nodes.ts";
+import { Keyboard } from "./recording/keyboard.ts";
 import { Pointer } from "./recording/pointer.ts";
 import { Screen } from "./recording/screen.ts";
 import { styleSheetFor } from "./render/stylesheet.ts";
@@ -50,6 +51,11 @@ export interface ConvertOptions {
    * as it can be, or left out.
    */
   onWarning?: (message: string, event: WireframeEvent) => void;
+  /**
+   * Whether the replay shows a simple keyboard while the phone's keyboard was
+   * open, with keys that fit the input the user was in. The default is `true`.
+   */
+  keyboard?: boolean;
 }
 
 export class Converter {
@@ -63,16 +69,19 @@ export class Converter {
   );
   private readonly pages = new WebPages(this.screen, this.warn);
   private readonly pointer = new Pointer(this.screen, this.warn);
+  private readonly keyboard: Keyboard | null;
 
   constructor(options: ConvertOptions = {}) {
     this.onWarning = options.onWarning;
+    this.keyboard =
+      options.keyboard === false ? null : new Keyboard(this.screen);
   }
 
   /**
    * Converts one event. Events MUST be given in the order they were recorded.
    * The answer is usually one rrweb event; it is empty for an event the replay
    * cannot use, and longer when the converter adds one, such as the click
-   * after a tap. The given event is not changed.
+   * after a tap or the keyboard when it opens. The given event is not changed.
    */
   convert(event: WireframeEvent): RrwebEvent[] {
     if (!event || typeof event !== "object") return [];
@@ -82,6 +91,10 @@ export class Converter {
     // A web view's element is new and its frame empty: its page goes back in.
     for (const id of this.screen.builtWeb)
       out.push(...this.pages.put(id, event.timestamp));
+    if (this.keyboard && event.type !== EventType.FullSnapshot) {
+      this.keyboard.read(event);
+      out.push(...this.keyboard.changes(event.timestamp));
+    }
     return out;
   }
 
@@ -133,6 +146,9 @@ export class Converter {
       return [];
     }
     const body = this.screen.start(root);
+    this.keyboard?.read(event);
+    const keyboard = this.keyboard?.element();
+    if (keyboard) body.childNodes.push(keyboard);
     const node: SerializedNode = {
       type: 0,
       id: DOCUMENT_ID,

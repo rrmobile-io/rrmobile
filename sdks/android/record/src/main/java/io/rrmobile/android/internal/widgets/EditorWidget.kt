@@ -18,6 +18,7 @@ import java.util.WeakHashMap
 internal class EditorWidget : Widget {
     /** The editors that were a password input once. Each stays one, also while the app shows what was typed. */
     private val passwords = WeakHashMap<View, Boolean>()
+    private val keys = EditorKeys()
 
     override fun read(
         view: View,
@@ -57,6 +58,10 @@ internal class EditorWidget : Widget {
         input.password = password
         input.inputKind = kind
         input.put("inputType", if (password) "password" else kind.key)
+        if (!password && kind != InputKind.Select) {
+            EditorKeys.keyboard(type)?.let { input.put("keyboard", it) }
+            keys.enterKey(view, type)?.let { input.put("enterKey", it) }
+        }
         input.mask = reading.inputMask(kind, password)
         input.ignored = reading.ignored
         input.focused = view.isFocused

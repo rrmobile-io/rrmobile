@@ -94,6 +94,9 @@ kotlin {
             // and the markers that this module's markers call.
             api(libs.rrmobile.android.record.compose)
         }
+        iosTest.dependencies {
+            implementation(kotlin("test"))
+        }
         jvmTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.compose.material3)
@@ -118,6 +121,8 @@ tasks.withType<AbstractKotlinCompile<*>>().configureEach {
     if (!name.contains("Android")) friendPaths.from(libraries.filter { isComposeFriend(it) })
 }
 tasks.withType<KotlinNativeCompile>().configureEach {
+    // A native test has this module as its own friend, which the option would take the place of.
+    if (name.startsWith("compileTest")) return@configureEach
     val friends = libraries.filter { isComposeFriend(it) }
     compilerOptions.freeCompilerArgs.addAll(
         provider { listOf("-friend-modules=" + friends.files.joinToString(File.pathSeparator)) },

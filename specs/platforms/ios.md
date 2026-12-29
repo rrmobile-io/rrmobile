@@ -271,8 +271,9 @@ CheckoutView()
 
 1. The root wireframe has the size of the app's key window. Every other window of the app in the same scene is placed in it.
 2. Windows that iOS puts up itself, such as the keyboard's and the status bar's, are not recorded. The SDK knows them by the class of the window.
-3. When that size changes, for example when the device is turned, the SDK emits a [viewport resize](/format/events#viewport-resize) and then a checkout. The size is compared at every look.
-4. Before a release of iOS is listed as supported, the SDK MUST be run on it with the on-screen keyboard up. A recording made while typing on it holds no touch on a key and no key's text. iOS 17.5, 18.5 and 26.5 were checked this way on simulators.
+3. A key window as large as its scene is placed in the scene, and not at the start of the recording. An app can move such a window, by its frame or its transform, to make room for the keyboard. The wireframe of the window then moves in the root, and the other windows, the touches and the height of the keyboard are still measured from the top left corner of the scene. A key window that is smaller than its scene is the start of the recording wherever it is.
+4. When that size changes, for example when the device is turned, the SDK emits a [viewport resize](/format/events#viewport-resize) and then a checkout. The size is compared at every look.
+5. Before a release of iOS is listed as supported, the SDK MUST be run on it with the on-screen keyboard up. A recording made while typing on it holds no touch on a key and no key's text. iOS 17.5, 18.5 and 26.5 were checked this way on simulators.
 
 ### Lifecycle and keyboard
 
@@ -280,7 +281,8 @@ CheckoutView()
 2. In the background the SDK does not read the UI. A change made there is recorded after the app returns.
 3. The checkout after the app's return is read at the first look after it, not in the notification. SwiftUI draws again only once the app is back. Until then its display list holds what it drew last in the background, for the pictures iOS takes of the app there, and that can be the screen in the other appearance, light or dark.
 4. A recording that starts while the app is not in front, as one started in `application(_:didFinishLaunchingWithOptions:)` of an app with scenes is, begins when the app comes to the front: at `UIApplication.willEnterForegroundNotification` or `UIApplication.didBecomeActiveNotification`, whichever comes first. Its first full snapshot is read then, and no [lifecycle event](/format/events#plugin) is emitted for that first coming to the front.
-5. The [keyboard event](/format/events#plugin) comes from the keyboard notifications of `UIResponder`. `height` is how much of the app's window the keyboard's frame covers, and `visible` is `false` when that is nothing. The event is emitted when the height changes.
+5. The [keyboard event](/format/events#plugin) comes from the keyboard notifications of `UIResponder`. `height` is how much the keyboard's frame covers of the area the app's window takes, where the window is before the app moves it ([Window size](#window-size), rule 3), and `visible` is `false` when that is nothing. The event is emitted when the height or the language changes.
+6. The event's `language` is the `primaryLanguage` of the `textInputMode` of the view that has the focus. The SDK reads it with each keyboard notification and at `UITextInputMode.currentInputModeDidChangeNotification`. While the emoji page or dictation is open, the language stays the one before it.
 
 ### Touches
 
@@ -288,7 +290,7 @@ CheckoutView()
 2. A touch that lands outside the app's windows is not seen: on the keyboard, on a system alert, or in a screen that another process draws, such as the photo picker.
 3. `pointerId` is the lowest number that no finger on the screen has, so the first finger is `0`. A pencil has `pointerType` 1, and a pointer moved by a mouse or a trackpad 0.
 4. The wireframe under a finger is looked up in the last reading of the UI: the topmost wireframe whose box holds the point, looked for in a scrolling view's content at its scroll position, and never in what a view clips away.
-5. A touch in another window of the app is measured from the top left corner of the key window, as the wireframes are.
+5. A touch is measured from where the wireframes are: the top left corner of the scene, or of the key window where that is smaller ([Window size](#window-size), rule 3). That holds for a touch in any window of the app, and for one the app moved, turned or scaled.
 6. A touch is given its timestamp on the main thread, when it happens. Touch positions are collected there and emitted as the [touch move](/format/events#touch-move) rules say; those still waiting when a finger leaves are emitted just before its touch end.
 7. Focus and blur are not touches on iOS: the SDK finds them in the reading, as the input that is the first responder.
 
@@ -557,15 +559,15 @@ A view that blurs is recorded with the strength of its blur ([feature 006](/feat
 
 SwiftUI's text inputs are UIKit views on the screen. The prototype saw a `UITextField` for `TextField` and for `SecureField`; `TextEditor` is expected to be a `UITextView`. The SDK reads the value, the placeholder and the keyboard from the UIKit view.
 
-| Input kind | A text input with                                                         |
-| ---------- | ------------------------------------------------------------------------- |
-| `email`    | The keyboard type `.emailAddress`                                         |
-| `number`   | The keyboard type `.numberPad`, `.decimalPad` or `.numbersAndPunctuation` |
-| `tel`      | The keyboard type `.phonePad` or `.namePhonePad`                          |
-| `url`      | The keyboard type `.URL` or `.webSearch`                                  |
-| `search`   | The return key `.search`, or the class `UISearchTextField`                |
-| `textarea` | None of the above, and a `UITextView`                                     |
-| `text`     | None of the above, and a `UITextField`                                    |
+| Input kind | A text input with                                                                                   |
+| ---------- | --------------------------------------------------------------------------------------------------- |
+| `email`    | The keyboard type `.emailAddress`                                                                   |
+| `number`   | The keyboard type `.numberPad`, `.asciiCapableNumberPad`, `.decimalPad` or `.numbersAndPunctuation` |
+| `tel`      | The keyboard type `.phonePad` or `.namePhonePad`                                                    |
+| `url`      | The keyboard type `.URL` or `.webSearch`                                                            |
+| `search`   | The return key `.search`, or the class `UISearchTextField`                                          |
+| `textarea` | None of the above, and a `UITextView`                                                               |
+| `text`     | None of the above, and a `UITextField`                                                              |
 
 1. The first row that fits, from the top, is the kind.
 2. A text input with `isSecureTextEntry`, or with the content type `.password` or `.newPassword`, is a [password input](/api/privacy#password-inputs), whatever the table says. Its `inputType` is `password`.
@@ -577,6 +579,15 @@ SwiftUI's text inputs are UIKit views on the screen. The prototype saw a `UIText
 8. Nothing that is recorded says how wide a typed text is.
    - The caret, a selection's highlight and its handles are not recorded, in an input and in any other view. The SDK knows them by UIKit's public protocols `UITextCursorView`, `UITextSelectionHighlightView` and `UITextSelectionHandleView`, and the glow and the signs UIKit puts beside the caret by the names of their classes.
    - UIKit draws a text field's text in a view that is as wide as the text and scrolls with it. That view, its scroll position and its content size are not recorded. Only the tokens of a search field (rule 7) are read in it, and not once it has scrolled, because their places would say how far.
+9. What the keyboard looks like, where the kind does not say it, is in [`keyboard` and `enterKey`](/format/wireframes#input) of the input. Every other keyboard type and return key type records neither, and so does a password input.
+
+| Recorded                        | A text input with                                                                 |
+| ------------------------------- | --------------------------------------------------------------------------------- |
+| `keyboard: "numbers-and-signs"` | The keyboard type `.numbersAndPunctuation`                                        |
+| `keyboard: "text"`              | The keyboard type `.namePhonePad`                                                 |
+| `keyboard: "web-search"`        | The keyboard type `.webSearch`                                                    |
+| `enterKey: "search"`            | The return key `.search`, `.google` or `.yahoo`                                   |
+| `enterKey` with the key's name  | The return key `.done`, `.go`, `.send`, `.next`, `.join`, `.route` or `.continue` |
 
 ### Controls
 

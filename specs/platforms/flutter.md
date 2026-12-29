@@ -287,6 +287,15 @@ Every text field is an `input`: Flutter builds `TextField`, `CupertinoTextField`
 2. A text field with `obscureText`, or with `TextInputType.visiblePassword`, is a [password input](/api/privacy#password-inputs), whatever the table says. Its `inputType` is `password`.
 3. The value read is what was typed, not the dots a password field shows. It is masked before it reaches `emit` ([Privacy](/api/privacy)).
 4. The `input` is the box of the typed text. The label, the hint, the outline and the icons of a field are ordinary wireframes beside it.
+5. On Android and iOS an input says what its keyboard looks like where the kind does not, in [`keyboard` and `enterKey`](/format/wireframes#input). It is what Flutter asks the system for, so the keys can differ between the two. A password input has neither, and neither has an input on the web or on a computer.
+
+| Recorded                        | A text field with                                                                                         |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `keyboard: "date"`              | `TextInputType.datetime`, on Android                                                                      |
+| `keyboard: "numbers-and-signs"` | `TextInputType.datetime` or a keyboard for numbers with a sign, on iOS                                    |
+| `keyboard: "web-search"`        | `TextInputType.webSearch`, on iOS                                                                         |
+| `enterKey` with the key's name  | `TextInputAction.done`, `go`, `send`, `search`, `next`, `join` or `route`. `continueAction` is `continue` |
+| `enterKey: "done"`              | No action, unless its keyboard is `TextInputType.multiline`, as that of a field of several lines is       |
 
 ### Controls
 

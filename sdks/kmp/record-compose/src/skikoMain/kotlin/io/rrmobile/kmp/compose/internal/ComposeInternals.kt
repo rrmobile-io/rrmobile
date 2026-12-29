@@ -31,10 +31,17 @@ import androidx.compose.ui.platform.InspectableValue
 import androidx.compose.ui.semantics.SemanticsConfiguration
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PlatformImeOptions
 import androidx.compose.ui.text.platform.SkikoParagraphIntrinsics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
+
+/** The keyboard a text field asks for: Compose's own type, and what the app set for this platform only. */
+internal class FieldKeyboard(
+    val type: KeyboardType,
+    val platform: PlatformImeOptions?,
+)
 
 /**
  * Every use of a declaration that Compose marks `internal`, and nothing else (feature spec 013,
@@ -185,11 +192,19 @@ internal object ComposeInternals {
     fun keyboard(
         modifier: Modifier,
         node: Modifier.Node?,
-    ): KeyboardType? =
+    ): FieldKeyboard? =
         when {
-            modifier is CoreTextFieldSemanticsModifier -> modifier.imeOptions.keyboardType
-            node is TextFieldDecoratorModifierNode -> node.keyboardOptions.keyboardType
-            else -> null
+            modifier is CoreTextFieldSemanticsModifier -> {
+                modifier.imeOptions.let { FieldKeyboard(it.keyboardType, it.platformImeOptions) }
+            }
+
+            node is TextFieldDecoratorModifierNode -> {
+                node.keyboardOptions.let { FieldKeyboard(it.keyboardType, it.platformImeOptions) }
+            }
+
+            else -> {
+                null
+            }
         }
 
     /**

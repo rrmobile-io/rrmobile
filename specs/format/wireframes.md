@@ -207,15 +207,18 @@ Some toolkits place other views among the letters of a text, such as an icon in 
 
 A view the user types into, or a picker that shows one chosen value.
 
-| Property    | Type   | Required | Meaning                                                                               |
-| ----------- | ------ | -------- | ------------------------------------------------------------------------------------- |
-| `inputType` | string | yes      | An [input kind](/api/options#input-kinds), or `password`                              |
-| `value`     | string | yes      | The current value. The masked value when `masked` is set. Empty when nothing is typed |
-| `masked`    | `true` | no       | The value was masked. Left out when it was not                                        |
+| Property    | Type   | Required | Meaning                                                                                                                                                       |
+| ----------- | ------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `inputType` | string | yes      | An [input kind](/api/options#input-kinds), or `password`                                                                                                      |
+| `value`     | string | yes      | The current value. The masked value when `masked` is set. Empty when nothing is typed                                                                         |
+| `masked`    | `true` | no       | The value was masked. Left out when it was not                                                                                                                |
+| `keyboard`  | string | no       | Which keys the phone's keyboard has for this input, when they are not the usual ones of its kind: `numbers-and-signs`, `text`, `web-search`, `date` or `time` |
+| `enterKey`  | string | no       | What the keyboard's return key does: `done`, `go`, `send`, `search`, `next`, `join`, `route` or `continue`. Left out for a plain one                          |
 
 1. The label, hint and icons of an input are ordinary wireframes. They are the input's children, or they sit beside it, as the toolkit lays them out.
 2. The cursor and a text selection are not recorded in v1.
 3. After the snapshot, a change to `value` is reported with an [input event](/format/events#input).
+4. `keyboard` and `enterKey` say how the app set the input up, and nothing about what was typed. They are left out for a `password`. Every SDK that records on a phone emits them: Flutter and Kotlin Multiplatform for the screens they read themselves, and the Android and iOS SDKs for all others.
 
 ### Controls
 

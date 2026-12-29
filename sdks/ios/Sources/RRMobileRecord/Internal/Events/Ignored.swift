@@ -79,6 +79,8 @@ extension Node {
     contentSize = other.contentSize
     masked = other.masked
     inputKind = other.inputKind
+    keyboard = other.keyboard
+    enterKey = other.enterKey
     isPassword = other.isPassword
     value = other.value
     checked = other.checked

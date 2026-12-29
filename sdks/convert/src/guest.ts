@@ -52,7 +52,7 @@ export interface GuestPlace {
   height: number;
 }
 
-export interface GuestConvertOptions extends ConvertOptions {
+export interface GuestConvertOptions extends Omit<ConvertOptions, "keyboard"> {
   /** How far every node ID is moved. Two guests in one page need two amounts. */
   idBase?: number;
 }
@@ -146,7 +146,8 @@ export class GuestConverter {
 
   constructor(options: GuestConvertOptions = {}) {
     this.idBase = options.idBase ?? GUEST_ID_BASE;
-    this.converter = new Converter(options);
+    // A page has no keyboard event, and its converter would not move the ID of one.
+    this.converter = new Converter({ ...options, keyboard: false });
   }
 
   /** Whether the page holds the guest's container. Until it does, only a full snapshot yields events. */

@@ -26,7 +26,7 @@ This page is a first draft. The converter is a TypeScript library, and its outpu
 | [Input](/format/events#input)                         | Translates `id` to the control. See [Inputs](#inputs)                                                                                    |
 | [Custom](/format/events#custom)                       | Passes it on                                                                                                                             |
 | [Annotation](/format/events#annotation)               | Passes it on                                                                                                                             |
-| [Plugin](/format/events#plugin)                       | Passes it on. A replay that knows `rrmobile/keyboard@1` can draw a keyboard-sized box                                                    |
+| [Plugin](/format/events#plugin)                       | Passes it on. `rrmobile/keyboard@1` also draws or takes away a keyboard. See [The keyboard](#the-keyboard)                               |
 | [Web page](/format/events#web-pages)                  | Becomes the page's own events, nested in the web view. See [Web views](#web-views)                                                       |
 
 ## IDs
@@ -141,6 +141,16 @@ A recorded web page arrives in rrweb's own events ([Web pages](/format/events#we
 7. A full snapshot of the app builds the `<iframe>` empty, and so does a UI change that builds a `web` wireframe again, such as when the views around it are rebuilt. Directly after it, the converter puts back the page of every `web` wireframe in it: the page's last full snapshot, then each of the page's events since then that changed what it shows, such as its UI changes, scrolling and input. They all take the `timestamp` of that full snapshot or UI change. A page that has left is not put back.
 8. Events of a page whose `web` wireframe is not in the UI yet are kept, and applied when the wireframe arrives.
 9. A piece of a recording that is converted by itself knows nothing of the pages before it. A page shows there from its own next full snapshot.
+
+## The keyboard
+
+1. While the phone's keyboard is open, the page holds a stand-in for it ([The keyboard in the replay](/features/017-keyboard-in-the-replay)). It is the converter's own drawing: no SDK records the keyboard.
+2. It is one `<div>` with the class `rrm-keyboard`, the last child of the body, at its bottom edge, as wide as the window and as high as the event says. A `z-index` keeps it over a wireframe that is added after it, and touches pass through it.
+3. Its keys are a picture in its `background-image`, an SVG in a data URL drawn at the size of the keyboard. A replay loads nothing for it. The letters are those of the event's `language`, for English, Arabic, French and German. Without a `language`, and for any other, the letter keys are blank.
+4. It always has the ID 7, below the IDs of the wireframes' elements.
+5. The converter writes it in a UI change of its own, directly after the event that opens, closes or changes the keyboard, and in every full snapshot while the keyboard is open.
+6. With the option `keyboard: false` the converter writes none of this.
+7. A [guest](#a-guest-in-another-page) has no keyboard.
 
 ## Fonts
 

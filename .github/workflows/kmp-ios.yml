@@ -90,7 +90,7 @@ jobs:
       - name: The tests of the SDK's iOS target
         if: ${{ !inputs.skip-sdk }}
         working-directory: sdks/kmp
-        run: ./gradlew :record:iosSimulatorArm64Test :upload:iosSimulatorArm64Test :record-compose:compileKotlinIosSimulatorArm64 :record-navigation:compileKotlinIosSimulatorArm64 :record-coil:compileKotlinIosSimulatorArm64
+        run: ./gradlew :record:iosSimulatorArm64Test :upload:iosSimulatorArm64Test :record-compose:iosSimulatorArm64Test :record-navigation:compileKotlinIosSimulatorArm64 :record-coil:compileKotlinIosSimulatorArm64
       # The rest also runs when a step before it failed, so that one run reports everything.
       - name: The SDK's public API is the one written in api/
         if: ${{ !cancelled() && steps.ready.outcome == 'success' && !inputs.skip-sdk }}
