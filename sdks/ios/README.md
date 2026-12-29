@@ -22,7 +22,7 @@ Both have one version number and are released together. Apps add the package fro
 | UI changes                | The SDK looks at the UI at most once per `sampling.mutation`, and only while the main thread has work. It reads the UI when a look found a change, and emits the difference from the reading before: wireframes added, removed and moved, new texts, new properties                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | Touches                   | Touch start, end and cancel with the wireframe under the finger, and touch moves in batches, from a gesture recognizer on each window that takes no touch from the app                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | Scrolling and typing      | Scroll events for every `UIScrollView`, input events for text inputs, switches and sliders, focus and blur, with `sampling.scroll` and `sampling.input`. A pinned section header, and whatever else keeps its place while a view scrolls, is recorded over the scrolling view and not in its content                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| Keyboard                  | A keyboard event when the on-screen keyboard opens, closes or changes height                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Keyboard                  | A keyboard event when the on-screen keyboard opens, closes, or changes height or language. An input says what its return key does, and which keys its keyboard has where its kind does not say it                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | Reading a screen          | The UIKit views of the app's windows, and SwiftUI's display list inside each hosting view: texts with their style, spans and line breaks, at the size they were drawn at and cut short where the screen cut them, a text over a material (read from what SwiftUI's drawing of it says about itself, for the scripts the spec lists), shapes, gradients, shadows, transforms, clips, blur (materials, glass and the background of a bar, by the strength of the blur and never by pixels), scrolling views, pictures. On a UIKit screen, the layers the app adds (shape, gradient and text layers, and pictures by their box), a placeholder for what a view draws in `draw(_:)`, and the meta event's toolkit, `uikit` or `swiftui` |
 | Inputs and controls       | `UITextField` and `UITextView` as inputs, `UISwitch`, `UISlider`, `UIProgressView` and `UIActivityIndicatorView` as controls. A switch and a slider hold their track and thumb, a progress bar its track and its filled part, and a spinner a drawing of its spokes, so the replay shows them as the screen did. A segmented control, a stepper, a wheel, a color well and the Sign in with Apple button are views that hold what each shows; where UIKit draws a part with a picture, the SDK records what the control says of it. A tab bar holds each item once, with the lens of iOS 26 on the chosen one                                                                                                                       |
 | Pictures                  | A small one-color picture is recorded as a PNG (`inlineIconSize`, 36 points unless set, 0 turns it off). A picture with `rrImageUrl` is recorded by its address, after `transformImageUrlFn` has seen it. Every other picture is an empty image box                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
@@ -195,6 +195,7 @@ Sources/RRMobileRecord/
   UIKitMarkers.swift      the same markers on a UIKit view: rrClass, the methods, the image URL of an image view
   WebViews.swift          recordWebView, its options and handle, RRWebView and RecordedWebView
   Event.swift             an event and its JSON
+  DrawnBox.swift          what the React Native SDK read of a box that React Native draws itself, behind @_spi(ReactNative)
   Guest.swift             the entry for a guest, behind @_spi(Guest): another recorder's UI in this SDK's recording
   Face.swift              the Objective-C face for the Kotlin Multiplatform SDK
   FaceValues.swift        what crosses that face, turned into this SDK's types and back
@@ -203,12 +204,16 @@ Sources/RRMobileRecord/
     Recording/                     the recording: threads, order, errors
       Recorder.swift               starting and stopping, the screen's name, and handing events to `emit`
       Recorder+Options.swift       checks the options, and hands a guest those that are data
-      Recorder+Observers.swift     the plugins' observers, the keyboard, the touches and the app's lifecycle
+      Recorder+Observers.swift     the plugins' observers, the touches and the app's lifecycle
+      Recorder+Keyboard.swift      when the keyboard opens and closes, how high it is and which language it types in
       Recorder+Reading.swift       a snapshot, a look, and the view controller in front
       Recorder+WebViews.swift      the events of recorded pages
       Recorder+Guests.swift        what guests hand over
       Look.swift                   the cheap look that says whether the UI may have changed, and when to look
       Meta.swift                   the meta event
+    Settings/                      options from data, which an app loaded from somewhere
+      RecordSettings.swift         the record options such settings hold, over the app's own
+      SettingsReader.swift         reads one map of settings, and reports a value of the wrong kind
     Tree/                          reads the app's windows into wireframes
       TreeReader.swift             the reader: its windows, and what it keeps from one reading to the next
       TreeReader+Views.swift       one UIKit view: its markers, its identifier, and what kind of view it is
@@ -218,9 +223,15 @@ Sources/RRMobileRecord/
       TreeReader+Guests.swift      views that a guest's toolkit draws in, and the native views inside them
       TreeReader+WebViews.swift    recorded web views in what a marker blocks
       KeptPlaces.swift             what does not scroll with a scrolling view
+      WindowPlace.swift            where the app's windows are, also after the app moved one
       Geometry.swift               the turn and the scale of a transform
       Reflection.swift             reading by name, and the names SwiftUI and UIKit's own views are read by, in one place
       ReactNative.swift            React Native's own views, found by the names of their classes
+      LibraryGradient.swift        the gradients of two libraries that React Native apps use
+      ReactSvg/                    the shapes of react-native-svg, read from the views it keeps for them
+        SvgReader.swift            reads one <Svg>, or says that it shows nothing or is a placeholder
+        SvgDrawing.swift           turns its views into the paths of a drawing
+        SvgNode.swift              the names the library's classes are read by, in one place
       Controls/                    inputs, buttons, bars, spinners and the other controls of UIKit's
       Layers/                      a view's layer, the layers an app adds to its views, and what a view draws in code
       SwiftUI/                     what a hosting view last drew: SwiftUI's display list
@@ -256,6 +267,7 @@ Sources/RRMobileRecord/
       Pipeline+Touches.swift       the events of touches
       Differ.swift                 what changed between two readings, and the wireframe under a point
       Privacy.swift                masking, and the URL of a network picture
+      Ignored.swift                keeps an ignored input as it was recorded
       TouchRecorder.swift          the gesture recognizer that sees touches, finger numbers, touch moves
     Guests/
       Guests.swift                 the guests that joined, their views, and what they hand over
@@ -280,6 +292,9 @@ Sources/RRMobileUpload/
     Uploader.swift        the recording ID, the numbering, the metadata, events kept before the start
     Transport.swift       the queue and its limit, the WebSocket and POST, the waits
     Outgoing.swift        one event on its way
+    CheckedOptions.swift  the default in place of a number that is too low
+    UploadSettings.swift  the uploader's options from data, over the app's own
+    Compression.swift     whether requests are compressed
     Scheduler.swift       the uploader's times, and its timers
     Network.swift         the WebSocket and the requests, with URLSession
     Addresses.swift       the two addresses of a recording

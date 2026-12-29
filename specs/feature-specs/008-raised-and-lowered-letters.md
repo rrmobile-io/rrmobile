@@ -47,7 +47,7 @@ An app writes "m²" or "H₂O" by raising or lowering some letters of a text. Th
 
 ## Out of scope
 
-- The Flutter and React Native SDKs, until each is built.
+- The Flutter and React Native SDKs.
 - Font features that pick superscript or subscript glyphs of a font (`sups`, `subs`). They are a matter of fonts.
 - Fractions, ruby text and mathematical layout.
 - Moving a whole view. That is a transform.

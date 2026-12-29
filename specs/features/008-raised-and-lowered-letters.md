@@ -34,4 +34,4 @@ Masking a text changes its letters and keeps their place. Blocking a view leaves
 
 - A superscript that is a character of its own, such as "²", is text. Nothing changes for it.
 - Fractions, ruby text and mathematics are not covered.
-- The Flutter and React Native SDKs are not built yet.
+- The screens of the Flutter and React Native SDKs are not covered.

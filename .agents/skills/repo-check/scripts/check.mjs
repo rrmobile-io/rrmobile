@@ -15,6 +15,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { changelogsToCheck, versionProblems } from '../../release-version/scripts/version.mjs'
+import { docListProblems } from './doc-lists.mjs'
 import { longFileProblems, readFrozen, sourceLengths } from './long-files.mjs'
 import { MAP, readMap, readPage, readSources, sharedNumberProblems } from './shared-numbers.mjs'
 
@@ -505,7 +506,15 @@ try {
   error(MAP, `The numbers the SDKs share could not be checked: ${cause.message}`)
 }
 
-// ------------------------------------------- 13. one commit (--commit) -----
+// ------------------------------- 13. lists that fall behind the code ----
+
+try {
+  for (const { file, message } of docListProblems()) error(file, message)
+} catch (cause) {
+  error('.agents/skills/repo-check/scripts/doc-lists.mjs', `The lists in the documents could not be checked: ${cause.message}`)
+}
+
+// ------------------------------------------- 14. one commit (--commit) -----
 // Looks at what a single commit changed and flags the changes that most often
 // break the shared context. These are warnings: a person or an agent has to
 // read the change to know whether anything is actually wrong.
