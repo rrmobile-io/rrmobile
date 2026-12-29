@@ -14,7 +14,6 @@ String? pictureUrl(ImageProvider? provider) {
   }
   try {
     final dynamic other = inner;
-    // ignore: avoid_dynamic_calls
     final Object? url = other.url;
     return url is String ? url : null;
   } catch (_) {

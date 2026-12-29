@@ -21,13 +21,14 @@ const at = (...parts) => path.join(root, ...parts)
 
 /** The files each tool of CI reads, by the folder it runs in. A tool with no file has no entry. */
 export function groups(files) {
-  const found = { gradle: {}, nativeKotlin: [], swift: [], clang: [], dartFormat: {}, dartAnalyze: {}, eslint: {}, prettier: {} }
+  const found = { gradle: {}, nativeKotlin: [], functions: [], swift: [], clang: [], dartFormat: {}, dartAnalyze: {}, eslint: {}, prettier: {} }
   const add = (group, folder, file) => (group[folder] ??= []).push(file)
   for (const file of files) {
     const sdk = file.match(/^(sdks\/(?:android|kmp))\/.+\.kts?$/)
     if (sdk) add(found.gradle, sdk[1], file)
 
     if (/^sdks\/(flutter|react-native)\/.+\.kts?$/.test(file)) found.nativeKotlin.push(file)
+    if (/^sdks\/.+\/src\/.+\.kt$/.test(file)) found.functions.push(file)
 
     if (file === 'Package.swift' || /^sdks\/(ios|flutter|react-native)\/.+\.swift$/.test(file)) found.swift.push(file)
     if (/^sdks\/react-native\/.+\.(h|mm)$/.test(file)) found.clang.push(file)
@@ -128,6 +129,12 @@ function jobs(found, fix) {
     const only = `-PlintFiles=${found.nativeKotlin.map((file) => at(file)).join(path.delimiter)}`
     const run = [[at('sdks/android/gradlew'), '-p', at('.agents/skills/repo-check/kotlin'), ...tasks, '--continue', '--console=plain', only]]
     list.push({ name: 'ktlint and detekt, sdks/flutter and sdks/react-native', count: found.nativeKotlin.length, cwd: '.', env: { JAVA_HOME }, missing: JAVA_HOME ? null : 'a JDK', run, says: gradleFindings })
+  }
+
+  if (found.functions.length > 0) {
+    const JAVA_HOME = javaHome()
+    const run = [['node', at('.agents/skills/repo-check/scripts/complex-functions.mjs'), ...found.functions]]
+    list.push({ name: 'the size of the functions, Kotlin', count: found.functions.length, cwd: '.', env: { JAVA_HOME }, missing: JAVA_HOME ? null : 'a JDK', run })
   }
 
   const { version, env } = found.swift.length + found.clang.length > 0 ? xcodeSetup() : {}

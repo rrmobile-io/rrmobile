@@ -194,7 +194,7 @@ internal class Transport(
                     val text =
                         try {
                             socket.receive()
-                        } catch (error: Throwable) {
+                        } catch (_: Throwable) {
                             currentCoroutineContext().ensureActive()
                             null
                         } ?: break
@@ -378,6 +378,6 @@ internal class Transport(
         /** How much of what a backend said goes to the log. */
         const val SAID = 200
 
-        val TOKEN = Regex("token=[^&\\s\\]\\[,)\"']*")
+        val TOKEN = Regex("""token=[^&\s\]\[,)"']*""")
     }
 }

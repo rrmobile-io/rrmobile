@@ -7,12 +7,10 @@ enum Reader {
   typealias Wireframe = [String: Any]
 
   static func tree(_ node: Node) -> Wireframe {
-    // swiftlint:disable:next force_try force_cast
     try! JSONSerialization.jsonObject(with: Data(node.json.json().utf8)) as! Wireframe
   }
 
   static func object(_ value: JSONValue) -> Any {
-    // swiftlint:disable:next force_try
     try! JSONSerialization.jsonObject(with: Data(value.json().utf8), options: [.fragmentsAllowed])
   }
 

@@ -48,6 +48,8 @@ It checks:
 - the tables in `specs/features/index.md` and `specs/feature-specs/index.md` do not say how far a feature is built;
 - no file git would commit holds a private key or a token in a known format (GitHub, AWS, Google, Stripe, Slack, npm, Anthropic, OpenAI). A made-up value that only looks like one may carry `repo-check: not a secret` on its line.
 
+It does not measure functions, which needs a JDK. `node .agents/skills/repo-check/scripts/complex-functions.mjs` does: no Kotlin function of an SDK in `complex-functions.json`, which was over detekt's limit for complexity or length when the check came, has grown. The check before a commit and the workflow `native-kotlin` run it. A function that got smaller is a warning until the same script with `--lower` lowers its number.
+
 ## Step 2: Review what the script cannot check
 
 Read the pages involved and compare them. Look for:

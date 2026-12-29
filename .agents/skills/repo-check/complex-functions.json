@@ -1,0 +1,441 @@
+{
+  "sdks/android/record-compose/src/main/java/io/rrmobile/android/compose/internal/ContentReader.kt": {
+    "input": {
+      "complexity": 24
+    }
+  },
+  "sdks/android/record-compose/src/main/java/io/rrmobile/android/compose/internal/NodeReader.kt": {
+    "read": {
+      "complexity": 96,
+      "lines": 181
+    }
+  },
+  "sdks/android/record-compose/src/main/java/io/rrmobile/android/compose/internal/boxes/LayerReader.kt": {
+    "layersOf": {
+      "complexity": 26
+    }
+  },
+  "sdks/android/record-compose/src/main/java/io/rrmobile/android/compose/internal/drawing/DrawingReader.kt": {
+    "read": {
+      "complexity": 17
+    }
+  },
+  "sdks/android/record-compose/src/main/java/io/rrmobile/android/compose/internal/drawing/VectorReader.kt": {
+    "path": {
+      "complexity": 16
+    },
+    "pathData": {
+      "complexity": 26,
+      "lines": 83
+    }
+  },
+  "sdks/android/record-compose/src/main/java/io/rrmobile/android/compose/internal/style/LayerStyle.kt": {
+    "canMerge": {
+      "complexity": 21
+    }
+  },
+  "sdks/android/record-compose/src/main/java/io/rrmobile/android/compose/internal/style/ShapeReader.kt": {
+    "corners": {
+      "complexity": 15
+    },
+    "roundedRect": {
+      "complexity": 26
+    }
+  },
+  "sdks/android/record-compose/src/main/java/io/rrmobile/android/compose/internal/style/StyleReader.kt": {
+    "read": {
+      "complexity": 19
+    }
+  },
+  "sdks/android/record-compose/src/main/java/io/rrmobile/android/compose/internal/text/TextReader.kt": {
+    "read": {
+      "complexity": 65,
+      "lines": 142
+    }
+  },
+  "sdks/android/record-compose/src/main/java/io/rrmobile/android/compose/internal/text/TextSpanReader.kt": {
+    "read": {
+      "complexity": 29
+    }
+  },
+  "sdks/android/record/src/androidTest/java/io/rrmobile/android/RecorderTest.kt": {
+    "apply": {
+      "complexity": 21
+    }
+  },
+  "sdks/android/record/src/androidTest/java/io/rrmobile/android/StyleTest.kt": {
+    "aTextTheDeviceCutShortIsRecordedAsShown": {
+      "complexity": 17
+    }
+  },
+  "sdks/android/record/src/androidTest/java/io/rrmobile/android/ViewsTextTest.kt": {
+    "theTextAsShown": {
+      "complexity": 17
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/Json.kt": {
+    "number": {
+      "complexity": 16
+    },
+    "string": {
+      "complexity": 17
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/PaintGradients.kt": {
+    "of": {
+      "complexity": 17
+    },
+    "read": {
+      "complexity": 19
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/Privacy.kt": {
+    "node": {
+      "complexity": 41,
+      "lines": 86
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/TreeWalker.kt": {
+    "view": {
+      "complexity": 32,
+      "lines": 67
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/drawing/DrawableGradients.kt": {
+    "gradient": {
+      "complexity": 19
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/drawing/DrawableKinds.kt": {
+    "holdsPicture": {
+      "complexity": 18
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/drawing/DrawableReader.kt": {
+    "open": {
+      "complexity": 29,
+      "lines": 61
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/drawing/PlainBoxReader.kt": {
+    "box": {
+      "complexity": 44
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/drawing/ShapeWriter.kt": {
+    "emit": {
+      "complexity": 40,
+      "lines": 86
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/drawing/ViewDrawingReader.kt": {
+    "read": {
+      "complexity": 24
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/events/Differ.kt": {
+    "properties": {
+      "complexity": 31
+    },
+    "reordered": {
+      "complexity": 20
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/events/GuestMounts.kt": {
+    "natives": {
+      "complexity": 26
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/events/GuestTree.kt": {
+    "apply": {
+      "complexity": 15
+    },
+    "mutation": {
+      "complexity": 30
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/events/HeldBack.kt": {
+    "changed": {
+      "complexity": 15
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/react/ReactNativeViews.kt": {
+    "expoImageUrl": {
+      "complexity": 19
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/recorder/CheckedOptions.kt": {
+    "checkedOptions": {
+      "complexity": 18
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/recorder/DeviceFonts.kt": {
+    "familyName": {
+      "complexity": 20
+    },
+    "parse": {
+      "complexity": 25,
+      "lines": 61
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/recorder/Recorder.kt": {
+    "read": {
+      "complexity": 18
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/recorder/TouchRecorder.kt": {
+    "onTouch": {
+      "complexity": 21
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/text/DrawnTextReader.kt": {
+    "drawn": {
+      "complexity": 20,
+      "lines": 63
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/text/IconOutlines.kt": {
+    "outlines": {
+      "complexity": 15,
+      "lines": 71
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/text/PreparedTextReader.kt": {
+    "prepared": {
+      "complexity": 36,
+      "lines": 72
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/text/SharedSpanStyle.kt": {
+    "hoist": {
+      "complexity": 16
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/text/TextSpanReader.kt": {
+    "difference": {
+      "complexity": 32
+    },
+    "spans": {
+      "complexity": 20
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/text/ViewParagraphs.kt": {
+    "split": {
+      "complexity": 38,
+      "lines": 102
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/text/ViewTextReader.kt": {
+    "text": {
+      "complexity": 23
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/views/ShapeCutter.kt": {
+    "shape": {
+      "complexity": 17,
+      "lines": 68
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/views/ViewChildren.kt": {
+    "children": {
+      "complexity": 54,
+      "lines": 91
+    },
+    "end": {
+      "complexity": 18
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/views/ViewContent.kt": {
+    "read": {
+      "complexity": 64,
+      "lines": 157
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/views/ViewLook.kt": {
+    "outline": {
+      "complexity": 25
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/web/WebOrigins.kt": {
+    "rule": {
+      "complexity": 20
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/web/WebPages.kt": {
+    "images": {
+      "complexity": 15
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/web/WebViewRegistry.kt": {
+    "afterRead": {
+      "complexity": 19
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/widgets/ControlWidget.kt": {
+    "button": {
+      "complexity": 31,
+      "lines": 97
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/widgets/EditorWidget.kt": {
+    "read": {
+      "complexity": 20
+    }
+  },
+  "sdks/android/record/src/main/java/io/rrmobile/android/internal/widgets/ImageWidget.kt": {
+    "read": {
+      "complexity": 33,
+      "lines": 84
+    }
+  },
+  "sdks/android/upload/src/main/java/io/rrmobile/android/upload/internal/Transport.kt": {
+    "send": {
+      "complexity": 16
+    }
+  },
+  "sdks/flutter/rrmobile_record/android/src/main/kotlin/io/rrmobile/flutter/record/RRMobileRecordPlugin.kt": {
+    "natives": {
+      "complexity": 16
+    },
+    "onMethodCall": {
+      "complexity": 20
+    }
+  },
+  "sdks/flutter/rrmobile_upload/android/src/main/kotlin/io/rrmobile/flutter/upload/Options.kt": {
+    "record": {
+      "complexity": 25
+    }
+  },
+  "sdks/flutter/rrmobile_upload/android/src/main/kotlin/io/rrmobile/flutter/upload/RRMobileUploadPlugin.kt": {
+    "onMethodCall": {
+      "complexity": 15
+    }
+  },
+  "sdks/kmp/record-compose/src/iosMain/kotlin/io/rrmobile/kmp/compose/internal/Target.ios.kt": {
+    "find": {
+      "complexity": 15
+    }
+  },
+  "sdks/kmp/record-compose/src/skikoMain/kotlin/io/rrmobile/kmp/compose/internal/Reader.kt": {
+    "node": {
+      "complexity": 112,
+      "lines": 156
+    }
+  },
+  "sdks/kmp/record-compose/src/skikoMain/kotlin/io/rrmobile/kmp/compose/internal/boxes/BoxReader.kt": {
+    "boxes": {
+      "complexity": 61,
+      "lines": 121
+    },
+    "sameBox": {
+      "complexity": 19
+    }
+  },
+  "sdks/kmp/record-compose/src/skikoMain/kotlin/io/rrmobile/kmp/compose/internal/boxes/BoxStyles.kt": {
+    "drawn": {
+      "complexity": 27
+    },
+    "layer": {
+      "complexity": 16
+    }
+  },
+  "sdks/kmp/record-compose/src/skikoMain/kotlin/io/rrmobile/kmp/compose/internal/boxes/ImageAddress.kt": {
+    "sourcedAddress": {
+      "complexity": 16
+    }
+  },
+  "sdks/kmp/record-compose/src/skikoMain/kotlin/io/rrmobile/kmp/compose/internal/controls/Scroll.kt": {
+    "scrollOf": {
+      "complexity": 23
+    }
+  },
+  "sdks/kmp/record-compose/src/skikoMain/kotlin/io/rrmobile/kmp/compose/internal/drawing/PathScope.kt": {
+    "keep": {
+      "complexity": 16
+    }
+  },
+  "sdks/kmp/record-compose/src/skikoMain/kotlin/io/rrmobile/kmp/compose/internal/drawing/RoundedRect.kt": {
+    "roundedRect": {
+      "complexity": 28
+    }
+  },
+  "sdks/kmp/record-compose/src/skikoMain/kotlin/io/rrmobile/kmp/compose/internal/text/TextReader.kt": {
+    "readText": {
+      "complexity": 52,
+      "lines": 87
+    }
+  },
+  "sdks/kmp/record-compose/src/skikoMain/kotlin/io/rrmobile/kmp/compose/internal/text/TextStyles.kt": {
+    "textStyle": {
+      "complexity": 21
+    }
+  },
+  "sdks/kmp/record/src/commonMain/kotlin/io/rrmobile/kmp/internal/Differ.kt": {
+    "diff": {
+      "complexity": 16
+    },
+    "reordered": {
+      "complexity": 17
+    },
+    "update": {
+      "complexity": 23
+    }
+  },
+  "sdks/kmp/record/src/commonMain/kotlin/io/rrmobile/kmp/internal/Json.kt": {
+    "append": {
+      "complexity": 15
+    }
+  },
+  "sdks/kmp/record/src/commonMain/kotlin/io/rrmobile/kmp/internal/Pointers.kt": {
+    "find": {
+      "complexity": 15
+    }
+  },
+  "sdks/kmp/record/src/commonMain/kotlin/io/rrmobile/kmp/internal/RecordingSession.kt": {
+    "handle": {
+      "complexity": 25
+    }
+  },
+  "sdks/kmp/record/src/commonMain/kotlin/io/rrmobile/kmp/internal/Sampler.kt": {
+    "take": {
+      "complexity": 17
+    }
+  },
+  "sdks/kmp/record/src/commonMain/kotlin/io/rrmobile/kmp/internal/SessionPointers.kt": {
+    "take": {
+      "complexity": 20
+    }
+  },
+  "sdks/kmp/record/src/wasmJsMain/kotlin/io/rrmobile/kmp/internal/WebRecording.kt": {
+    "rrwebOptions": {
+      "complexity": 35,
+      "lines": 82
+    }
+  },
+  "sdks/kmp/upload/src/ktorMain/kotlin/io/rrmobile/kmp/upload/internal/SocketAnswer.kt": {
+    "topLevel": {
+      "complexity": 26
+    }
+  },
+  "sdks/kmp/upload/src/ktorMain/kotlin/io/rrmobile/kmp/upload/internal/Uploader.kt": {
+    "emitted": {
+      "complexity": 16
+    },
+    "handle": {
+      "complexity": 15
+    }
+  },
+  "sdks/react-native/record/android/src/main/java/io/rrmobile/reactnative/record/RecordOptionsReader.kt": {
+    "read": {
+      "complexity": 18
+    },
+    "sampling": {
+      "complexity": 16
+    }
+  },
+  "sdks/react-native/upload/android/src/main/java/io/rrmobile/reactnative/upload/RRMobileReactNativeUploadModule.kt": {
+    "uploaderOptions": {
+      "complexity": 19
+    }
+  }
+}

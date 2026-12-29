@@ -100,7 +100,6 @@ IconText? iconOf(
   }
   double baseline;
   try {
-    // ignore: invalid_use_of_protected_member
     baseline = paragraph.computeDistanceToActualBaseline(
       ui.TextBaseline.alphabetic,
     );

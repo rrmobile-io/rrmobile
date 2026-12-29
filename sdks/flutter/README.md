@@ -91,7 +91,7 @@ fvm flutter analyze
 
 `fvm dart format --output=none --set-exit-if-changed lib test example` only checks the layout, as CI does. What a package adds to the rules is in its `analysis_options.yaml`: stricter types. The recorder's script for the web is not checked yet.
 
-The Kotlin and Swift code of the packages is checked with the tools of the [Android](../android/README.md#lint-and-format) and the [iOS SDK](../ios/README.md#lint-and-format), with their defaults: ktlint and detekt, and swift-format. The packages build only inside an app, so ktlint and detekt run from a small Gradle build in `.agents/skills/repo-check/kotlin`, which also checks the React Native SDK. From the repo root:
+The Kotlin and Swift code of the packages is checked with the tools of the [Android](../android/README.md#lint-and-format) and the [iOS SDK](../ios/README.md#lint-and-format), with the same rules: ktlint and detekt, and swift-format. The packages build only inside an app, so ktlint and detekt run from a small Gradle build in `.agents/skills/repo-check/kotlin`, which also checks the React Native SDK. From the repo root:
 
 ```sh
 sdks/android/gradlew -p .agents/skills/repo-check/kotlin ktlintFormat
@@ -100,7 +100,7 @@ xcrun swift-format format --in-place --recursive --parallel sdks/flutter
 xcrun swift-format lint --strict --recursive --parallel sdks/flutter
 ```
 
-Of each two commands the first lays the code out and the second checks it, as the workflows `native-kotlin` and `native-swift` do. What detekt found when it was added is listed in `detekt-baseline.xml` in that folder, and does not fail. Do not add to the list: fix what a change brings, or suppress it in the code with `@Suppress("RuleName")` and a reason. After fixing something that is listed, take it out with the task `detektBaseline`, and check that the list only got shorter.
+Of each two commands the first lays the code out and the second checks it, as the workflows `native-kotlin` and `native-swift` do. What detekt found when it was added is listed in `detekt-baseline.xml` in that folder, and does not fail. Do not add to the list: fix what a change brings, or suppress it in the code with `@Suppress("RuleName")` and a reason. After fixing something that is listed, take it out with the task `detektBaseline`, and check that the list only got shorter. A function on the list may not grow either, as in the [Android SDK](../android/README.md#lint-and-format).
 
 ## Release
 

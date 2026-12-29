@@ -35,7 +35,7 @@ internal object ImageUrls {
         val raw = pair.substringBefore('=')
         return try {
             URLDecoder.decode(raw, "UTF-8")
-        } catch (error: IllegalArgumentException) {
+        } catch (_: IllegalArgumentException) {
             raw
         }
     }

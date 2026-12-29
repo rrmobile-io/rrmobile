@@ -16,9 +16,9 @@ allprojects {
     version = providers.gradleProperty("VERSION_NAME").get()
 }
 
-// How the code is laid out, and what is known to go wrong in Kotlin code: ktlint and detekt, both with
-// their defaults (README.md, "Lint and format"). With -PlintFiles they read only the files it names, by
-// their full paths with a `:` between them, as the check before a commit does.
+// How the code is laid out, and what is known to go wrong in Kotlin code: ktlint and detekt
+// (README.md, "Lint and format"). With -PlintFiles they read only the files it names, by their full paths
+// with a `:` between them, as the check before a commit does.
 val lintFiles =
     providers
         .gradleProperty("lintFiles")

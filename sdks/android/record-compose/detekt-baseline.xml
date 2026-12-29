@@ -18,7 +18,6 @@
     <ID>CyclomaticComplexMethod:TextSpanReader.kt:TextSpanReader$fun read: List&lt;Map&lt;String, Any?&gt;&gt;?</ID>
     <ID>CyclomaticComplexMethod:VectorReader.kt:VectorReader$private fun path: Map&lt;String, Any?&gt;?</ID>
     <ID>CyclomaticComplexMethod:VectorReader.kt:VectorReader.Companion$fun pathData: String</ID>
-    <ID>EmptyFunctionBlock:Markers.kt:MarkerElement${}</ID>
     <ID>LongMethod:NodeReader.kt:NodeReader$fun read: Wireframe?</ID>
     <ID>LongMethod:TextReader.kt:TextReader$fun read</ID>
     <ID>LongMethod:VectorReader.kt:VectorReader.Companion$fun pathData: String</ID>
@@ -27,55 +26,11 @@
     <ID>LoopWithTooManyJumpStatements:TextNodeReader.kt:TextNodeReader$for</ID>
     <ID>LoopWithTooManyJumpStatements:TextReader.kt:TextReader$for</ID>
     <ID>LoopWithTooManyJumpStatements:TextSpanReader.kt:TextSpanReader$for</ID>
-    <ID>MagicNumber:Boxes.kt:0.5f</ID>
-    <ID>MagicNumber:BrushReader.kt:BrushReader$0.5f</ID>
-    <ID>MagicNumber:Colors.kt:255</ID>
-    <ID>MagicNumber:DrawingReader.kt:DrawingReader$4</ID>
-    <ID>MagicNumber:DrawingReader.kt:DrawingReader.ComposePaths$3</ID>
-    <ID>MagicNumber:DrawingReader.kt:DrawingReader.ComposePaths$4</ID>
-    <ID>MagicNumber:DrawingReader.kt:DrawingReader.ComposePaths$5</ID>
-    <ID>MagicNumber:DrawingReader.kt:DrawingReader.ComposePaths$6</ID>
-    <ID>MagicNumber:DrawingReader.kt:DrawingReader.ComposePaths$7</ID>
-    <ID>MagicNumber:LayerStyle.kt:LayerStyle$100f</ID>
-    <ID>MagicNumber:Numbers.kt:1000f</ID>
-    <ID>MagicNumber:Numbers.kt:100f</ID>
-    <ID>MagicNumber:Numbers.kt:10f</ID>
-    <ID>MagicNumber:Packed.kt:Packed$0xFFFFFFFFL</ID>
-    <ID>MagicNumber:Packed.kt:Packed$32</ID>
-    <ID>MagicNumber:ShapeReader.kt:ShapeReader$4</ID>
-    <ID>MagicNumber:StyleReader.kt:StyleReader$0.5f</ID>
-    <ID>MagicNumber:TextReader.kt:TextReader$0.5f</ID>
-    <ID>MagicNumber:TextStyleReader.kt:TextStyleReader$400</ID>
-    <ID>MagicNumber:VectorReader.kt:VectorReader$4f</ID>
-    <ID>MagicNumber:VectorReader.kt:VectorReader.Companion$10000f</ID>
     <ID>NestedBlockDepth:ShapeReader.kt:ShapeReader$private fun roundedRect: Pair&lt;Rect, FloatArray&gt;?</ID>
-    <ID>ReturnCount:Boxes.kt:internal fun inside: LayoutCoordinates</ID>
-    <ID>ReturnCount:Boxes.kt:internal fun sameBox: Boolean</ID>
-    <ID>ReturnCount:BrushReader.kt:BrushReader$fun background: Boolean</ID>
     <ID>ReturnCount:BrushReader.kt:BrushReader$fun gradient: Map&lt;String, Any?&gt;?</ID>
-    <ID>ReturnCount:BrushReader.kt:BrushReader$private fun stops: List&lt;Map&lt;String, Any?&gt;&gt;?</ID>
-    <ID>ReturnCount:Colors.kt:internal fun hex: String?</ID>
-    <ID>ReturnCount:ComposeWalker.kt:ComposeWalker$override fun contains: Boolean</ID>
     <ID>ReturnCount:ContentReader.kt:ContentReader$fun controlOf: Control?</ID>
-    <ID>ReturnCount:ControlMaker.kt:ControlMaker$fun asControl: Wireframe?</ID>
     <ID>ReturnCount:DrawingReader.kt:DrawingReader$@Suppress("UNCHECKED_CAST") fun read: Drawn?</ID>
-    <ID>ReturnCount:DrawingReader.kt:DrawingReader$private fun drawingNode: Any?</ID>
-    <ID>ReturnCount:Drawings.kt:Drawings$fun asLeaf: Map&lt;String, Any?&gt;?</ID>
-    <ID>ReturnCount:KeptText.kt:KeptText$fun holdsFor: Boolean</ID>
-    <ID>ReturnCount:LayerReader.kt:LayerReader$fun finish</ID>
-    <ID>ReturnCount:LayerStyle.kt:LayerStyle$fun canMerge: Boolean</ID>
-    <ID>ReturnCount:NodeDrawings.kt:NodeDrawings$private fun nodesOf: List&lt;Any&gt;</ID>
-    <ID>ReturnCount:NodeReader.kt:NodeReader$fun read: Wireframe?</ID>
-    <ID>ReturnCount:ShapeReader.kt:ShapeReader$fun corners: Corners?</ID>
     <ID>ReturnCount:ShapeReader.kt:ShapeReader$private fun roundedRect: Pair&lt;Rect, FloatArray&gt;?</ID>
-    <ID>ReturnCount:StyleReader.kt:StyleReader$private fun border</ID>
-    <ID>ReturnCount:TextNodeReader.kt:TextNodeReader$fun drawn: DrawnText?</ID>
-    <ID>ReturnCount:TextNodeReader.kt:TextNodeReader$fun fittedSize: TextUnit</ID>
-    <ID>ReturnCount:TextNodeReader.kt:TextNodeReader$fun shownText: String?</ID>
     <ID>ReturnCount:TextReader.kt:TextReader$fun read</ID>
-    <ID>ReturnCount:TextStyleReader.kt:TextStyleReader$fun shadow: Map&lt;String, Any?&gt;?</ID>
-    <ID>ReturnCount:VectorReader.kt:VectorReader$private fun drawing: Map&lt;String, Any?&gt;?</ID>
-    <ID>ReturnCount:VectorReader.kt:VectorReader$private fun group: List&lt;Map&lt;String, Any?&gt;&gt;?</ID>
-    <ID>ReturnCount:VectorReader.kt:VectorReader$private fun path: Map&lt;String, Any?&gt;?</ID>
   </CurrentIssues>
 </SmellBaseline>
