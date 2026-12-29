@@ -20,6 +20,8 @@
 // (specs/format/rrweb-mapping.md#the-page). A box with no width or no height
 // adds nothing to how far an element scrolls, so it is 1 pixel at least. An
 // inline box does not take a paragraph's `text-indent` to what it holds.
+// The stand-in for the phone's keyboard lies over every wireframe, those added
+// after it included: no wireframe has a `z-index` (feature spec 017, rule 8).
 
 import { familyCss } from "../style/fonts.ts";
 import type { FontTable } from "../style/fonts.ts";
@@ -45,6 +47,7 @@ img.rrm-image::before { content: ""; position: absolute; left: 0; top: 0; width:
 .rrm-web-frame { position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; margin: 0; padding: 0; border: 0; background: #ffffff; display: none; }
 .rrm-web.rrm-web-shown { outline: none; background: #ffffff; }
 .rrm-web.rrm-web-shown > .rrm-web-frame { display: block; }
+.rrm-keyboard { position: absolute; left: 0; bottom: 0; width: 100%; z-index: 1; box-sizing: border-box; margin: 0; padding: 0; border: 0; background-size: 100% 100%; background-repeat: no-repeat; pointer-events: none; }
 .rrm-widget { position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; margin: 0; padding: 0; border-radius: inherit; }
 .rrm-widget:not(:only-child) { opacity: 0; }
 .rrm-checkbox, .rrm-radio { accent-color: #3b82f6; }

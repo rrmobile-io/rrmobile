@@ -2,6 +2,15 @@
 
 What changes for a page or a service that uses `@rrmobile/convert`.
 
+## Unreleased
+
+### Added
+
+- A replay shows a simple keyboard while the phone's keyboard was open, at the height it had, with keys that fit the field: letters, digits, or a plain box for a password. Recordings you already have show it too, so their replays look different. To keep them as they were, turn it off with the new option `keyboard`: `new Converter({ keyboard: false })` or `convertEvents(events, { keyboard: false })`.
+- The keyboard in a replay has the letters of the user's keyboard, in English, Arabic, French and German, when the recording says which language it had. The next release of the Android and iOS SDKs records that. In other recordings the letter keys are blank.
+- The return key in a replay shows what it does, such as done, go, send or next, and a field for digits and signs has those keys, when the recording says so. The next release of the Android and iOS SDKs records that.
+- While the keyboard is open, `convert` can answer with an event more than before, and a full snapshot holds one more element, a `div` with the class `rrm-keyboard`.
+
 ## 0.3.0
 
 ### Changed

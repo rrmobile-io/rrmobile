@@ -10,6 +10,8 @@ export const HTML_ID = 3;
 export const HEAD_ID = 4;
 export const STYLE_ID = 5;
 export const STYLE_TEXT_ID = 6;
+/** The stand-in for the phone's keyboard. It is no wireframe, and always has this ID. */
+export const KEYBOARD_ID = 7;
 const WIREFRAME_ID_BASE = 16;
 // The nodes of recorded web pages (specs/format/rrweb-mapping.md#web-views).
 // They are numbered from here on through the whole recording, so no two pages

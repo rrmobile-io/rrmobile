@@ -84,21 +84,21 @@ Says which screen is showing, how large the app's window is and where the record
 
 The fields of `rrmobile`:
 
-| Field             | Type   | Required | Meaning                                                                                                                                              |
-| ----------------- | ------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `version`         | number | yes      | The [format version](/format/versioning)                                                                                                             |
-| `platform`        | string | yes      | `android`, `ios`, `flutter`, `react-native` or `kmp`                                                                                                 |
-| `toolkit`         | string | yes      | The toolkit that was recorded, such as `compose`. A screen built with two has both, joined by `+`: `compose+views`                                   |
-| `sdk`             | string | yes      | The version of the SDK that made the recording                                                                                                       |
-| `appVersion`      | string | yes      | The app's version, as its users see it                                                                                                               |
-| `appBuild`        | string | yes      | The app's build number, written as text                                                                                                              |
-| `osVersion`       | string | yes      | The version of the operating system                                                                                                                  |
-| `density`         | number | yes      | Screen pixels per point                                                                                                                              |
-| `layoutDirection` | string | yes      | `ltr` or `rtl`                                                                                                                                       |
-| `deviceModel`     | string | no       | The model of the device, such as `Pixel 9`                                                                                                           |
-| `os`              | string | no       | The operating system, where `platform` does not say it: `android`, `ios`, `macos`, `windows` or `linux`. Only the Kotlin Multiplatform SDK writes it |
-| `locale`          | string | no       | The user's language, as a BCP 47 tag such as `en-US`                                                                                                 |
-| `fonts`           | object | no       | The font the device draws each font family with. See [Fonts](#fonts)                                                                                 |
+| Field             | Type   | Required | Meaning                                                                                                                                                     |
+| ----------------- | ------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `version`         | number | yes      | The [format version](/format/versioning)                                                                                                                    |
+| `platform`        | string | yes      | `android`, `ios`, `flutter`, `react-native` or `kmp`                                                                                                        |
+| `toolkit`         | string | yes      | The toolkit that was recorded, such as `compose`. A screen built with two has both, joined by `+`: `compose+views`                                          |
+| `sdk`             | string | yes      | The version of the SDK that made the recording                                                                                                              |
+| `appVersion`      | string | yes      | The app's version, as its users see it                                                                                                                      |
+| `appBuild`        | string | yes      | The app's build number, written as text                                                                                                                     |
+| `osVersion`       | string | yes      | The version of the operating system                                                                                                                         |
+| `density`         | number | yes      | Screen pixels per point                                                                                                                                     |
+| `layoutDirection` | string | yes      | `ltr` or `rtl`                                                                                                                                              |
+| `deviceModel`     | string | no       | The model of the device, such as `Pixel 9`                                                                                                                  |
+| `os`              | string | no       | The operating system, where `platform` does not say it: `android`, `ios`, `macos`, `windows` or `linux`. The Kotlin Multiplatform and Flutter SDKs write it |
+| `locale`          | string | no       | The user's language, as a BCP 47 tag such as `en-US`                                                                                                        |
+| `fonts`           | object | no       | The font the device draws each font family with. See [Fonts](#fonts)                                                                                        |
 
 1. `deviceModel` is personal data. An SDK MUST leave it out unless the `includePii` [option](/api/options#metadata) is on. `locale` is sent with and without it.
 2. The meta event carries nothing that identifies the user. A user ID is the uploader's business ([decision 0012](/architecture/decisions/0012-uploader-wraps-recorder)).
@@ -398,15 +398,15 @@ An event from a [record plugin](/api/plugins), or one of rrmobile's own events t
 
 Plugin names that start with `rrmobile/` are reserved. These are all of them:
 
-| Plugin name            | Payload                                     | When                                                                                |
-| ---------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `rrmobile/lifecycle@1` | `{ "state": "background" or "foreground" }` | The app goes to the background or returns ([Recorder](/api/recorder#app-lifecycle)) |
-| `rrmobile/keyboard@1`  | `{ "visible": boolean, "height": number }`  | The on-screen keyboard opens, closes or changes height                              |
-| `rrmobile/web@1`       | See [Web pages](#web-pages)                 | A recorded web page emits an event, or stops being recorded                         |
+| Plugin name            | Payload                                                         | When                                                                                |
+| ---------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `rrmobile/lifecycle@1` | `{ "state": "background" or "foreground" }`                     | The app goes to the background or returns ([Recorder](/api/recorder#app-lifecycle)) |
+| `rrmobile/keyboard@1`  | `{ "visible": boolean, "height": number, "language"?: string }` | The on-screen keyboard opens, closes, or changes height or language                 |
+| `rrmobile/web@1`       | See [Web pages](#web-pages)                                     | A recorded web page emits an event, or stops being recorded                         |
 
 The number after `@` is the version of that payload. It goes up when the payload changes in a way an old reader cannot handle.
 
-The keyboard is not part of the app's UI and is never recorded as wireframes. `height` is how much of the app's window it covers.
+The keyboard is not part of the app's UI and is never recorded as wireframes. `height` is how much of the app's window it covers. `language` is the language the open keyboard types in, as a BCP 47 tag such as `ar` or `fr-FR`. It is left out when the keyboard is closed and when the system does not say which language it is. It is never filled with the device's language, which is the `locale` of the [meta event](#meta).
 
 ### Web pages
 

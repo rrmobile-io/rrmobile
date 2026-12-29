@@ -1,7 +1,7 @@
 import UIKit
 
-/// What a recording listens to besides the UI: the plugins' observers, the keyboard, the touches and the
-/// app's lifecycle.
+/// What a recording listens to besides the UI: the plugins' observers, the touches and the app's
+/// lifecycle. The keyboard is in Recorder+Keyboard.swift.
 extension Recorder {
   /// Calls each plugin's observer once, on the recorder's queue (specs/api/plugins.md#observer).
   func observe(
@@ -22,40 +22,6 @@ extension Recorder {
           recording.options.errorHandler?(error)
         }
       }
-    }
-  }
-
-  /// Reports the keyboard when it opens, closes or changes height (specs/format/events.md#plugin).
-  /// Main thread only.
-  func observeKeyboard(of recording: Session) {
-    let center = NotificationCenter.default
-    let changed: (Notification) -> Void = { [weak self, weak recording] notification in
-      guard let self, let recording, self.isActive(recording), !recording.inBackground else {
-        return
-      }
-      var height: CGFloat = 0
-      if notification.name != UIResponder.keyboardWillHideNotification,
-        let frame = (notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?
-          .cgRectValue,
-        let window = TreeReader.windows()?.key
-      {
-        // The keyboard's frame is given on the screen. The height is what it covers of the app's window.
-        let inWindow = window.convert(frame, from: window.screen.coordinateSpace)
-        height = max(0, inWindow.intersection(window.bounds).height)
-        if !height.isFinite { height = 0 }
-      }
-      guard abs(height - recording.keyboardHeight) >= 0.5 else { return }
-      recording.keyboardHeight = height
-      self.addPlugin(
-        "rrmobile/keyboard@1", ["visible": .bool(height > 0), "height": .number(r1(height))],
-        to: recording)
-    }
-    for name in [
-      UIResponder.keyboardWillShowNotification, UIResponder.keyboardWillChangeFrameNotification,
-      UIResponder.keyboardWillHideNotification,
-    ] {
-      recording.observers.append(
-        center.addObserver(forName: name, object: nil, queue: .main, using: changed))
     }
   }
 

@@ -7,6 +7,7 @@ What changes for someone who runs `local-replay`, from npm or as a Docker image.
 ### Added
 
 - A request may come compressed with `Content-Encoding: gzip`, as the uploader's option `compressRequests` sends it. The limit of 32 MB counts it after it is unpacked.
+- A replay shows a simple keyboard while the phone's keyboard was open, with keys that fit the field the user was in, and the letters of its language when the SDK recorded that. Recordings you already have show it too.
 
 ### Changed
 

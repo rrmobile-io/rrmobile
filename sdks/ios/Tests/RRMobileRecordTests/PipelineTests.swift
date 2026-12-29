@@ -284,7 +284,7 @@ final class TouchRecorderTests: XCTestCase {
     x: CGFloat = 0, y: CGFloat = 0, at time: Int64, type: Int = TouchRecorder.finger
   ) {
     clock = time
-    recorder.handle([(touch, CGPoint(x: x, y: y), type, .zero)], phase)
+    recorder.handle([(touch, CGPoint(x: x, y: y), type)], phase)
   }
 
   func testATapIsAStartAndAnEnd() {

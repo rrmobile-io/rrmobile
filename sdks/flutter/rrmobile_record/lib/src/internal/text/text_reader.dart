@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart' show EditableTextState;
 
 import '../../options.dart';
 import '../tree/wireframe.dart';
+import 'field_keys.dart';
 import 'icon_text.dart';
 import 'letters.dart';
 import 'text_look.dart';
@@ -242,6 +243,15 @@ class TextReader {
       state?.widget.textInputAction,
       editable.maxLines,
     );
+    if (!password) {
+      final Map<String, Object?>? keys = FieldKeys.of(
+        keyboard,
+        state?.widget.textInputAction,
+      );
+      if (keys != null && keys.isNotEmpty) {
+        wireframe.props = <String, Object?>{...?wireframe.props, ...keys};
+      }
+    }
     wireframe.focused = editable.hasFocus;
     final TextLook look = TextLook(editable.text?.style, editable.textScaler);
     final Map<String, Object?> style = look.style(lines: true);

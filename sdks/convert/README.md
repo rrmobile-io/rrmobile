@@ -55,7 +55,7 @@ The file can be served from your own site as well. It is what the Flutter SDK lo
 
 ### Notes
 
-- `convert` answers with a list: usually one rrweb event, none for an event the replay cannot use, and two when the converter adds one, such as the click after a tap.
+- `convert` answers with a list: usually one rrweb event, none for an event the replay cannot use, and two when the converter adds one, such as the click after a tap or the keyboard when it opens.
 - A converter keeps a copy of the wireframe tree. A piece of a recording can be converted by itself when it starts at a full snapshot.
 - A recording in a format version the converter does not read throws a `ConvertError`.
 - `onWarning` is called when an event names a wireframe that is not on the screen. Such an event is converted as far as it can be, or left out.
@@ -81,7 +81,8 @@ record({ emit, plugins: [composePlugin()] });
 Every event of the wireframe format, every wireframe type and every style property, taps, and the first finger of a touch. A [web view's page](https://www.rrmobile.io/docs/features/004-web-views) is replayed in a frame inside its `web` wireframe, and put back, with new IDs, whenever the app's full snapshot or a UI change builds that wireframe again.
 
 - The look of placeholders, empty images and controls that hold nothing is the converter's own choice. A control that holds what the device showed is drawn as the device drew it, and a round progress indicator that shows no amount turns.
-- `rrmobile/keyboard@1` and `rrmobile/lifecycle@1` pass through and draw nothing.
+- While the phone's keyboard was open, the replay shows a simple keyboard in its place, with keys that fit the field the user was in, and letters when the recording says which language the keyboard had. It is the converter's own drawing: the keyboard itself is never recorded. `new Converter({ keyboard: false })` and `convertEvents(events, { keyboard: false })` leave it out.
+- `rrmobile/keyboard@1` and `rrmobile/lifecycle@1` pass through.
 
 ## Source
 

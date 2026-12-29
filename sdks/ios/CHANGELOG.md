@@ -6,7 +6,15 @@ What changes for an app that uses the iOS SDK: `RRMobileRecord` and `RRMobileUpl
 
 ### Added
 
+- The keyboard event, `rrmobile/keyboard@1`, says which language the user's keyboard types in: `language`, such as `ar` or `fr-FR`. A replay made with the next release of `@rrmobile/convert` puts that language's letters on its keyboard. It is left out when the phone does not say. There is nothing to change, and what the user types is not part of it.
 - `compressRequests` in the uploader's options compresses the requests sent by POST with gzip. It is off by default, so there is nothing to change. Turn it on when your server reads a body with `Content-Encoding: gzip`: it helps where a network or a server allows no WebSocket. A server that answers 400 or 415 gets the same events again uncompressed, and `errorHandler` is told once.
+- A text field's recording says what the return key of its keyboard does, such as `done` or `send`, and which keys the keyboard has for `.numbersAndPunctuation`, `.namePhonePad` and `.webSearch`. A replay made with the next release of `@rrmobile/convert` shows those keys. There is nothing to change.
+
+### Fixed
+
+- A field with the keyboard type `.asciiCapableNumberPad` is recorded as the input kind `number`. It was `text`. If you set `maskAllInputs` to `false` and name kinds in `maskInputOptions`, the field now follows `number`: check that it is masked as you want.
+- When your app moves its own window, for example to make room for the keyboard, the replay moves with it, and the keyboard and the touches are in the right place. The screen stayed where it was, the keyboard was too low or missing, and touches were recorded below where they were. Moving a view inside the window was right before. There is nothing to change.
+- A window that your app moves with a transform, such as a banner that slides in, is where the screen shows it. It was moved twice as far.
 
 ## 0.3.0
 

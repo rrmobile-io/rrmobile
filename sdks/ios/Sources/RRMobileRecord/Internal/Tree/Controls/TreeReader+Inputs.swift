@@ -45,6 +45,7 @@ extension TreeReader {
     input.isPassword = TreeReader.isPassword(
       secure: field.isSecureTextEntry, content: field.textContentType)
     input.inputKind = kind
+    TreeReader.readKeys(of: field, into: input)
     input.maskDecision = context.mask
     input.ignored = context.ignore
     if let font = field.font { TextReader.apply(font, to: &input.style) }
@@ -97,6 +98,7 @@ extension TreeReader {
     node.inputKind = TreeReader.inputKind(
       keyboard: textView.keyboardType, returnKey: textView.returnKeyType, search: false,
       multiline: true)
+    TreeReader.readKeys(of: textView, into: node)
     node.maskDecision = context.mask
     node.ignored = context.ignore
     if let font = textView.font { TextReader.apply(font, to: &node.style) }
@@ -111,12 +113,45 @@ extension TreeReader {
   ) -> InputKind {
     switch keyboard {
     case .emailAddress: return .email
-    case .numberPad, .decimalPad, .numbersAndPunctuation: return .number
+    case .numberPad, .decimalPad, .numbersAndPunctuation, .asciiCapableNumberPad: return .number
     case .phonePad, .namePhonePad: return .tel
     case .URL, .webSearch: return .url
     default: break
     }
     if search || returnKey == .search { return .search }
     return multiline ? .textarea : .text
+  }
+
+  /// What the keyboard of an input looks like, where its kind does not say it
+  /// (specs/format/wireframes.md#input). A password input says neither.
+  private static func readKeys(of input: UITextInputTraits, into node: Node) {
+    guard !node.isPassword else { return }
+    node.keyboard = keyboard(input.keyboardType ?? .default)
+    node.enterKey = enterKey(input.returnKeyType ?? .default)
+  }
+
+  /// The keys of a keyboard that has others than those of its input kind. Nil for every other one.
+  static func keyboard(_ type: UIKeyboardType) -> String? {
+    switch type {
+    case .numbersAndPunctuation: return "numbers-and-signs"
+    case .namePhonePad: return "text"
+    case .webSearch: return "web-search"
+    default: return nil
+    }
+  }
+
+  /// What the return key does. Nil for a plain one.
+  static func enterKey(_ type: UIReturnKeyType) -> String? {
+    switch type {
+    case .done: return "done"
+    case .go: return "go"
+    case .send: return "send"
+    case .next: return "next"
+    case .search, .google, .yahoo: return "search"
+    case .join: return "join"
+    case .route: return "route"
+    case .continue: return "continue"
+    default: return nil
+    }
   }
 }

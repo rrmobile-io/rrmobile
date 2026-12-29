@@ -59,6 +59,12 @@ export class Screen {
     this.pageShown = pageShown;
   }
 
+  /** The root wireframe, whose element is the page's body. */
+  get root(): Wireframe | null {
+    if (this.rootId === null) return null;
+    return this.entries.get(this.rootId)?.wireframe ?? null;
+  }
+
   /** Forgets the screen and starts again with this root. Gives back the page's body. */
   start(root: Wireframe): ElementNode {
     this.entries.clear();

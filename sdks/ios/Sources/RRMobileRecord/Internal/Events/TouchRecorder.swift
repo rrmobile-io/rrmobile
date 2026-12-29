@@ -90,7 +90,7 @@ final class TouchRecorder {
   private let output: Output
   private let now: () -> Int64
   private var observers: [(window: UIWindow, observer: TouchObserver)] = []
-  /// Where the key window is on the screen. Touches are measured from its top left corner.
+  /// Where the area of the app's window starts in the scene. Touches are measured from there.
   private var keyOrigin = CGPoint.zero
 
   /// The touches that are down, at the place of the number the format gives each.
@@ -113,7 +113,7 @@ final class TouchRecorder {
 
   /// Puts an observer on every window of `windows` that has none, and takes it off windows that are gone.
   func attach(to windows: [UIWindow], key: UIWindow) {
-    keyOrigin = key.frame.origin
+    keyOrigin = WindowPlace.area(of: key)
     if observers.count == windows.count, zip(observers, windows).allSatisfy({ $0.window === $1 }) {
       return
     }
@@ -134,8 +134,9 @@ final class TouchRecorder {
         self.handle(
           own.map { touch in
             (
-              ObjectIdentifier(touch), touch.location(in: window),
-              TouchRecorder.pointerType(of: touch), window.frame.origin
+              ObjectIdentifier(touch),
+              WindowPlace.point(touch.location(in: window), of: window),
+              TouchRecorder.pointerType(of: touch)
             )
           }, phase)
       }
@@ -187,18 +188,16 @@ final class TouchRecorder {
     }
   }
 
-  /// - Parameter touches: each touch, where it is in its window, what it is, and where its window is on the screen.
+  /// - Parameter touches: each touch, where it is in the scene, and what it is.
   func handle(
-    _ touches: [(
-      touch: ObjectIdentifier, location: CGPoint, pointerType: Int, windowOrigin: CGPoint
-    )], _ phase: TouchObserver.Phase
+    _ touches: [(touch: ObjectIdentifier, location: CGPoint, pointerType: Int)],
+    _ phase: TouchObserver.Phase
   ) {
     let time = now()
     output.activity()
     for touch in touches {
       let point = CGPoint(
-        x: touch.location.x + touch.windowOrigin.x - keyOrigin.x,
-        y: touch.location.y + touch.windowOrigin.y - keyOrigin.y)
+        x: touch.location.x - keyOrigin.x, y: touch.location.y - keyOrigin.y)
       switch phase {
       case .began:
         guard !fingers.contains(touch.touch) else { continue }

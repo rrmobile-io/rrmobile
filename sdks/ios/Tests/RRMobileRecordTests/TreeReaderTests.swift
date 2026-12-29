@@ -164,6 +164,46 @@ final class TreeReaderTests: XCTestCase {
     XCTAssertEqual(
       TreeReader.inputKind(
         keyboard: .default, returnKey: .default, search: false, multiline: false), .text)
+    XCTAssertEqual(
+      TreeReader.inputKind(
+        keyboard: .asciiCapableNumberPad, returnKey: .default, search: false, multiline: false),
+      .number)
+  }
+
+  func testTheKeysOfAKeyboardThatItsKindDoesNotSay() throws {
+    let field = UITextField(frame: CGRect(x: 0, y: 0, width: 200, height: 34))
+    let plain = try read(field)
+    XCTAssertNil(plain.json["keyboard"])
+    XCTAssertNil(plain.json["enterKey"])
+
+    let keyboards: [(UIKeyboardType, String?)] = [
+      (.numbersAndPunctuation, "numbers-and-signs"), (.namePhonePad, "text"),
+      (.webSearch, "web-search"), (.numberPad, nil), (.asciiCapableNumberPad, nil),
+    ]
+    for (type, name) in keyboards {
+      field.keyboardType = type
+      XCTAssertEqual(try read(field).json["keyboard"], name.map { .string($0) })
+    }
+    let enterKeys: [(UIReturnKeyType, String?)] = [
+      (.done, "done"), (.go, "go"), (.send, "send"), (.next, "next"), (.search, "search"),
+      (.google, "search"), (.join, "join"), (.route, "route"), (.continue, "continue"),
+      (.default, nil), (.emergencyCall, nil),
+    ]
+    for (type, name) in enterKeys {
+      field.returnKeyType = type
+      XCTAssertEqual(try read(field).json["enterKey"], name.map { .string($0) })
+    }
+
+    let editor = UITextView(frame: CGRect(x: 0, y: 0, width: 200, height: 80))
+    editor.returnKeyType = .send
+    XCTAssertEqual(try read(editor).json["enterKey"], .string("send"))
+
+    field.keyboardType = .numbersAndPunctuation
+    field.returnKeyType = .done
+    field.isSecureTextEntry = true
+    let password = try read(field)
+    XCTAssertNil(password.json["keyboard"])
+    XCTAssertNil(password.json["enterKey"])
   }
 
   func testControls() throws {

@@ -6,7 +6,13 @@ What changes for an app that uses the Android SDK: `record`, `record-compose`, `
 
 ### Added
 
+- The keyboard event, `rrmobile/keyboard@1`, says which language the user's keyboard types in: `language`, such as `ar` or `fr-FR`. A replay made with the next release of `@rrmobile/convert` puts that language's letters on its keyboard. It is left out when the phone does not say. There is nothing to change, and what the user types is not part of it.
+- An input says what the return key of its keyboard does, such as `next` or `search`, in Views and in Compose, and an `EditText` for a date or a time says that its keyboard has digits. A replay made with the next release of `@rrmobile/convert` draws those keys. A password says neither. There is nothing to change.
 - `compressRequests` in the uploader's options compresses the requests sent by POST with gzip. It is off by default, so there is nothing to change. Turn it on when your server reads a body with `Content-Encoding: gzip`: it helps where a network or a server allows no WebSocket. A server that answers 400 or 415 gets the same events again uncompressed, and `errorHandler` is told once.
+
+### Fixed
+
+- A screen that Android pushes up for the keyboard, as `android:windowSoftInputMode="adjustPan"` does, is recorded where the user saw it. It stayed in place in the replay, touches on it were too low, and before Android 11 the keyboard could be missing. There is nothing to change.
 
 ## 0.3.0
 

@@ -17,6 +17,7 @@ import io.rrmobile.android.internal.IdRegistry
 import io.rrmobile.android.internal.PrivacyRules
 import io.rrmobile.android.internal.TreeWalker
 import io.rrmobile.android.internal.events.Pipeline
+import io.rrmobile.android.internal.views.windowOnScreen
 import io.rrmobile.android.internal.web.WebViewRegistry
 
 /**
@@ -219,11 +220,14 @@ internal class Recorder(
     private fun keyboard(
         visible: Boolean,
         height: Float,
+        language: String?,
     ) {
+        val payload = linkedMapOf<String, Any?>("visible" to visible, "height" to height)
+        if (language != null) payload["language"] = language
         queue.enqueue { timestamp ->
             pipeline.extra(
                 Pipeline.EVENT_PLUGIN,
-                linkedMapOf("plugin" to "rrmobile/keyboard@1", "payload" to linkedMapOf("visible" to visible, "height" to height)),
+                linkedMapOf("plugin" to "rrmobile/keyboard@1", "payload" to payload),
                 timestamp,
             )
         }
@@ -295,7 +299,7 @@ internal class Recorder(
         // that holds this tree, also one the pipeline writes later as a checkout.
         val toolkit = walker.toolkit
         val guestsOnly = walker.guestsOnly
-        main.getLocationOnScreen(targets.origin)
+        windowOnScreen(main, targets.origin)
         targets.tree = root
 
         val resized = started && (root.width != lastWidth || root.height != lastHeight)

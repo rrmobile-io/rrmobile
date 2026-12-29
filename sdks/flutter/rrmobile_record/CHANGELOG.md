@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- On Android and iOS a text field's recording says what the return key of its keyboard does, such as `next` or `search`, and which keys the keyboard has for a date and for a number with a sign. A replay made with the next release of `@rrmobile/convert` draws those keys. A password says neither. There is nothing to change.
+
 ## 0.3.0
 
 ### Added
