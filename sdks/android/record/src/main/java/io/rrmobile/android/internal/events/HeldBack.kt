@@ -50,21 +50,18 @@ internal class HeldBack(
         for (id in changes.blurred) {
             // Editing ended: the last value of the input goes out before the blur.
             waitingInputs.remove(id)?.let { if (known(id)) input(it.change, timestamp) }
-            if (known(id) && allowed(TouchInteraction.Blur)) {
-                incremental(
-                    linkedMapOf("source" to Pipeline.SOURCE_INTERACTION, "type" to TouchInteraction.Blur.number, "id" to id),
-                    timestamp,
-                )
-            }
+            if (known(id)) interaction(TouchInteraction.Blur, id, timestamp)
         }
-        for (id in changes.focused) {
-            if (allowed(TouchInteraction.Focus)) {
-                incremental(
-                    linkedMapOf("source" to Pipeline.SOURCE_INTERACTION, "type" to TouchInteraction.Focus.number, "id" to id),
-                    timestamp,
-                )
-            }
-        }
+        for (id in changes.focused) interaction(TouchInteraction.Focus, id, timestamp)
+    }
+
+    private fun interaction(
+        type: TouchInteraction,
+        id: Int,
+        timestamp: Long,
+    ) {
+        if (!allowed(type)) return
+        incremental(linkedMapOf("source" to Pipeline.SOURCE_INTERACTION, "type" to type.number, "id" to id), timestamp)
     }
 
     /** Emits what has waited for long enough. */

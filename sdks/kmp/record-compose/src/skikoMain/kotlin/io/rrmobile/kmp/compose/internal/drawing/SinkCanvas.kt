@@ -39,7 +39,9 @@ internal class SinkCanvas : Canvas {
     /** `[a, b, c, d, e, f]` of the drawing's matrix, or `null` when nothing moved it. */
     fun affine(): FloatArray? {
         val v = matrix.values
-        if (v[0] == 1f && v[1] == 0f && v[4] == 0f && v[5] == 1f && v[12] == 0f && v[13] == 0f) return null
+        val sameShape = v[0] == 1f && v[1] == 0f && v[4] == 0f && v[5] == 1f
+        val samePlace = v[12] == 0f && v[13] == 0f
+        if (sameShape && samePlace) return null
         return floatArrayOf(v[0], v[1], v[4], v[5], v[12], v[13])
     }
 

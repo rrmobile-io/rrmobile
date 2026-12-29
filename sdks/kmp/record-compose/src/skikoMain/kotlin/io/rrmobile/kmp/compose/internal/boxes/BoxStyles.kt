@@ -81,20 +81,29 @@ internal class BoxStyles(
             if (shape != null) radius(box, shape, size, info)
         }
         if (rotation != 0f || scaleX != 1f || scaleY != 1f) {
-            val transform = LinkedHashMap<String, Any?>()
-            if (rotation != 0f) transform["rotation"] = number(rotation)
-            if (scaleX != 1f) transform["scaleX"] = number(scaleX)
-            if (scaleY != 1f) transform["scaleY"] = number(scaleY)
-            if (origin != null && (origin.pivotFractionX != 0.5f || origin.pivotFractionY != 0.5f)) {
-                transform["originX"] = number(origin.pivotFractionX)
-                transform["originY"] = number(origin.pivotFractionY)
-            }
-            box.style["transform"] = transform
+            box.style["transform"] = transformOf(rotation, scaleX, scaleY, origin)
             box.layered = true
         }
         // A move is recorded in x and y, not as a transform.
         box.moveX += moveX
         box.moveY += moveY
+    }
+
+    private fun transformOf(
+        rotation: Float,
+        scaleX: Float,
+        scaleY: Float,
+        origin: TransformOrigin?,
+    ): Map<String, Any?> {
+        val transform = LinkedHashMap<String, Any?>()
+        if (rotation != 0f) transform["rotation"] = number(rotation)
+        if (scaleX != 1f) transform["scaleX"] = number(scaleX)
+        if (scaleY != 1f) transform["scaleY"] = number(scaleY)
+        if (origin != null && (origin.pivotFractionX != 0.5f || origin.pivotFractionY != 0.5f)) {
+            transform["originX"] = number(origin.pivotFractionX)
+            transform["originY"] = number(origin.pivotFractionY)
+        }
+        return transform
     }
 
     /** Cuts the box off at [shape], which can leave only a part of it. */

@@ -2,19 +2,10 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ComplexCondition:Reader.kt:Reader$!keep &amp;&amp; !context.insideControl &amp;&amp; control == null &amp;&amp; result.type == "view" &amp;&amp; kept.size == 1 &amp;&amp; identifier == null</ID>
-    <ID>ComplexCondition:Reader.kt:Reader$control != null &amp;&amp; result.type == control.type &amp;&amp; result.children.isEmpty() &amp;&amp; !paints(result) &amp;&amp; kept.size == 1 &amp;&amp; placedBy !== info.coordinates</ID>
-    <ID>ComplexCondition:Reader.kt:Reader$scroll != null &amp;&amp; around != null &amp;&amp; around.last &lt; scroll.step &amp;&amp; box.index &gt;= scroll.step</ID>
-    <ID>ComplexCondition:SinkCanvas.kt:SinkCanvas$v[0] == 1f &amp;&amp; v[1] == 0f &amp;&amp; v[4] == 0f &amp;&amp; v[5] == 1f &amp;&amp; v[12] == 0f &amp;&amp; v[13] == 0f</ID>
-    <ID>ComplexCondition:TextReader.kt:TextReader$cut == null &amp;&amp; !input.softWrap &amp;&amp; ellipsis &amp;&amp; layout.lineCount &gt; 1</ID>
-    <ID>ComplexCondition:TextReader.kt:TextReader$end &lt;= start || end &gt; text.length || (ranges.isNotEmpty() &amp;&amp; start &lt; ranges.last().second)</ID>
-    <ID>ComplexCondition:TextStyles.kt:TextStyles$shadow == null || shadow == Shadow.None || !shadow.color.isSpecified || shadow.color.alpha &lt;= 0f</ID>
     <ID>CyclomaticComplexMethod:BoxReader.kt:BoxReader$fun boxes: List&lt;Box&gt;</ID>
     <ID>CyclomaticComplexMethod:BoxReader.kt:BoxReader$private fun sameBox: Boolean</ID>
     <ID>CyclomaticComplexMethod:BoxStyles.kt:BoxStyles$fun drawn: Boolean</ID>
-    <ID>CyclomaticComplexMethod:BoxStyles.kt:BoxStyles$fun layer</ID>
     <ID>CyclomaticComplexMethod:ImageAddress.kt:internal fun sourcedAddress: ImageAddress?</ID>
-    <ID>CyclomaticComplexMethod:PathScope.kt:PathScope$private fun keep</ID>
     <ID>CyclomaticComplexMethod:Reader.kt:Reader$private fun node: Wireframe?</ID>
     <ID>CyclomaticComplexMethod:RoundedRect.kt:internal fun roundedRect: Pair&lt;Rect, FloatArray&gt;?</ID>
     <ID>CyclomaticComplexMethod:Scroll.kt:internal fun scrollOf: Scroll?</ID>

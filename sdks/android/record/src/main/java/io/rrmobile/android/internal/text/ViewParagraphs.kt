@@ -33,7 +33,15 @@ internal class ViewParagraphs(
         val left: Int,
         val right: Int,
         val side: String?,
-    )
+    ) {
+        fun isAt(
+            left: Int,
+            right: Int,
+            side: String?,
+        ): Boolean = this.left == left && this.right == right && this.side == side
+
+        fun fills(width: Int): Boolean = left == 0 && right == width
+    }
 
     private val runs = ArrayList<Run>()
     private val beside = ParagraphMarks()
@@ -108,7 +116,7 @@ internal class ViewParagraphs(
             val right = layout.getParagraphRight(line)
             val side = textSide(view, layout, line)
             val run = runs.lastOrNull()
-            if (run == null || opens || run.left != left || run.right != right || run.side != side) {
+            if (run == null || opens || !run.isAt(left, right, side)) {
                 runs.add(Run(line, line, left, right, side))
             } else {
                 run.last = line
@@ -119,7 +127,7 @@ internal class ViewParagraphs(
 
         val style = whole.style
         val only = runs[0]
-        if (runs.size == 1 && marks.isEmpty() && only.left == 0 && only.right == layout.width) {
+        if (runs.size == 1 && marks.isEmpty() && only.fills(layout.width)) {
             val own = style ?: LinkedHashMap<String, Any?>().also { whole.style = it }
             restyle(view, layout, text, only, own)
             if (own.isEmpty()) whole.style = null

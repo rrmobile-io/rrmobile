@@ -76,22 +76,15 @@ internal class ViewChildren(
                 reach.offset(child.left.toFloat(), child.top.toFloat())
             }
             reach.offset(-scrollX.toFloat(), -scrollY.toFloat())
-            if (reach.left < -EDGE || reach.top < -EDGE || reach.right > group.width + EDGE ||
-                reach.bottom > group.height + EDGE
-            ) {
-                outside = true
-            }
-            if (reach.left < padLeft - EDGE || reach.top < padTop - EDGE || reach.right > innerRight + EDGE ||
-                reach.bottom > innerBottom + EDGE
-            ) {
-                inPadding = true
-            }
+            if (reachesOutOf(0, 0, group.width, group.height)) outside = true
+            if (reachesOutOf(padLeft, padTop, innerRight, innerBottom)) inPadding = true
         }
 
         // A view that moves its content by its scroll position is a scrolling wireframe (rule 31).
         // One that was scrolled once stays one, so that scrolling back to the start is a scroll too.
         var axes = trait and SCROLLS
-        if (scrollX != 0 || scrollY != 0 || (scrolled.isNotEmpty() && scrolled.containsKey(group))) {
+        val hasScrolled = scrolled.isNotEmpty() && scrolled.containsKey(group)
+        if (scrollX != 0 || scrollY != 0 || hasScrolled) {
             val before = scrolled[group] ?: 0
             val now = before or (if (scrollY != 0) ViewTraits.SCROLLS_DOWN else 0) or (if (scrollX != 0) ViewTraits.SCROLLS_ACROSS else 0)
             if (now != before) scrolled[group] = now
@@ -104,7 +97,10 @@ internal class ViewChildren(
         // has that box: its children reach into the padding as soon as they move.
         var holder = wireframe
         val padded = padLeft != 0 || padTop != 0 || innerRight != group.width || innerBottom != group.height
-        if (padded && group.clipToPadding && innerRight > padLeft && innerBottom > padTop && (axes != 0 || lazy || inPadding)) {
+        val hasInside = innerRight > padLeft && innerBottom > padTop
+        val needsBox = axes != 0 || lazy || inPadding
+        val boxed = padded && group.clipToPadding && hasInside && needsBox
+        if (boxed) {
             holder =
                 reading.part(
                     group,
@@ -136,7 +132,8 @@ internal class ViewChildren(
         // (rule 32). Any other view cuts off the views that reach outside it when the view around
         // it clips its children, which is what Android does unless told otherwise (rule 9). A
         // scrolling wireframe cuts its children off as it is.
-        if (lazy || (axes == 0 && outside && clipped(group))) styleOf(wireframe)["clip"] = true
+        val cutsOff = lazy || (axes == 0 && outside && clipped(group))
+        if (cutsOff) styleOf(wireframe)["clip"] = true
         // A React Native view group cuts off its children at its box, rounded by its border
         // radius, which its background gave its style (feature spec 010, rule 17): with rounded
         // corners even a child that stays inside the box is cut off at them.
@@ -199,6 +196,14 @@ internal class ViewChildren(
             }
         if (content == null) holder.add(spacer) else content.add(spacer)
     }
+
+    /** Whether the child that was measured last is drawn past the edges of a box in the view. */
+    private fun reachesOutOf(
+        left: Int,
+        top: Int,
+        right: Int,
+        bottom: Int,
+    ): Boolean = reach.left < left - EDGE || reach.top < top - EDGE || reach.right > right + EDGE || reach.bottom > bottom + EDGE
 
     /** True when what [view] holds is cut off at its bounds: by the view around it, or by the window. */
     private fun clipped(view: View): Boolean {

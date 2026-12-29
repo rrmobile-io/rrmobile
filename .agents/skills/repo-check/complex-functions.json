@@ -21,9 +21,6 @@
     }
   },
   "sdks/android/record-compose/src/main/java/io/rrmobile/android/compose/internal/drawing/VectorReader.kt": {
-    "path": {
-      "complexity": 16
-    },
     "pathData": {
       "complexity": 26,
       "lines": 83
@@ -31,13 +28,10 @@
   },
   "sdks/android/record-compose/src/main/java/io/rrmobile/android/compose/internal/style/LayerStyle.kt": {
     "canMerge": {
-      "complexity": 21
+      "complexity": 19
     }
   },
   "sdks/android/record-compose/src/main/java/io/rrmobile/android/compose/internal/style/ShapeReader.kt": {
-    "corners": {
-      "complexity": 15
-    },
     "roundedRect": {
       "complexity": 26
     }
@@ -49,8 +43,8 @@
   },
   "sdks/android/record-compose/src/main/java/io/rrmobile/android/compose/internal/text/TextReader.kt": {
     "read": {
-      "complexity": 65,
-      "lines": 142
+      "complexity": 63,
+      "lines": 133
     }
   },
   "sdks/android/record-compose/src/main/java/io/rrmobile/android/compose/internal/text/TextSpanReader.kt": {
@@ -74,9 +68,6 @@
     }
   },
   "sdks/android/record/src/main/java/io/rrmobile/android/internal/Json.kt": {
-    "number": {
-      "complexity": 16
-    },
     "string": {
       "complexity": 17
     }
@@ -86,7 +77,7 @@
       "complexity": 17
     },
     "read": {
-      "complexity": 19
+      "complexity": 17
     }
   },
   "sdks/android/record/src/main/java/io/rrmobile/android/internal/Privacy.kt": {
@@ -124,7 +115,7 @@
   },
   "sdks/android/record/src/main/java/io/rrmobile/android/internal/drawing/ShapeWriter.kt": {
     "emit": {
-      "complexity": 40,
+      "complexity": 37,
       "lines": 86
     }
   },
@@ -147,16 +138,8 @@
     }
   },
   "sdks/android/record/src/main/java/io/rrmobile/android/internal/events/GuestTree.kt": {
-    "apply": {
-      "complexity": 15
-    },
     "mutation": {
       "complexity": 30
-    }
-  },
-  "sdks/android/record/src/main/java/io/rrmobile/android/internal/events/HeldBack.kt": {
-    "changed": {
-      "complexity": 15
     }
   },
   "sdks/android/record/src/main/java/io/rrmobile/android/internal/react/ReactNativeViews.kt": {
@@ -194,21 +177,10 @@
       "lines": 63
     }
   },
-  "sdks/android/record/src/main/java/io/rrmobile/android/internal/text/IconOutlines.kt": {
-    "outlines": {
-      "complexity": 15,
-      "lines": 71
-    }
-  },
   "sdks/android/record/src/main/java/io/rrmobile/android/internal/text/PreparedTextReader.kt": {
     "prepared": {
       "complexity": 36,
-      "lines": 72
-    }
-  },
-  "sdks/android/record/src/main/java/io/rrmobile/android/internal/text/SharedSpanStyle.kt": {
-    "hoist": {
-      "complexity": 16
+      "lines": 69
     }
   },
   "sdks/android/record/src/main/java/io/rrmobile/android/internal/text/TextSpanReader.kt": {
@@ -221,7 +193,7 @@
   },
   "sdks/android/record/src/main/java/io/rrmobile/android/internal/text/ViewParagraphs.kt": {
     "split": {
-      "complexity": 38,
+      "complexity": 35,
       "lines": 102
     }
   },
@@ -238,8 +210,8 @@
   },
   "sdks/android/record/src/main/java/io/rrmobile/android/internal/views/ViewChildren.kt": {
     "children": {
-      "complexity": 54,
-      "lines": 91
+      "complexity": 48,
+      "lines": 88
     },
     "end": {
       "complexity": 18
@@ -247,7 +219,7 @@
   },
   "sdks/android/record/src/main/java/io/rrmobile/android/internal/views/ViewContent.kt": {
     "read": {
-      "complexity": 64,
+      "complexity": 62,
       "lines": 157
     }
   },
@@ -258,12 +230,7 @@
   },
   "sdks/android/record/src/main/java/io/rrmobile/android/internal/web/WebOrigins.kt": {
     "rule": {
-      "complexity": 20
-    }
-  },
-  "sdks/android/record/src/main/java/io/rrmobile/android/internal/web/WebPages.kt": {
-    "images": {
-      "complexity": 15
+      "complexity": 17
     }
   },
   "sdks/android/record/src/main/java/io/rrmobile/android/internal/web/WebViewRegistry.kt": {
@@ -318,7 +285,7 @@
   },
   "sdks/kmp/record-compose/src/skikoMain/kotlin/io/rrmobile/kmp/compose/internal/Reader.kt": {
     "node": {
-      "complexity": 112,
+      "complexity": 110,
       "lines": 156
     }
   },
@@ -334,9 +301,6 @@
   "sdks/kmp/record-compose/src/skikoMain/kotlin/io/rrmobile/kmp/compose/internal/boxes/BoxStyles.kt": {
     "drawn": {
       "complexity": 27
-    },
-    "layer": {
-      "complexity": 16
     }
   },
   "sdks/kmp/record-compose/src/skikoMain/kotlin/io/rrmobile/kmp/compose/internal/boxes/ImageAddress.kt": {
@@ -349,11 +313,6 @@
       "complexity": 23
     }
   },
-  "sdks/kmp/record-compose/src/skikoMain/kotlin/io/rrmobile/kmp/compose/internal/drawing/PathScope.kt": {
-    "keep": {
-      "complexity": 16
-    }
-  },
   "sdks/kmp/record-compose/src/skikoMain/kotlin/io/rrmobile/kmp/compose/internal/drawing/RoundedRect.kt": {
     "roundedRect": {
       "complexity": 28
@@ -361,7 +320,7 @@
   },
   "sdks/kmp/record-compose/src/skikoMain/kotlin/io/rrmobile/kmp/compose/internal/text/TextReader.kt": {
     "readText": {
-      "complexity": 52,
+      "complexity": 50,
       "lines": 87
     }
   },
@@ -371,24 +330,11 @@
     }
   },
   "sdks/kmp/record/src/commonMain/kotlin/io/rrmobile/kmp/internal/Differ.kt": {
-    "diff": {
-      "complexity": 16
-    },
     "reordered": {
       "complexity": 17
     },
     "update": {
       "complexity": 23
-    }
-  },
-  "sdks/kmp/record/src/commonMain/kotlin/io/rrmobile/kmp/internal/Json.kt": {
-    "append": {
-      "complexity": 15
-    }
-  },
-  "sdks/kmp/record/src/commonMain/kotlin/io/rrmobile/kmp/internal/Pointers.kt": {
-    "find": {
-      "complexity": 15
     }
   },
   "sdks/kmp/record/src/commonMain/kotlin/io/rrmobile/kmp/internal/RecordingSession.kt": {

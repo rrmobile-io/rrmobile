@@ -43,14 +43,7 @@ internal object Json {
             }
 
             is Iterable<*> -> {
-                out.append('[')
-                var first = true
-                for (item in value) {
-                    if (!first) out.append(',')
-                    first = false
-                    append(out, item)
-                }
-                out.append(']')
+                list(out, value)
             }
 
             is Array<*> -> {
@@ -61,6 +54,20 @@ internal object Json {
                 string(out, value.toString())
             }
         }
+    }
+
+    private fun list(
+        out: StringBuilder,
+        items: Iterable<*>,
+    ) {
+        out.append('[')
+        var first = true
+        for (item in items) {
+            if (!first) out.append(',')
+            first = false
+            append(out, item)
+        }
+        out.append(']')
     }
 
     /** JSON has no NaN and no infinity: they are written as 0. A whole number has no fraction. */

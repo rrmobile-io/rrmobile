@@ -53,7 +53,8 @@ public actual object RRMobile {
             var starting = true
             val errors: (Throwable) -> Unit = { error ->
                 // `record` reports a recording that is already active, and starts nothing. The flow fails with it.
-                if (starting && refused == null && error is IllegalStateException && error.message == ALREADY_ACTIVE) {
+                val isRefusal = error is IllegalStateException && error.message == ALREADY_ACTIVE
+                if (starting && refused == null && isRefusal) {
                     refused = error
                 } else {
                     options.errorHandler?.invoke(error)

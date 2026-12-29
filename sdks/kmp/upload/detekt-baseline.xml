@@ -2,7 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ComplexCondition:Network.kt:KtorNetwork$answer.status !in REDIRECTS || location == null || redirects == AllowedRedirects.NONE || followed++ &gt;= MOST_REDIRECTS</ID>
     <ID>CyclomaticComplexMethod:SocketAnswer.kt:private fun topLevel: Map&lt;String, String&gt;?</ID>
     <ID>CyclomaticComplexMethod:Uploader.kt:Uploader$private fun emitted</ID>
     <ID>CyclomaticComplexMethod:Uploader.kt:Uploader$private fun handle</ID>

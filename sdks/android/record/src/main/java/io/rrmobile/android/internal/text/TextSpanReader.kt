@@ -109,12 +109,10 @@ internal class TextSpanReader(
         if (Build.VERSION.SDK_INT >= 29) {
             val radius = work.shadowLayerRadius
             val shadowColor = work.shadowLayerColor
-            if (radius > 0f && Color.alpha(shadowColor) != 0 &&
-                (
-                    radius != base.shadowLayerRadius || shadowColor != base.shadowLayerColor || work.shadowLayerDx != base.shadowLayerDx ||
-                        work.shadowLayerDy != base.shadowLayerDy
-                )
-            ) {
+            val isOwn =
+                radius != base.shadowLayerRadius || shadowColor != base.shadowLayerColor ||
+                    work.shadowLayerDx != base.shadowLayerDx || work.shadowLayerDy != base.shadowLayerDy
+            if (radius > 0f && Color.alpha(shadowColor) != 0 && isOwn) {
                 map["textShadow"] = letters.shadow(radius, work.shadowLayerDx, work.shadowLayerDy, shadowColor)
             }
         }

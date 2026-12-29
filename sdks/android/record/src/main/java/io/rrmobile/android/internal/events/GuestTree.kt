@@ -73,41 +73,49 @@ internal class GuestTree {
             }
 
             Pipeline.SOURCE_SCROLL -> {
-                val entry = entry(data["id"]) ?: return fail()
-                val x = data["x"]
-                val y = data["y"]
-                val props = LinkedHashMap(entry.props)
-                // A missing one of the two is 0 (specs/format/wireframes.md, Scrolling, rule 1).
-                if (props.containsKey("scrollX") || !zero(x)) props["scrollX"] = x
-                if (props.containsKey("scrollY") || !zero(y)) props["scrollY"] = y
-                entry.props = props
+                scrolled(data)
             }
 
             Pipeline.SOURCE_INPUT -> {
-                val entry = entry(data["id"]) ?: return fail()
-                val props = LinkedHashMap(entry.props)
-                when (entry.type) {
-                    Wireframe.TYPE_INPUT -> {
-                        props["value"] = data["text"]
-                    }
-
-                    // The number written as text (specs/format/events.md, Input).
-                    Wireframe.TYPE_SLIDER -> {
-                        props["value"] =
-                            try {
-                                Json.read(data["text"].toString())
-                            } catch (_: IllegalArgumentException) {
-                                props["value"]
-                            }
-                    }
-
-                    else -> {
-                        props["checked"] = data["isChecked"] == true
-                    }
-                }
-                entry.props = props
+                typed(data)
             }
         }
+    }
+
+    private fun scrolled(data: Map<*, *>) {
+        val entry = entry(data["id"]) ?: return fail()
+        val x = data["x"]
+        val y = data["y"]
+        val props = LinkedHashMap(entry.props)
+        // A missing one of the two is 0 (specs/format/wireframes.md, Scrolling, rule 1).
+        if (props.containsKey("scrollX") || !zero(x)) props["scrollX"] = x
+        if (props.containsKey("scrollY") || !zero(y)) props["scrollY"] = y
+        entry.props = props
+    }
+
+    private fun typed(data: Map<*, *>) {
+        val entry = entry(data["id"]) ?: return fail()
+        val props = LinkedHashMap(entry.props)
+        when (entry.type) {
+            Wireframe.TYPE_INPUT -> {
+                props["value"] = data["text"]
+            }
+
+            // The number written as text (specs/format/events.md, Input).
+            Wireframe.TYPE_SLIDER -> {
+                props["value"] =
+                    try {
+                        Json.read(data["text"].toString())
+                    } catch (_: IllegalArgumentException) {
+                        props["value"]
+                    }
+            }
+
+            else -> {
+                props["checked"] = data["isChecked"] == true
+            }
+        }
+        entry.props = props
     }
 
     /** The subtree as a wireframe with everything inside it. Null when the copy is empty or broken. */

@@ -202,7 +202,7 @@ internal class ShapeWriter(
         if (shapeReach != null && space.clips.isEmpty()) {
             val transform = space.transform()
             // A shape that is only moved reaches as far, moved.
-            if (transform == null || (transform[0] == 1f && transform[1] == 0f && transform[2] == 0f && transform[3] == 1f)) {
+            if (transform == null || onlyMoves(transform)) {
                 val dx = transform?.get(4) ?: 0f
                 val dy = transform?.get(5) ?: 0f
                 val half = if (strokes) (if (paint.strokeWidth > 0f) paint.strokeWidth else 1f) / space.density / 2f else 0f
@@ -239,9 +239,9 @@ internal class ShapeWriter(
         if (shape != DrawnShape.OTHER && !space.matrix.isIdentity) {
             space.matrix.getValues(values)
             // A box stays one only under a move and a scale.
-            if (values[Matrix.MSKEW_X] != 0f || values[Matrix.MSKEW_Y] != 0f || values[Matrix.MPERSP_0] != 0f ||
-                values[Matrix.MPERSP_1] != 0f
-            ) {
+            val skewed = values[Matrix.MSKEW_X] != 0f || values[Matrix.MSKEW_Y] != 0f
+            val inPerspective = values[Matrix.MPERSP_0] != 0f || values[Matrix.MPERSP_1] != 0f
+            if (skewed || inPerspective) {
                 shape = DrawnShape.OTHER
             } else {
                 space.matrix.mapRect(bounds)
@@ -294,4 +294,6 @@ internal class ShapeWriter(
         list.add(path)
         characters += length
     }
+
+    private fun onlyMoves(transform: List<Float>) = transform[0] == 1f && transform[1] == 0f && transform[2] == 0f && transform[3] == 1f
 }

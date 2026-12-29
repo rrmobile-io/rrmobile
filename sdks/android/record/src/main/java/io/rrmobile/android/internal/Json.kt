@@ -25,8 +25,13 @@ internal object Json {
         fun fail(what: String): Nothing = throw IllegalArgumentException("Invalid JSON at $at: $what")
 
         fun space() {
-            while (at < text.length && (text[at] == ' ' || text[at] == '\n' || text[at] == '\r' || text[at] == '\t')) at++
+            while (at < text.length && isSpace(text[at])) at++
         }
+
+        private fun isSpace(c: Char) = c == ' ' || c == '\n' || c == '\r' || c == '\t'
+
+        /** What only a number with a fraction or an exponent has. */
+        private fun isPartOfFraction(c: Char) = c == '.' || c == 'e' || c == 'E' || c == '+' || c == '-'
 
         fun value(): Any? {
             space()
@@ -162,7 +167,7 @@ internal object Json {
                 val c = text[at]
                 if (c in '0'..'9') {
                     at++
-                } else if (c == '.' || c == 'e' || c == 'E' || c == '+' || c == '-') {
+                } else if (isPartOfFraction(c)) {
                     whole = false
                     at++
                 } else {

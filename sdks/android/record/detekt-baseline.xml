@@ -2,34 +2,7 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ComplexCondition:AppLifecycle.kt:AppLifecycle$foreground &amp;&amp; hasBegun() &amp;&amp; startedActivities.isEmpty() &amp;&amp; !activity.isChangingConfigurations</ID>
-    <ID>ComplexCondition:CheckedOptions.kt:touchMove != given.touchMove || touchMoveCallback != given.touchMoveCallback || scroll != given.scroll || mutation != given.mutation</ID>
     <ID>ComplexCondition:DeviceFonts.kt:SystemFontList$file.isNotEmpty() &amp;&amp; !file.contains('/') &amp;&amp; (best == null || (regular &amp;&amp; !bestIsRegular))</ID>
-    <ID>ComplexCondition:DrawableReader.kt:DrawableReader$pathReach.left &gt; -0.01f &amp;&amp; pathReach.top &gt; -0.01f &amp;&amp; pathReach.right &lt; width + 0.01f &amp;&amp; pathReach.bottom &lt; height + 0.01f</ID>
-    <ID>ComplexCondition:InlineBoxReader.kt:InlineBoxReader$span !is DynamicDrawableSpan &amp;&amp; width &gt; 0 &amp;&amp; height &gt; 0 &amp;&amp; slot &lt; ViewSlots.INLINE + ViewSlots.MOST_INLINE</ID>
-    <ID>ComplexCondition:Json.kt:Json.Reader$at &lt; text.length &amp;&amp; (text[at] == ' ' || text[at] == '\n' || text[at] == '\r' || text[at] == '\t')</ID>
-    <ID>ComplexCondition:Json.kt:Json.Reader$c == '.' || c == 'e' || c == 'E' || c == '+' || c == '-'</ID>
-    <ID>ComplexCondition:LetterCanvas.kt:LetterCanvas$values[Matrix.MSKEW_X] != 0f || values[Matrix.MSKEW_Y] != 0f || !(sx &gt; 0f) || !(sy &gt; 0f)</ID>
-    <ID>ComplexCondition:PaintGradients.kt:PaintGradients.Layout$focal != null &amp;&amp; (focal[0].getFloat(shader) != values[0] || focal[1].getFloat(shader) != values[1] || focal[2].getFloat(shader) != 0f)</ID>
-    <ID>ComplexCondition:ParagraphMarks.kt:ParagraphMarks$last != null &amp;&amp; last.left == left &amp;&amp; last.right == right &amp;&amp; Math.abs(last.bottom - top) &lt; 0.5f</ID>
-    <ID>ComplexCondition:Pipeline.kt:Pipeline$(nth != null &amp;&amp; incrementalSinceSnapshot &gt;= nth) || (nms != null &amp;&amp; timestamp - lastSnapshotAt &gt; nms)</ID>
-    <ID>ComplexCondition:PreparedTextReader.kt:PreparedTextReader$style["clip"] != true &amp;&amp; lineHeight &gt; 0f &amp;&amp; (lineHeight &lt; size || laid.boxes != null) &amp;&amp; tallerThanView(view, layout, lines, paint, top)</ID>
-    <ID>ComplexCondition:ProgressFrames.kt:ProgressFrames$last == null || last.value != value || last.width != view.width || last.height != view.height</ID>
-    <ID>ComplexCondition:ShapeWriter.kt:ShapeWriter$transform == null || (transform[0] == 1f &amp;&amp; transform[1] == 0f &amp;&amp; transform[2] == 0f &amp;&amp; transform[3] == 1f)</ID>
-    <ID>ComplexCondition:ShapeWriter.kt:ShapeWriter$values[Matrix.MSKEW_X] != 0f || values[Matrix.MSKEW_Y] != 0f || values[Matrix.MPERSP_0] != 0f || values[Matrix.MPERSP_1] != 0f</ID>
-    <ID>ComplexCondition:TextSpanReader.kt:TextSpanReader$radius &gt; 0f &amp;&amp; Color.alpha(shadowColor) != 0 &amp;&amp; ( radius != base.shadowLayerRadius || shadowColor != base.shadowLayerColor || work.shadowLayerDx != base.shadowLayerDx || work.shadowLayerDy != base.shadowLayerDy )</ID>
-    <ID>ComplexCondition:ViewChildren.kt:ViewChildren$lazy || (axes == 0 &amp;&amp; outside &amp;&amp; clipped(group))</ID>
-    <ID>ComplexCondition:ViewChildren.kt:ViewChildren$padded &amp;&amp; group.clipToPadding &amp;&amp; innerRight &gt; padLeft &amp;&amp; innerBottom &gt; padTop &amp;&amp; (axes != 0 || lazy || inPadding)</ID>
-    <ID>ComplexCondition:ViewChildren.kt:ViewChildren$reach.left &lt; -EDGE || reach.top &lt; -EDGE || reach.right &gt; group.width + EDGE || reach.bottom &gt; group.height + EDGE</ID>
-    <ID>ComplexCondition:ViewChildren.kt:ViewChildren$reach.left &lt; padLeft - EDGE || reach.top &lt; padTop - EDGE || reach.right &gt; innerRight + EDGE || reach.bottom &gt; innerBottom + EDGE</ID>
-    <ID>ComplexCondition:ViewChildren.kt:ViewChildren$scrollX != 0 || scrollY != 0 || (scrolled.isNotEmpty() &amp;&amp; scrolled.containsKey(group))</ID>
-    <ID>ComplexCondition:ViewContent.kt:ViewContent$cut == null &amp;&amp; first != null &amp;&amp; first.type == Wireframe.TYPE_VIEW &amp;&amp; wireframe.type == Wireframe.TYPE_VIEW &amp;&amp; fills(first.box, 0f, 0f, width.toFloat(), height.toFloat())</ID>
-    <ID>ComplexCondition:ViewContent.kt:ViewContent$leftOut &amp;&amp; shown.isEmpty() &amp;&amp; wireframe.type == Wireframe.TYPE_VIEW &amp;&amp; !Shows.paints(wireframe)</ID>
-    <ID>ComplexCondition:ViewContent.kt:ViewContent$trait and ViewTraits.DRAWS != 0 &amp;&amp; parts?.ownsDrawing != true &amp;&amp; view !is TextView &amp;&amp; view !is ImageView</ID>
-    <ID>ComplexCondition:ViewLook.kt:ViewLook$rect &amp;&amp; !(outlineRect.left == 0 &amp;&amp; outlineRect.top == 0 &amp;&amp; outlineRect.right == view.width &amp;&amp; outlineRect.bottom == view.height)</ID>
-    <ID>ComplexCondition:ViewParagraphs.kt:ViewParagraphs$run == null || opens || run.left != left || run.right != right || run.side != side</ID>
-    <ID>ComplexCondition:ViewParagraphs.kt:ViewParagraphs$runs.size == 1 &amp;&amp; marks.isEmpty() &amp;&amp; only.left == 0 &amp;&amp; only.right == layout.width</ID>
-    <ID>ComplexCondition:WebOrigins.kt:WebOrigins.Companion$rest.isEmpty() || rest.contains('/') || rest.contains('?') || rest.contains('#') || rest.contains('@')</ID>
     <ID>CyclomaticComplexMethod:CheckedOptions.kt:internal fun checkedOptions: RecordOptions</ID>
     <ID>CyclomaticComplexMethod:ControlWidget.kt:ControlWidget$private fun button: ViewParts?</ID>
     <ID>CyclomaticComplexMethod:DeviceFonts.kt:FontName$private fun familyName: String?</ID>
@@ -42,12 +15,8 @@
     <ID>CyclomaticComplexMethod:DrawnTextReader.kt:DrawnTextReader$fun drawn: Boolean</ID>
     <ID>CyclomaticComplexMethod:EditorWidget.kt:EditorWidget$override fun read: ViewParts?</ID>
     <ID>CyclomaticComplexMethod:GuestMounts.kt:GuestMounts$fun natives</ID>
-    <ID>CyclomaticComplexMethod:GuestTree.kt:GuestTree$fun apply</ID>
     <ID>CyclomaticComplexMethod:GuestTree.kt:GuestTree$private fun mutation</ID>
-    <ID>CyclomaticComplexMethod:HeldBack.kt:HeldBack$fun changed</ID>
-    <ID>CyclomaticComplexMethod:IconOutlines.kt:IconOutlines$private fun outlines: Glyphs?</ID>
     <ID>CyclomaticComplexMethod:ImageWidget.kt:ImageWidget$override fun read: ViewParts?</ID>
-    <ID>CyclomaticComplexMethod:Json.kt:Json.Reader$private fun number: Any</ID>
     <ID>CyclomaticComplexMethod:Json.kt:Json.Reader$private fun string: String</ID>
     <ID>CyclomaticComplexMethod:PaintGradients.kt:PaintGradients.Layout$fun read: PaintGradient?</ID>
     <ID>CyclomaticComplexMethod:PaintGradients.kt:PaintGradients.Layout.Companion$fun of: Layout?</ID>
@@ -59,7 +28,6 @@
     <ID>CyclomaticComplexMethod:RecorderTest.kt:RecorderTest.Replay$fun apply</ID>
     <ID>CyclomaticComplexMethod:ShapeCutter.kt:ShapeCutter$fun shape</ID>
     <ID>CyclomaticComplexMethod:ShapeWriter.kt:ShapeWriter$fun emit</ID>
-    <ID>CyclomaticComplexMethod:SharedSpanStyle.kt:SharedSpanStyle$fun hoist: List&lt;Map&lt;String, Any?&gt;&gt;?</ID>
     <ID>CyclomaticComplexMethod:StyleTest.kt:StyleTest$@Test fun aTextTheDeviceCutShortIsRecordedAsShown</ID>
     <ID>CyclomaticComplexMethod:TextSpanReader.kt:TextSpanReader$fun spans: List&lt;Map&lt;String, Any?&gt;&gt;?</ID>
     <ID>CyclomaticComplexMethod:TextSpanReader.kt:TextSpanReader$private fun difference: Map&lt;String, Any?&gt;?</ID>
@@ -74,13 +42,11 @@
     <ID>CyclomaticComplexMethod:ViewTextReader.kt:ViewTextReader$fun text: Boolean</ID>
     <ID>CyclomaticComplexMethod:ViewsTextTest.kt:ViewsTextTest$@Test fun theTextAsShown</ID>
     <ID>CyclomaticComplexMethod:WebOrigins.kt:WebOrigins.Companion$private fun rule: Rule?</ID>
-    <ID>CyclomaticComplexMethod:WebPages.kt:WebPages$private fun images</ID>
     <ID>CyclomaticComplexMethod:WebViewRegistry.kt:WebViewRegistry$fun afterRead</ID>
     <ID>LongMethod:ControlWidget.kt:ControlWidget$private fun button: ViewParts?</ID>
     <ID>LongMethod:DeviceFonts.kt:SystemFontList$fun parse: Map&lt;String, Entry&gt;</ID>
     <ID>LongMethod:DrawableReader.kt:DrawableReader$private fun open</ID>
     <ID>LongMethod:DrawnTextReader.kt:DrawnTextReader$fun drawn: Boolean</ID>
-    <ID>LongMethod:IconOutlines.kt:IconOutlines$private fun outlines: Glyphs?</ID>
     <ID>LongMethod:ImageWidget.kt:ImageWidget$override fun read: ViewParts?</ID>
     <ID>LongMethod:PreparedTextReader.kt:PreparedTextReader$fun prepared: Boolean</ID>
     <ID>LongMethod:Privacy.kt:Masker$fun node: Node</ID>
@@ -129,7 +95,6 @@
     <ID>ReturnCount:Recorder.kt:Recorder.&lt;no name provided&gt;$override fun run</ID>
     <ID>ReturnCount:ShapeCutter.kt:ShapeCutter$fun shape</ID>
     <ID>ReturnCount:ShapeWriter.kt:ShapeWriter$fun emit</ID>
-    <ID>ReturnCount:SharedSpanStyle.kt:SharedSpanStyle$fun hoist: List&lt;Map&lt;String, Any?&gt;&gt;?</ID>
     <ID>ReturnCount:TouchRecorder.kt:TouchRecorder$private fun onTouch</ID>
     <ID>ReturnCount:TouchTargets.kt:TouchTargets$fun locate: Int</ID>
     <ID>ReturnCount:TreeWalker.kt:TreeWalker$private fun view: Wireframe?</ID>

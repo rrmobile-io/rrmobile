@@ -2,21 +2,15 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ComplexCondition:LayerStyle.kt:LayerStyle$(backgroundColor != null || backgroundGradient != null) &amp;&amp; (inner.backgroundColor != null || inner.backgroundGradient != null)</ID>
-    <ID>ComplexCondition:TextReader.kt:TextReader$drawn != null &amp;&amp; ((input.overflow != TextOverflow.Clip &amp;&amp; input.overflow != TextOverflow.Visible) || input.maxLines != Int.MAX_VALUE)</ID>
-    <ID>ComplexCondition:TextReader.kt:TextReader$known != null &amp;&amp; known.holdsFor(wireframe.text, modifiers, node) &amp;&amp; (known.fittedBy &lt; 0 || nodes.fittedSize(modifiers[known.fittedBy]) == known.fittedSize)</ID>
-    <ID>ComplexCondition:VectorReader.kt:VectorReader.Companion$rotation == 0f &amp;&amp; scaleX == 1f &amp;&amp; scaleY == 1f &amp;&amp; translationX == 0f &amp;&amp; translationY == 0f</ID>
     <ID>CyclomaticComplexMethod:ContentReader.kt:ContentReader$fun input</ID>
     <ID>CyclomaticComplexMethod:DrawingReader.kt:DrawingReader$@Suppress("UNCHECKED_CAST") fun read: Drawn?</ID>
     <ID>CyclomaticComplexMethod:LayerReader.kt:LayerReader$fun layersOf: ArrayList&lt;Layer&gt;</ID>
     <ID>CyclomaticComplexMethod:LayerStyle.kt:LayerStyle$fun canMerge: Boolean</ID>
     <ID>CyclomaticComplexMethod:NodeReader.kt:NodeReader$fun read: Wireframe?</ID>
-    <ID>CyclomaticComplexMethod:ShapeReader.kt:ShapeReader$fun corners: Corners?</ID>
     <ID>CyclomaticComplexMethod:ShapeReader.kt:ShapeReader$private fun roundedRect: Pair&lt;Rect, FloatArray&gt;?</ID>
     <ID>CyclomaticComplexMethod:StyleReader.kt:StyleReader$fun read</ID>
     <ID>CyclomaticComplexMethod:TextReader.kt:TextReader$fun read</ID>
     <ID>CyclomaticComplexMethod:TextSpanReader.kt:TextSpanReader$fun read: List&lt;Map&lt;String, Any?&gt;&gt;?</ID>
-    <ID>CyclomaticComplexMethod:VectorReader.kt:VectorReader$private fun path: Map&lt;String, Any?&gt;?</ID>
     <ID>CyclomaticComplexMethod:VectorReader.kt:VectorReader.Companion$fun pathData: String</ID>
     <ID>LongMethod:NodeReader.kt:NodeReader$fun read: Wireframe?</ID>
     <ID>LongMethod:TextReader.kt:TextReader$fun read</ID>

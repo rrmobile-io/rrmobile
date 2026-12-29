@@ -48,7 +48,8 @@ internal class AppLifecycle(
     override fun onActivityStopped(activity: Activity) {
         startedActivities.remove(activity)
         // An activity that is rebuilt for a new configuration stops for a moment. That is not the background.
-        if (foreground && hasBegun() && startedActivities.isEmpty() && !activity.isChangingConfigurations) {
+        val wasLast = startedActivities.isEmpty() && !activity.isChangingConfigurations
+        if (foreground && hasBegun() && wasLast) {
             foreground = false
             onBackground()
         }

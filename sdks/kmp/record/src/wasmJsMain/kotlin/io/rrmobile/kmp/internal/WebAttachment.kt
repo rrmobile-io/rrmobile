@@ -262,7 +262,8 @@ public class WebAttachment internal constructor(
         rootTimer =
             jsAfter(ROOT_WAIT_MS) {
                 rootTimer = null
-                if (left || !joined || rootSeen || rootReported) return@jsAfter
+                val isAnswered = rootSeen || rootReported
+                if (left || !joined || isAnswered) return@jsAfter
                 rootReported = true
                 report(IllegalStateException("rrmobile found no RRMobileRoot around the app's content: the recording holds no canvas."))
             }

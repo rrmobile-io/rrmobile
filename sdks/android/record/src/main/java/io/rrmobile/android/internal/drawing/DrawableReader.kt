@@ -258,11 +258,9 @@ internal class DrawableReader(
         // Only paths that leave the bounds grow it, and then by their outlines too. An outline that
         // only reaches past the bounds by half its width, along a path on them, is cut off there by
         // a view that clips what it holds, as most do.
-        if (pathReach.left > -0.01f && pathReach.top > -0.01f && pathReach.right < width + 0.01f &&
-            pathReach.bottom < height + 0.01f
-        ) {
-            return null
-        }
+        val startsInside = pathReach.left > -0.01f && pathReach.top > -0.01f
+        val endsInside = pathReach.right < width + 0.01f && pathReach.bottom < height + 0.01f
+        if (startsInside && endsInside) return null
         val box = reach.union(Reach(0f, 0f, width, height))
         val piece =
             Piece(

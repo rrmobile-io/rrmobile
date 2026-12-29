@@ -136,16 +136,7 @@ internal class VectorReader(
         val stroke = if (width > 0f) color(reflection.get(path, "stroke") as? Brush, number(path, "strokeAlpha", 1f)) else null
         if (stroke != null) {
             map["stroke"] = stroke
-            round2(width).takeIf { it != 1f }?.let { map["strokeWidth"] = it }
-            when (reflection.get(path, "strokeLineCap")) {
-                CAP_ROUND -> map["lineCap"] = "round"
-                CAP_SQUARE -> map["lineCap"] = "square"
-            }
-            when (reflection.get(path, "strokeLineJoin")) {
-                JOIN_ROUND -> map["lineJoin"] = "round"
-                JOIN_BEVEL -> map["lineJoin"] = "bevel"
-            }
-            round2(number(path, "strokeLineMiter", 4f)).takeIf { it != 4f }?.let { map["miterLimit"] = it }
+            outline(path, width, map)
         }
         if (map["fill"] == null && stroke == null) return null
         val start = number(path, "trimPathStart", 0f)
@@ -153,6 +144,24 @@ internal class VectorReader(
         val offset = number(path, "trimPathOffset", 0f)
         if (start != 0f || end != 1f || offset != 0f) map["trim"] = listOf(round3(start), round3(end), round3(offset))
         return map
+    }
+
+    /** How the outline of [path] is drawn, but for its color. */
+    private fun outline(
+        path: Any,
+        width: Float,
+        map: MutableMap<String, Any?>,
+    ) {
+        round2(width).takeIf { it != 1f }?.let { map["strokeWidth"] = it }
+        when (reflection.get(path, "strokeLineCap")) {
+            CAP_ROUND -> map["lineCap"] = "round"
+            CAP_SQUARE -> map["lineCap"] = "square"
+        }
+        when (reflection.get(path, "strokeLineJoin")) {
+            JOIN_ROUND -> map["lineJoin"] = "round"
+            JOIN_BEVEL -> map["lineJoin"] = "bevel"
+        }
+        round2(number(path, "strokeLineMiter", 4f)).takeIf { it != 4f }?.let { map["miterLimit"] = it }
     }
 
     /** A path's commands as SVG path data, written again only when the commands change. */
@@ -210,7 +219,9 @@ internal class VectorReader(
             translationX: Float,
             translationY: Float,
         ): List<Float>? {
-            if (rotation == 0f && scaleX == 1f && scaleY == 1f && translationX == 0f && translationY == 0f) return null
+            val sameSize = scaleX == 1f && scaleY == 1f
+            val samePlace = translationX == 0f && translationY == 0f
+            if (rotation == 0f && sameSize && samePlace) return null
             val radians = Math.toRadians(rotation.toDouble())
             val cos = Math.cos(radians).toFloat()
             val sin = Math.sin(radians).toFloat()

@@ -2,13 +2,8 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ComplexCondition:RRMobile.kt:RRMobile$starting &amp;&amp; refused == null &amp;&amp; error is IllegalStateException &amp;&amp; error.message == ALREADY_ACTIVE</ID>
-    <ID>ComplexCondition:WebAttachment.kt:WebAttachment$left || !joined || rootSeen || rootReported</ID>
     <ID>CyclomaticComplexMethod:Differ.kt:Differ$private fun reordered</ID>
     <ID>CyclomaticComplexMethod:Differ.kt:Differ$private fun update</ID>
-    <ID>CyclomaticComplexMethod:Differ.kt:Differ$public fun diff: Changes</ID>
-    <ID>CyclomaticComplexMethod:Json.kt:Json$private fun append</ID>
-    <ID>CyclomaticComplexMethod:Pointers.kt:HitTest$private fun find: Int?</ID>
     <ID>CyclomaticComplexMethod:RecordingSession.kt:RecordingSession$private fun handle</ID>
     <ID>CyclomaticComplexMethod:Sampler.kt:Sampler$public fun take: List&lt;Map&lt;String, Any?&gt;&gt;</ID>
     <ID>CyclomaticComplexMethod:SessionPointers.kt:SessionPointers$fun take</ID>

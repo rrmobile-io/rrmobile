@@ -82,7 +82,8 @@ internal class InlineBoxReader(
                 baseline = layout.getLineBaseline(line) - layout.getLineTop(line)
             }
             // Any other span draws in code, which is run as a view's drawing code is (rule 18).
-            if (span !is DynamicDrawableSpan && width > 0 && height > 0 && slot < ViewSlots.INLINE + ViewSlots.MOST_INLINE) {
+            val hasSize = width > 0 && height > 0
+            if (span !is DynamicDrawableSpan && hasSize && slot < ViewSlots.INLINE + ViewSlots.MOST_INLINE) {
                 drawn(view, paint, span, text, item.from, item.to, width, height, baseline, slot, reading)?.let {
                     children = listOf(it)
                     slot++

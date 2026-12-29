@@ -90,6 +90,13 @@ internal class TextReader(
         children.clear()
     }
 
+    private fun wrapsByMistake(layout: TextLayoutResult): Boolean = !layout.layoutInput.softWrap && layout.lineCount > 1
+
+    private fun overlaps(
+        ranges: List<Pair<Int, Int>>,
+        start: Int,
+    ): Boolean = ranges.isNotEmpty() && start < ranges.last().second
+
     /**
      * Reads a text's style into [style], and the text as the screen showed it: cut short where
      * the device cut it, with its line breaks, its spans and the places it left for inline views
@@ -116,7 +123,7 @@ internal class TextReader(
         // A text that does not wrap and ends in an ellipsis is one line on the screen. The layout
         // Compose hands out for it wrapped: where the screen cut it cannot be read, so the text
         // is recorded in full and cut at the edge of its box.
-        if (cut == null && !input.softWrap && ellipsis && layout.lineCount > 1) style["clip"] = true
+        if (cut == null && ellipsis && wrapsByMistake(layout)) style["clip"] = true
         var text = cut?.shown ?: whole
 
         // Inline content: Compose keeps a text in place of each view it places among the letters,
@@ -129,7 +136,7 @@ internal class TextReader(
             val rect = rects.getOrNull(index) ?: continue
             val start = cut?.start(placeholder.start) ?: placeholder.start
             val end = cut?.end(placeholder.end) ?: placeholder.end
-            if (end <= start || end > text.length || (ranges.isNotEmpty() && start < ranges.last().second)) continue
+            if (end <= start || end > text.length || overlaps(ranges, start)) continue
             ranges.add(start to end)
             places.add(
                 InlineSlot(

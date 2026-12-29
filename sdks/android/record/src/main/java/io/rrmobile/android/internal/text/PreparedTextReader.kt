@@ -93,11 +93,8 @@ internal class PreparedTextReader(
             // Letters taller than their line, such as a large text on a small line height, and
             // letters a tall inline view moves off their line, reach past the first line's top or
             // the last one's bottom, and are cut off at the view's.
-            if (style["clip"] != true && lineHeight > 0f && (lineHeight < size || laid.boxes != null) &&
-                tallerThanView(view, layout, lines, paint, top)
-            ) {
-                style["clip"] = true
-            }
+            val canReachPast = lineHeight > 0f && (lineHeight < size || laid.boxes != null)
+            if (style["clip"] != true && canReachPast && tallerThanView(view, layout, lines, paint, top)) style["clip"] = true
         }
         wireframe.x = points(left.toFloat())
         wireframe.y = points(top)

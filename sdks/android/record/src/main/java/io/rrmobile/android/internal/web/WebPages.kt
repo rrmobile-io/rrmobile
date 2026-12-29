@@ -138,18 +138,23 @@ internal class WebPages(
                     ((remove as? Map<*, *>)?.get("id") as? Number)?.let { elements.remove(it.toLong()) }
                 }
                 (data["adds"] as? List<*>)?.forEach { add -> node((add as? Map<*, *>)?.get("node"), elements) }
-                (data["attributes"] as? List<*>)?.forEach { change ->
-                    val map = change as? Map<*, *> ?: return@forEach
-                    val element = (map["id"] as? Number)?.let { elements[it.toLong()] } ?: return@forEach
-
-                    @Suppress("UNCHECKED_CAST")
-                    val attributes = map["attributes"] as? MutableMap<String, Any?> ?: return@forEach
-                    if (attributes.containsKey("data-testid")) element.testId = attributes["data-testid"] as? String
-                    if (attributes.containsKey("id")) element.idAttribute = attributes["id"] as? String
-                    addresses(element, attributes)
-                }
+                (data["attributes"] as? List<*>)?.forEach { change -> attributes(change, elements) }
             }
         }
+    }
+
+    private fun attributes(
+        change: Any?,
+        elements: Map<Long, Element>,
+    ) {
+        val map = change as? Map<*, *> ?: return
+        val element = (map["id"] as? Number)?.let { elements[it.toLong()] } ?: return
+
+        @Suppress("UNCHECKED_CAST")
+        val attributes = map["attributes"] as? MutableMap<String, Any?> ?: return
+        if (attributes.containsKey("data-testid")) element.testId = attributes["data-testid"] as? String
+        if (attributes.containsKey("id")) element.idAttribute = attributes["id"] as? String
+        addresses(element, attributes)
     }
 
     /** One serialized node and everything inside it. */

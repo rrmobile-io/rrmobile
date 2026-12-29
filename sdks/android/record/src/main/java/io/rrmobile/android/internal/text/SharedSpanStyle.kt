@@ -13,14 +13,7 @@ internal object SharedSpanStyle {
         length: Int,
         style: MutableMap<String, Any?>,
     ): List<Map<String, Any?>>? {
-        if (spans.isNullOrEmpty() || length <= 0) return spans
-        // The spans are in the order of the text, one after the other.
-        var at = 0
-        for (span in spans) {
-            if (span["start"] != at) return spans
-            at = span["end"] as? Int ?: return spans
-        }
-        if (at != length) return spans
+        if (spans.isNullOrEmpty() || length <= 0 || !coverAll(spans, length)) return spans
         @Suppress("UNCHECKED_CAST")
         val first = spans[0]["style"] as? Map<String, Any?> ?: return spans
         val shared =
@@ -36,5 +29,19 @@ internal object SharedSpanStyle {
             left.add(copy)
         }
         return left.takeIf { it.isNotEmpty() }
+    }
+
+    /** Whether [spans], which are in the order of the text, follow each other from its start to its end. */
+    private fun coverAll(
+        spans: List<Map<String, Any?>>,
+        length: Int,
+    ): Boolean {
+        var at = 0
+        for (span in spans) {
+            val end = span["end"] as? Int
+            if (span["start"] != at || end == null) return false
+            at = end
+        }
+        return at == length
     }
 }

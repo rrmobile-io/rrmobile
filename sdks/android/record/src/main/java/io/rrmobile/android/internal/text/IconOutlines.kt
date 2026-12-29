@@ -113,38 +113,46 @@ internal class IconOutlines(
                 }
             }
             val drawn = reach ?: return null
-            // The drawing's box is the text's, grown where a letter reaches outside it: the replay
-            // draws a drawing inside its box only. A text that is cut off at its box stays in it.
-            val own = Reach(0f, 0f, wireframe.width, wireframe.height)
-            val box = if (wireframe.style?.get("clip") == true) own else drawn.union(own)
-            val moved = box.left < 0f || box.top < 0f
-            val children: List<Map<String, Any?>> =
-                if (!moved) {
-                    paths
-                } else {
-                    listOf(
-                        linkedMapOf(
-                            "type" to "group",
-                            "transform" to listOf(1, 0, 0, 1, PathData.round2(-box.left), PathData.round2(-box.top)),
-                            "children" to paths,
-                        ),
-                    )
-                }
-            val vector =
-                linkedMapOf<String, Any?>(
-                    "width" to PathData.round2(box.right - box.left),
-                    "height" to PathData.round2(box.bottom - box.top),
-                    "children" to children,
-                )
-            Glyphs(
-                PathData.round2(box.left),
-                PathData.round2(box.top),
-                PathData.round2(box.right - box.left),
-                PathData.round2(box.bottom - box.top),
-                vector,
-            )
+            glyphs(paths, drawn, wireframe)
         } catch (_: Throwable) {
             null
         }
+    }
+
+    private fun glyphs(
+        paths: List<Map<String, Any?>>,
+        drawn: Reach,
+        wireframe: Wireframe,
+    ): Glyphs {
+        // The drawing's box is the text's, grown where a letter reaches outside it: the replay
+        // draws a drawing inside its box only. A text that is cut off at its box stays in it.
+        val own = Reach(0f, 0f, wireframe.width, wireframe.height)
+        val box = if (wireframe.style?.get("clip") == true) own else drawn.union(own)
+        val moved = box.left < 0f || box.top < 0f
+        val children: List<Map<String, Any?>> =
+            if (!moved) {
+                paths
+            } else {
+                listOf(
+                    linkedMapOf(
+                        "type" to "group",
+                        "transform" to listOf(1, 0, 0, 1, PathData.round2(-box.left), PathData.round2(-box.top)),
+                        "children" to paths,
+                    ),
+                )
+            }
+        val vector =
+            linkedMapOf<String, Any?>(
+                "width" to PathData.round2(box.right - box.left),
+                "height" to PathData.round2(box.bottom - box.top),
+                "children" to children,
+            )
+        return Glyphs(
+            PathData.round2(box.left),
+            PathData.round2(box.top),
+            PathData.round2(box.right - box.left),
+            PathData.round2(box.bottom - box.top),
+            vector,
+        )
     }
 }

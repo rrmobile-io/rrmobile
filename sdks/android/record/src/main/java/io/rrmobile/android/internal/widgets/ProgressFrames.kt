@@ -23,6 +23,8 @@ internal class ProgressFrames {
         var renewed = false
         var still = false
         var children: MutableList<Wireframe>? = null
+
+        fun fits(view: View): Boolean = width == view.width && height == view.height
     }
 
     /**
@@ -52,7 +54,7 @@ internal class ProgressFrames {
     ): Frame {
         val now = SystemClock.uptimeMillis()
         val last = frames[view]
-        if (last == null || last.value != value || last.width != view.width || last.height != view.height) {
+        if (last == null || last.value != value || !last.fits(view)) {
             return Frame(value, view.width, view.height, now, reading.walk).also { frames[view] = it }
         }
         last.seen = reading.walk

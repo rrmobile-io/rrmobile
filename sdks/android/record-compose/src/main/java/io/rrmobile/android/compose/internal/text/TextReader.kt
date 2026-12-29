@@ -66,10 +66,7 @@ internal class TextReader(
     ) {
         if (withLayout) {
             val known = kept[node]
-            // A text that is sized to fit can get another size in a box that stays the same.
-            if (known != null && known.holdsFor(wireframe.text, modifiers, node) &&
-                (known.fittedBy < 0 || nodes.fittedSize(modifiers[known.fittedBy]) == known.fittedSize)
-            ) {
+            if (known != null && known.holdsFor(wireframe.text, modifiers, node) && fitsAsBefore(known, modifiers)) {
                 // A color given as a function can change without anything else changing.
                 if (known.colorIsProduced) styles.writeColor(nodes.producedColor(modifiers), target)
                 target.putAll(known.style)
@@ -139,21 +136,14 @@ internal class TextReader(
         target.putAll(style)
         if (!withLayout) return
         val whole = input.text.text
+        val ellipsis = input.overflow != TextOverflow.Clip && input.overflow != TextOverflow.Visible
         // Only a text with an ellipsis or with a most number of lines can have lost letters.
         val cut =
-            if (drawn != null &&
-                ((input.overflow != TextOverflow.Clip && input.overflow != TextOverflow.Visible) || input.maxLines != Int.MAX_VALUE)
-            ) {
+            if (drawn != null && (ellipsis || input.maxLines != Int.MAX_VALUE)) {
                 nodes
                     .shownText(
                         drawn.platform,
-                        if (!input.softWrap && input.overflow != TextOverflow.Clip &&
-                            input.overflow != TextOverflow.Visible
-                        ) {
-                            1
-                        } else {
-                            input.maxLines
-                        },
+                        if (!input.softWrap && ellipsis) 1 else input.maxLines,
                     )?.let { TextCut.between(whole, it) }
             } else {
                 null
@@ -224,6 +214,12 @@ internal class TextReader(
                 wireframe.slots,
             )
     }
+
+    /** A text that is sized to fit can get another size in a box that stays the same. */
+    private fun fitsAsBefore(
+        known: KeptText,
+        modifiers: List<ModifierInfo>,
+    ): Boolean = known.fittedBy < 0 || nodes.fittedSize(modifiers[known.fittedBy]) == known.fittedSize
 
     private fun verticalAlign(align: PlaceholderVerticalAlign): String? =
         when (align) {
