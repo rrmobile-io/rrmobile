@@ -44,6 +44,8 @@ It checks:
 - open questions are numbered without gaps;
 - no source file of an SDK is over 400 lines, tests and what ESLint checks aside (the TypeScript and JavaScript of the converter and of the React Native SDK), and none of those in `long-files.json`, which were longer when the limit came, has grown. A file that got shorter is a warning until `node .agents/skills/repo-check/scripts/long-files.mjs --lower` lowers its number;
 - every number on `specs/architecture/shared-numbers.md`, the defaults of the options and the built-in lists of masking are the same in the code of each SDK as in the specs. `.agents/skills/repo-check/shared-numbers.json` says where the code has them, by name;
+- a README that lists the source files of an SDK, as `sdks/ios/README.md` and `sdks/flutter/README.md` do, lists every one and none that is gone. A folder listed alone stands for all in it. `FILE_LISTS` in `scripts/doc-lists.mjs` names the lists;
+- the tables in `specs/features/index.md` and `specs/feature-specs/index.md` do not say how far a feature is built;
 - no file git would commit holds a private key or a token in a known format (GitHub, AWS, Google, Stripe, Slack, npm, Anthropic, OpenAI). A made-up value that only looks like one may carry `repo-check: not a secret` on its line.
 
 ## Step 2: Review what the script cannot check
@@ -58,6 +60,7 @@ Read the pages involved and compare them. Look for:
 6. **Wrong place.** Are there plans, task lists or notes anywhere in the repo, `specs/` included? Is there spec content in a README or `AGENTS.md` that exists nowhere in `specs/`?
 7. **Stale placeholders.** Does a README say "Not started" for a folder that now has code?
 8. **Code against specs.** Once SDK or converter code exists: does the public API or the emitted format differ from the accepted specs?
+9. **What a change made untrue.** Search `specs/`, the READMEs and the changelogs under `Unreleased` for the names of what changed: the feature, the event, the option, the class and the file. Read each hit as it stands now. A sentence that was right before the change can be wrong or lack something after it, such as a list of what an event says, or "not built" for what is built now.
 
 When two pages disagree, accepted decisions win over everything else, and an accepted page wins over a draft.
 
