@@ -31,6 +31,9 @@
 -keepnames class com.google.android.material.checkbox.MaterialCheckBox
 -keepnames class com.google.android.material.chip.Chip
 -keepnames class com.google.android.material.slider.Slider
+-keepnames class com.google.android.material.slider.BaseSlider
+-keepnames class com.google.android.material.imageview.ShapeableImageView
+-keepnames class com.google.android.material.carousel.MaskableFrameLayout
 -keepnames class com.google.android.material.progressindicator.BaseProgressIndicator
 -keepnames class androidx.appcompat.widget.AppCompatSeekBar
 -keepnames class com.google.android.material.textfield.TextInputLayout
@@ -74,17 +77,47 @@
 
 # React Native's own views (specs/feature-specs/010-react-native-views.md). The recorder does
 # not depend on React Native: it knows these classes by name, up the classes a view extends, and
-# reads them through reflection (internal/react/ReactNativeViews.kt). React Native keeps the names of
-# its text view and of its prepared layout itself; these rules keep the rest. The prepared layout's
-# Layout is found by its type, and the offset, the line limit and the justification by name.
--keepnames class com.facebook.react.views.view.ReactViewGroup
+# reads them through reflection (the folder internal/react). React Native itself keeps only the
+# names of its prepared text's two classes. A new name read there needs a rule here: KeepRulesTest
+# compares the two.
+# Every view of React Native's, told by its package: one it hands out again is a new view (rule 22).
+-keepnames class com.facebook.react.** extends android.view.View
 -keepclassmembers class com.facebook.react.views.view.ReactViewGroup { java.lang.String getOverflow(); }
--keepnames class com.facebook.react.views.image.ReactImageView
+# The address of an image, and how it fills its box (rule 18).
+-keepclassmembers class com.facebook.react.views.image.ReactImageView { *** imageSource; *** scaleType; }
+-keepclassmembers class com.facebook.react.views.imagehelper.ImageSource { java.lang.String getSource(); }
+# The prepared layout's Layout is found by its type, and the offset, the line limit and the
+# justification by name.
+-keepnames class com.facebook.react.views.text.PreparedLayout
 -keepclassmembers class com.facebook.react.views.text.PreparedLayoutTextView { java.lang.CharSequence getText(); *** getOverflow(); }
 -keepclassmembers class com.facebook.react.views.text.PreparedLayout { <fields>; }
-# Libraries React Native apps draw with (rules 29 to 33 of the same spec). react-native-svg keeps
-# its names itself. The two gradient views keep what the app gave them in fields read by name.
+# The spans of a text, told by their package: a part that can be pressed is no link. The two that
+# draw a line keep its color and style in fields found by their types (rule 24).
+-keepnames class com.facebook.react.views.text.internal.span.**
+-keepclassmembers class com.facebook.react.views.text.internal.span.ReactUnderlineSpan { <fields>; }
+-keepclassmembers class com.facebook.react.views.text.internal.span.ReactStrikethroughSpan { <fields>; }
+# A box shadow (rule 25).
+-keepnames class com.facebook.react.uimanager.drawable.OutsetBoxShadowDrawable
+-keepclassmembers class com.facebook.react.uimanager.drawable.OutsetBoxShadowDrawable {
+    int shadowColor;
+    float offsetX;
+    float offsetY;
+    float blurRadius;
+    float spread;
+}
+# Libraries React Native apps draw with (rules 27 to 33 of the same spec). react-native-svg keeps
+# its names itself. expo-image keeps an image's sources in the view around it, and the two gradient
+# views keep what the app gave them in fields read by name.
+-keepnames class expo.modules.image.ExpoImageView
+-keepclassmembers class expo.modules.image.ExpoImageView { boolean isPlaceholder; }
+-keepnames class expo.modules.image.ExpoImageViewWrapper
+-keepclassmembers class expo.modules.image.ExpoImageViewWrapper { *** sources; }
+-keepclassmembers class expo.modules.image.records.** { *** getUri(); }
 -keepnames class com.BV.LinearGradient.LinearGradientView
 -keepclassmembers class com.BV.LinearGradient.LinearGradientView { <fields>; }
 -keepnames class expo.modules.lineargradient.LinearGradientView
 -keepclassmembers class expo.modules.lineargradient.LinearGradientView { <fields>; }
+
+# The view that shows Flutter, which is a placeholder while the Flutter SDK has not joined
+# (specs/feature-specs/012-flutter-on-android-and-ios.md, rule 10).
+-keepnames class io.flutter.embedding.android.FlutterView

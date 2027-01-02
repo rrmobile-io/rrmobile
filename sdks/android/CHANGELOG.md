@@ -12,6 +12,8 @@ What changes for an app that uses the Android SDK: `record`, `record-compose`, `
 
 ### Fixed
 
+- In a React Native app whose release build shrinks its code with R8 (`enableProguardInReleaseBuilds`, or `enableMinifyInReleaseBuilds` in an Expo app), images have their web address again, those of expo-image included, and the replay shows them. Each was an empty box. A `boxShadow` keeps its blur, an underline or a strike-through keeps its style and its color, and a part of a text with an `onPress` is no longer a link. There is nothing to change: the SDK brings the keep rules.
+- In a release build shrunk with R8, a Material `RangeSlider` that you ignore, with a marker or `ignoreSelector`, keeps the look it was first recorded with. Its thumbs still followed the user's. If your app ignores one and is shrunk, update the SDK.
 - A screen that Android pushes up for the keyboard, as `android:windowSoftInputMode="adjustPan"` does, is recorded where the user saw it. It stayed in place in the replay, touches on it were too low, and before Android 11 the keyboard could be missing. There is nothing to change.
 
 ## 0.3.0

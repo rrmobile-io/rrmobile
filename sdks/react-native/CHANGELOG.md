@@ -8,6 +8,10 @@ What changes for an app that uses `@rrmobile/react-native-record` and `@rrmobile
 
 - `compressRequests` in the uploader's options compresses the requests sent by POST with gzip. It is off by default, so there is nothing to change. Turn it on when your server reads a body with `Content-Encoding: gzip`: it helps where a network or a server allows no WebSocket. A server that answers 400 or 415 gets the same events again uncompressed, and `errorHandler` is told once.
 
+### Fixed
+
+- On Android, in an app whose release build shrinks its code with R8 (`enableProguardInReleaseBuilds`, or `enableMinifyInReleaseBuilds` in an Expo app), images have their web address again, those of expo-image included, and the replay shows them. Each was an empty box. A `boxShadow` keeps its blur, an underline or a strike-through keeps its style and its color, and a part of a text with an `onPress` is no longer a link. There is nothing to change: the SDK brings the keep rules.
+
 ## 0.3.0
 
 ### Added
