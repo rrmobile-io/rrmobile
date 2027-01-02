@@ -608,7 +608,7 @@ The `context` a [record plugin](/api/plugins#observer) receives is the `Applicat
 
 ### Shrunk apps
 
-1. The reader reads some of Compose through private fields, and the recorder knows some classes of AppCompat and Material Components by their names. Each artifact carries the keep rules for what it reads, `record-compose` for Compose and the recorder for the rest, so an app that is shrunk with R8 needs no rules of its own.
+1. The reader reads some of Compose through private fields, and the recorder knows some classes of AppCompat, Material Components, React Native, expo-image, the gradient libraries of React Native and Flutter by their names. Each artifact carries the keep rules for what it reads, `record-compose` for Compose and the recorder for the rest, so an app that is shrunk with R8 needs no rules of its own.
 2. A shrunk app is recorded like an unshrunk one.
 
 ## Name and package

@@ -136,6 +136,10 @@ React Native draws its screens with Android Views and UIKit views, which the nat
 38. The SDK MUST read the shapes once for each time the library draws, and keep what it read, however often the screen is read. The library makes the `path` of the outermost groups anew when anything in them changes, so the drawing is the same while these paths, the `color`, the `viewBoxTransform` and the size of the `<Svg>` are. Between a change and the library's next drawing the SDK records what it kept. Before the first drawing the view shows nothing, and is recorded with its box only.
 39. The library is found by its class names (rule 1). The SDK MUST make sure that a view has a member before it reads it, since reading one that is missing stops the app. When one is missing, the view is a placeholder labelled `drawing`.
 
+### Shrunk apps
+
+40. An Android app that shrinks its code with R8 is recorded like one that does not: the recorder's artifact carries the keep rules for every class and member these rules read by name, those of expo-image and the gradient libraries included. react-native-svg keeps its own. A test compares the rules with the names the recorder looks up.
+
 ## Format and API
 
 - [React Native](/platforms/react-native): the identifiers and the markers.
@@ -148,9 +152,9 @@ React Native draws its screens with Android Views and UIKit views, which the nat
 - A `PreparedLayoutTextView` with no prepared layout yet has no text: it is recorded as a view with its box.
 - In a debug build, React Native loads the app's own pictures from the development server, at an http address. They are recorded with that address. A replay shows them only while the server runs and only where its address reaches it: an Android emulator's address for the computer, `10.0.2.2`, reaches nothing outside the emulator.
 - An image's URL is recorded in full, unless `imageUrlParamsToRemove` names query parameters to take out of it ([React Native](/platforms/react-native#options-in-typescript), rule 4). The React Native SDK has no `transformImageUrlFn`. A token anywhere else in a URL, such as in its path, is recorded with it unless the app gives the image another URL with `<RRImageUrl>` ([React Native](/platforms/react-native#image-urls), rule 4).
-- On Android the source is read through reflection, by the names `imageSource` and `getSource`. A release of React Native that renames them, or an app that shrinks its code with R8 and renames them, records the image with its box only (rule 1).
+- On Android the source is read through reflection, by the names `imageSource` and `getSource`. A release of React Native that renames them records the image with its box only (rule 1).
 - On iOS the state is read with the headers of the React Native the app is built with. A release that renames the view's `_state` records the image with its box only.
-- A release of expo-image that renames the classes or the properties of rule 27, or an app that shrinks its code with R8 and renames them on Android, records the picture as without the rule: with its box only on iOS, and as any `ImageView`'s picture on Android.
+- A release of expo-image that renames the classes or the properties of rule 27 records the picture as without the rule: with its box only on iOS, and as any `ImageView`'s picture on Android.
 - While an expo-image view shows its placeholder, the image has no URL: the placeholder is not the picture at the address. On Android the placeholder is read as any `ImageView`'s picture, and on iOS it is an image with its box.
 - An expo-image view whose `sources` change while it still shows the picture of the old ones is recorded with the old address on iOS until the new picture shows, and with the new one on Android.
 - An `RCTParagraphComponentView` whose `attributedText` is empty is recorded as a view with its box.
@@ -158,10 +162,10 @@ React Native draws its screens with Android Views and UIKit views, which the nat
 - A paragraph shrunk to fit is laid out again by the SDK, so its size may differ a little from the one React Native chose.
 - A view turned by a view around it, not by its own transform, is recorded though its back faces the screen (rule 26).
 - A skew is not recorded: the format's transform has none. A skewed view is recorded with the turn and the scale of its transform.
-- A release of React Native that renames the fields of its shadow drawable, or an app that shrinks its code with R8 and renames them, records a blurred shadow as its hard shape on Android (rule 1).
+- A release of React Native that renames the fields of its shadow drawable records a blurred shadow as its hard shape on Android (rule 1).
 - React Native's border layer is told by its place: a plain `CALayer` with a picture, just above the background layer, at a `zPosition` of -1023. A release of React Native that moves it records the border as a picture again.
 - A `testID` and a `nativeID` that are equal are one identifier.
-- A release of react-native-svg or of a gradient library that renames what rules 29 to 39 read, or an app that shrinks its code and renames it, records the view by the native rules. react-native-svg keeps its own names, and the Android SDK's keep rules hold those of the gradient views.
+- A release of react-native-svg or of a gradient library that renames what rules 29 to 39 read records the view by the native rules.
 - On Android, a group inside an `<Svg>` that has an opacity of its own, a picture, and a shape with a filter are left out of its drawing: the library draws each into another bitmap first.
 - On iOS, shapes that lie over each other in a group with an opacity of its own show through each other in a replay: the opacity is in the color of each (rule 35).
 
@@ -220,3 +224,4 @@ React Native draws its screens with Android Views and UIKit views, which the nat
 - [ ] Given a path with a `strokeDasharray` whose `strokeDashoffset` is animated on iOS, the recorded outline has only the dashes that show.
 - [ ] Given a release of react-native-svg in which a member of rule 35 is missing, on iOS, the view is a placeholder labelled `drawing` and the app goes on.
 - [ ] Given a gradient of react-native-linear-gradient and one of expo-linear-gradient, on Android and on iOS, the SDK emits a view with a `backgroundGradient` that has the app's colors, places and direction, and no placeholder.
+- [ ] Given a release build of an Android app shrunk by R8, an `<Image>` and an `<Image>` of expo-image with an `https://…` address have it as their `src`, a `boxShadow` has its color, offset and blur, an underline keeps its style and its color, and a nested `<Text onPress={…}>` has no `link`, as in the unshrunk build.
