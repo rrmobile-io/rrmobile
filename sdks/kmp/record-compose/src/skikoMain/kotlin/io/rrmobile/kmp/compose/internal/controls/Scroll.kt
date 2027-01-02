@@ -18,6 +18,12 @@ internal class Scroll(
     val horizontal: Boolean,
     val vertical: Boolean,
 ) {
+    /** Whether [inner] is moved by the scroll and [outer], the box around it, is not. */
+    fun isBetween(
+        outer: Box,
+        inner: Box,
+    ): Boolean = outer.last < step && inner.index >= step
+
     fun into(props: MutableMap<String, Any?>) {
         if (horizontal) props["scrollX"] = Wireframe.point(x)
         if (vertical) props["scrollY"] = Wireframe.point(y)

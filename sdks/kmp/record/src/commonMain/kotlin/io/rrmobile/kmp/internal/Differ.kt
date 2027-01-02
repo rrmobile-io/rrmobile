@@ -86,14 +86,6 @@ public object Differ {
         hold(new)
     }
 
-    private fun collectFocus(
-        node: Wireframe,
-        into: MutableSet<Int>,
-    ) {
-        if (node.focused) into.add(node.id)
-        for (child in node.children) collectFocus(child, into)
-    }
-
     /** [node] as it was recorded, with the focus that the new reading found: the input of a text field is inside its view. */
     private fun refocused(
         node: Wireframe,
@@ -140,10 +132,18 @@ public object Differ {
         collectRemoves(old, 0, after, readd, changes)
         collectAdds(new, readd, changes)
         collectUpdates(new, before, readd, changes)
+        collectFocusChanges(before, after, changes)
+        return changes
+    }
+
+    private fun collectFocusChanges(
+        before: Map<Int, Place>,
+        after: Map<Int, Place>,
+        changes: Changes,
+    ) {
         // An input that left the screen with the focus lost it, and one that arrives with it gained it.
         for ((id, place) in before) if (place.node.focused && after[id]?.node?.focused != true) changes.blurred.add(id)
         for ((id, place) in after) if (place.node.focused && before[id]?.node?.focused != true) changes.focused.add(id)
-        return changes
     }
 
     private fun index(
@@ -305,4 +305,12 @@ public object Differ {
             "slider" -> key == "value"
             else -> false
         }
+}
+
+private fun collectFocus(
+    node: Wireframe,
+    into: MutableSet<Int>,
+) {
+    if (node.focused) into.add(node.id)
+    for (child in node.children) collectFocus(child, into)
 }

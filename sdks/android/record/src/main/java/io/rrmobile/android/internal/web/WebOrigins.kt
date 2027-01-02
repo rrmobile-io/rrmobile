@@ -80,7 +80,7 @@ internal class WebOrigins private constructor(
             val scheme = origin.substring(0, separator).lowercase()
             if (scheme != "http" && scheme != "https") return null
             var rest = origin.substring(separator + 3)
-            if (rest.isEmpty() || rest.contains('/') || rest.contains('?') || rest.contains('#') || rest.contains('@')) return null
+            if (rest.isEmpty() || rest.any { it in "/?#@" }) return null
             val subdomains = rest.startsWith("*.")
             if (subdomains) rest = rest.substring(2)
             val host: String

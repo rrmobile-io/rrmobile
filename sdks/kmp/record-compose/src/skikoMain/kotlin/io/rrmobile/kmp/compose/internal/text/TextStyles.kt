@@ -108,7 +108,8 @@ internal class TextStyles(
      * standard deviation, as CSS has it.
      */
     private fun shadowOf(shadow: Shadow?): Map<String, Any?>? {
-        if (shadow == null || shadow == Shadow.None || !shadow.color.isSpecified || shadow.color.alpha <= 0f) return null
+        if (shadow == null || shadow == Shadow.None) return null
+        if (!shadow.color.isSpecified || shadow.color.alpha <= 0f) return null
         val map = linkedMapOf<String, Any?>("color" to hex(shadow.color))
         if (shadow.offset.isSpecified) {
             number(shadow.offset.x / scale).takeIf { it != 0.0 }?.let { map["offsetX"] = it }

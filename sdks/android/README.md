@@ -143,7 +143,7 @@ adb reverse tcp:4100 tcp:4100
 
 ## Lint and format
 
-Two tools check the code of every module, both with their defaults, and CI runs them:
+Two tools check the code of every module, and CI runs them:
 
 - [ktlint](https://ktlint.github.io) says how the code and the build scripts are laid out. `./gradlew ktlintFormat` lays it out, and prints the few places it cannot fix itself.
 - [detekt](https://detekt.dev) finds what is known to go wrong in Kotlin code, such as a function that is too complex. It reads the Kotlin code only, not the build scripts.
@@ -153,9 +153,11 @@ Two tools check the code of every module, both with their defaults, and CI runs 
 ./gradlew ktlintCheck detekt
 ```
 
-What is not a default is in `.editorconfig` and `detekt.yml`: a composable function may have a name like a class, and only ktlint checks the length of a line.
+What is not a default is in `.editorconfig` and `detekt.yml`, which says why beside each rule. The main ones: a composable function may have a name like a class, numbers may stand in the code, and an error may be caught whole, because recording must not crash the app.
 
 What detekt found in the code when it was added is listed in each module's `detekt-baseline.xml`, and does not fail. Do not add to those lists: fix what a change brings, or suppress it in the code with `@Suppress("RuleName")` and a reason. After fixing something that is listed, take it out with `./gradlew detektBaseline`, and check that the list only got shorter.
+
+A function on the list may not grow either: `.agents/skills/repo-check/complex-functions.json` has its complexity and its length, and CI compares them. A change that needs more room in one moves a part of it to a function of its own. After making one smaller, run `node .agents/skills/repo-check/scripts/complex-functions.mjs --lower` from the repo root.
 
 ## The public API
 

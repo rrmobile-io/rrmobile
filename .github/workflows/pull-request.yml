@@ -98,7 +98,7 @@ jobs:
     uses: ./.github/workflows/kmp-sdk.yml
 
   native-kotlin:
-    name: Kotlin in Flutter and React Native
+    name: Kotlin lint
     needs: changes
     if: needs.changes.outputs.native-kotlin == 'true'
     uses: ./.github/workflows/native-kotlin.yml

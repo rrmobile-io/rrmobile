@@ -74,15 +74,16 @@ internal class ShapeReader(
         if (shown.width <= 0f || shown.height <= 0f) return null
         val whole = shown.left < EDGE && shown.top < EDGE && shown.right > size.width - EDGE && shown.bottom > size.height - EDGE
         val part = if (whole) null else shown
-        val corners = radii.map { toPoints(it, density) }
-        val radius =
-            when {
-                corners.all { it == 0f } -> null
-                corners.all { it == corners[0] } -> corners[0]
-                else -> corners
-            }
-        return Corners(radius, part)
+        return Corners(radiusOf(radii.map { toPoints(it, density) }), part)
     }
+
+    /** One number for corners that are all alike, a list of the four for others, and nothing for square ones. */
+    private fun radiusOf(corners: List<Float>): Any? =
+        when {
+            corners.all { it == 0f } -> null
+            corners.all { it == corners[0] } -> corners[0]
+            else -> corners
+        }
 
     /**
      * The rectangle and the corner radii (top left, top right, bottom right, bottom left) of a

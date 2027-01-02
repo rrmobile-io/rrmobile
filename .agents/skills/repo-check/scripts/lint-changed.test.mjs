@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { gradleFindings, groups } from './lint-changed.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..')
-const none = { gradle: {}, nativeKotlin: [], swift: [], clang: [], dartFormat: {}, dartAnalyze: {}, eslint: {}, prettier: {} }
+const none = { gradle: {}, nativeKotlin: [], functions: [], swift: [], clang: [], dartFormat: {}, dartAnalyze: {}, eslint: {}, prettier: {} }
 
 test('each file goes to the tools CI reads it with, in the folder they run in', () => {
   assert.deepEqual(groups(['sdks/android/record/src/A.kt', 'sdks/android/build.gradle.kts', 'sdks/kmp/upload/src/B.kt']).gradle, {
@@ -23,7 +23,12 @@ test('the native code of Flutter and React Native has its own tools, and none of
   const kotlin = ['sdks/react-native/record/android/src/A.kt', 'sdks/flutter/rrmobile_record/android/build.gradle.kts']
   const swift = ['sdks/react-native/record/ios/A.swift', 'sdks/flutter/rrmobile_upload/ios/rrmobile_upload/Package.swift']
   const clang = ['sdks/react-native/record/ios/A.mm', 'sdks/react-native/upload/ios/A.h']
-  assert.deepEqual(groups([...kotlin, ...swift, ...clang]), { ...none, nativeKotlin: kotlin, swift, clang })
+  assert.deepEqual(groups([...kotlin, ...swift, ...clang]), { ...none, nativeKotlin: kotlin, functions: [kotlin[0]], swift, clang })
+})
+
+test('the functions of every SDK in Kotlin are measured, and not those of a build script or an app', () => {
+  const kotlin = ['sdks/android/record/src/main/java/A.kt', 'sdks/kmp/record/src/commonMain/kotlin/B.kt', 'sdks/flutter/rrmobile_record/android/src/main/kotlin/C.kt']
+  assert.deepEqual(groups([...kotlin, 'sdks/android/build.gradle.kts', 'apps/kmp/shared/src/commonMain/kotlin/D.kt']).functions, kotlin)
 })
 
 test('the example app of Flutter is analyzed, and its layout is not checked', () => {

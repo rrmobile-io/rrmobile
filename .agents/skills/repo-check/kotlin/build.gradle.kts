@@ -1,10 +1,11 @@
-// Checks the Kotlin code of the Flutter and React Native SDKs with ktlint and detekt, both with their
-// defaults. That code is built only inside an app that uses the package, so it has no build of its own
+// Checks the Kotlin code of the Flutter and React Native SDKs with ktlint and detekt. That code is built only inside an app that uses the package, so it has no build of its own
 // to hold the two tools, as sdks/android and sdks/kmp have. This one builds nothing and is not released.
 // From the repo root, with the Gradle of the Android SDK:
 //
 //   sdks/android/gradlew -p .agents/skills/repo-check/kotlin ktlintCheck detekt
 //   sdks/android/gradlew -p .agents/skills/repo-check/kotlin ktlintFormat
+//
+// `detektSizes` measures the functions of every SDK, for ../scripts/complex-functions.mjs.
 //
 // With -PlintFiles they read only the files it names, by their full paths with a `:` between them, as
 // the check before a commit does.
@@ -86,3 +87,31 @@ fun registerDetekt(
 
 registerDetekt("detekt", "Finds what is known to go wrong in Kotlin code.")
 registerDetekt("detektBaseline", "Writes what detekt finds now to detekt-baseline.xml.", "--create-baseline")
+
+// Every function over the limits of detekt.yml, listed or not, in the Kotlin code of all SDKs. The other
+// two tasks leave out what is in a baseline, which names a function and does not say how large it is.
+tasks.register<JavaExec>("detektSizes") {
+    description = "Writes what is over a limit in the Kotlin code of all SDKs to build/sizes.xml."
+    classpath = detekt
+    mainClass = "dev.detekt.cli.Main"
+    workingDir = repo
+    val report = layout.buildDirectory.file("sizes.xml").get().asFile
+    val sources =
+        fileTree(repo.resolve("sdks")) {
+            include("**/src/**/*.kt")
+            exclude("**/build/**", "**/.gradle/**", "**/node_modules/**")
+        }.filter { lintFiles == null || it in lintFiles }
+    args("--build-upon-default-config", "--config", file("detekt.yml").path)
+    args("--report", "checkstyle:${report.path}")
+    args("--input", sources.joinToString(File.pathSeparator) { it.path })
+    // What it finds is in the report, and is not for whoever runs this to read.
+    standardOutput = java.io.ByteArrayOutputStream()
+    errorOutput = standardOutput
+    isIgnoreExitValue = true
+    doFirst { report.delete() }
+    doLast {
+        // 2 says that there are findings. Anything else is a failure of detekt itself.
+        val code = executionResult.get().exitValue
+        if (code != 0 && code != 2) throw GradleException("detekt ended with $code:\n$standardOutput")
+    }
+}

@@ -20,6 +20,7 @@ class PreparedLayout(
 class ShrunkTextView(
     @JvmField var x: PreparedLayout?,
 ) {
+    @Suppress("FunctionOnlyReturningConstant") // The recorder looks for a function of this name.
     fun getText(): CharSequence = "whole text"
 }
 

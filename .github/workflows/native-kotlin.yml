@@ -1,16 +1,21 @@
 # Checks the Kotlin code of the Flutter and React Native SDKs with ktlint and detekt. That code is built
-# only inside an app that uses the packages, by hand, so this reads it and builds nothing.
+# only inside an app that uses the packages, by hand, so this reads it and builds nothing. Then it checks
+# that no function in complex-functions.json has grown, in the Kotlin code of every SDK.
 name: native-kotlin
 
 on:
   push:
     branches: [main]
     paths:
+      - 'sdks/android/**/*.kt'
+      - 'sdks/kmp/**/*.kt'
       - 'sdks/flutter/**/*.kt'
       - 'sdks/flutter/**/*.kts'
       - 'sdks/react-native/**/*.kt'
       - 'sdks/react-native/**/*.kts'
       - '.agents/skills/repo-check/kotlin/**'
+      - '.agents/skills/repo-check/complex-functions.json'
+      - '.agents/skills/repo-check/scripts/complex-functions.mjs'
       # The versions of the two tools, and the Gradle that runs them.
       - 'sdks/android/gradle/**'
       - '.github/workflows/native-kotlin.yml'
@@ -39,4 +44,10 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
       - run: sdks/android/gradlew -p .agents/skills/repo-check/kotlin ktlintCheck detekt --continue
+      # Also when the step before it failed, so that one run says everything.
+      - run: node .agents/skills/repo-check/scripts/complex-functions.mjs
+        if: ${{ !cancelled() }}

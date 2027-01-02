@@ -40,9 +40,12 @@ internal class LayerStyle {
     var scroll = false
     var scrollVertical = true
 
+    private val hasBackground: Boolean
+        get() = backgroundColor != null || backgroundGradient != null
+
     /** Something is painted in this box itself. */
     val hasPaint: Boolean
-        get() = backgroundColor != null || backgroundGradient != null || borderWidth != null || elevation != null
+        get() = hasBackground || borderWidth != null || elevation != null
 
     val isEmpty: Boolean
         get() = !hasPaint && !clip && opacity == 1f && transform == null && !scroll
@@ -51,11 +54,7 @@ internal class LayerStyle {
     fun canMerge(inner: LayerStyle): Boolean {
         // What is inside a scrolling box moves with its content.
         if (scroll) return false
-        if ((backgroundColor != null || backgroundGradient != null) &&
-            (inner.backgroundColor != null || inner.backgroundGradient != null)
-        ) {
-            return false
-        }
+        if (hasBackground && inner.hasBackground) return false
         if (borderWidth != null && inner.borderWidth != null) return false
         if (elevation != null && inner.elevation != null) return false
         if (transform != null && inner.transform != null) return false

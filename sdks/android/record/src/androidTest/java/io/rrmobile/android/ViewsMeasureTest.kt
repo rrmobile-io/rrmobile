@@ -191,7 +191,7 @@ class ViewsMeasureTest : ViewsRecorderTest() {
                 if (round >= 50) walks += (System.nanoTime() - start) / 1e6
             }
         }
-        val read = tree ?: throw AssertionError("nothing was read")
+        val read = tree ?: error("nothing was read")
         val wireframes = count(read)
         assertEquals("views", walker.toolkit)
 

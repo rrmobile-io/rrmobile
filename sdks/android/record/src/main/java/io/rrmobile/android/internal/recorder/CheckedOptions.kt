@@ -47,9 +47,8 @@ internal fun checkedOptions(
     val touchMoveCallback = positive("touchMoveCallback", given.touchMoveCallback, defaults.touchMoveCallback)
     val scroll = positive("scroll", given.scroll, defaults.scroll)
     val mutation = positive("mutation", given.mutation, defaults.mutation)
-    if (touchMove != given.touchMove || touchMoveCallback != given.touchMoveCallback || scroll != given.scroll ||
-        mutation != given.mutation
-    ) {
+    val otherTouches = touchMove != given.touchMove || touchMoveCallback != given.touchMoveCallback
+    if (otherTouches || scroll != given.scroll || mutation != given.mutation) {
         result =
             result.copy {
                 sampling =

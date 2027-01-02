@@ -317,7 +317,7 @@ internal class Reader(
                 }
             val wireframe = Wireframe(state.id(info, part), if (isInner) type else "view")
             state.place(wireframe, box, around?.coordinates ?: parent)
-            if (scroll != null && around != null && around.last < scroll.step && box.index >= scroll.step) {
+            if (scroll != null && around != null && scroll.isBetween(around, box)) {
                 wireframe.x += scroll.x
                 wireframe.y += scroll.y
             }
@@ -353,9 +353,8 @@ internal class Reader(
         var placedBy = kept[0].coordinates
         var movedX = kept[0].moveX + (kept[0].part?.left ?: 0f)
         var movedY = kept[0].moveY + (kept[0].part?.top ?: 0f)
-        if (control != null && result.type == control.type && result.children.isEmpty() && !paints(result) && kept.size == 1 &&
-            placedBy !== info.coordinates
-        ) {
+        val isBareControl = result.type == control?.type && result.children.isEmpty() && !paints(result)
+        if (isBareControl && kept.size == 1 && placedBy !== info.coordinates) {
             // A control that shows nothing the reader can read: the replay draws its own, in the
             // box the control is drawn in, inside any padding around it.
             placedBy = info.coordinates
@@ -378,7 +377,8 @@ internal class Reader(
         }
 
         // Views that show nothing (the Android page's rules for Compose, which this reader keeps).
-        if (!keep && !context.insideControl && control == null && result.type == "view" && kept.size == 1 && identifier == null) {
+        val isPlain = control == null && result.type == "view" && kept.size == 1 && identifier == null
+        if (!keep && !context.insideControl && isPlain) {
             val box = kept[0]
             if (result.children.isEmpty() && !box.painted && result.props.isEmpty()) return null
             if (result.children.size == 1 && !box.shows && result.props.isEmpty()) {

@@ -68,16 +68,7 @@ internal class PathScope(
             is Stroke -> {
                 if (style.width <= 0f) return
                 entry["stroke"] = hex(color)
-                if (style.width != 1f) entry["strokeWidth"] = number(style.width)
-                when (style.cap) {
-                    StrokeCap.Round -> entry["lineCap"] = "round"
-                    StrokeCap.Square -> entry["lineCap"] = "square"
-                }
-                when (style.join) {
-                    StrokeJoin.Round -> entry["lineJoin"] = "round"
-                    StrokeJoin.Bevel -> entry["lineJoin"] = "bevel"
-                }
-                if (style.miter != 4f) entry["miterLimit"] = number(style.miter)
+                outline(style, entry)
             }
         }
         var node: Map<String, Any?> = entry
@@ -99,6 +90,23 @@ internal class PathScope(
                 }
         }
         out.add(node)
+    }
+
+    /** How an outline is drawn, but for its color. */
+    private fun outline(
+        style: Stroke,
+        entry: MutableMap<String, Any?>,
+    ) {
+        if (style.width != 1f) entry["strokeWidth"] = number(style.width)
+        when (style.cap) {
+            StrokeCap.Round -> entry["lineCap"] = "round"
+            StrokeCap.Square -> entry["lineCap"] = "square"
+        }
+        when (style.join) {
+            StrokeJoin.Round -> entry["lineJoin"] = "round"
+            StrokeJoin.Bevel -> entry["lineJoin"] = "bevel"
+        }
+        if (style.miter != 4f) entry["miterLimit"] = number(style.miter)
     }
 
     private fun group(

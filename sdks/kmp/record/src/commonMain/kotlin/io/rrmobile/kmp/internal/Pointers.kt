@@ -39,6 +39,8 @@ public object HitTest {
         y: Double,
     ): Int? = find(root, x, y)
 
+    private fun hasContentSize(wireframe: Wireframe) = "contentWidth" in wireframe.props || "contentHeight" in wireframe.props
+
     /** [x] and [y] are measured from the top left corner of [wireframe]. */
     private fun find(
         wireframe: Wireframe,
@@ -48,7 +50,7 @@ public object HitTest {
         val inside = x >= 0 && y >= 0 && x <= wireframe.width && y <= wireframe.height
         val scrollX = (wireframe.props["scrollX"] as? Number)?.toDouble()
         val scrollY = (wireframe.props["scrollY"] as? Number)?.toDouble()
-        val scrolls = scrollX != null || scrollY != null || "contentWidth" in wireframe.props || "contentHeight" in wireframe.props
+        val scrolls = scrollX != null || scrollY != null || hasContentSize(wireframe)
         // What a view cuts off cannot be touched there.
         if (!inside && (scrolls || wireframe.style["clip"] == true)) return null
         // The children of a scrolling view are in the coordinates of its content.

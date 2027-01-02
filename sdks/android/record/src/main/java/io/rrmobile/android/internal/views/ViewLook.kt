@@ -81,9 +81,9 @@ internal class ViewLook(
             // The shadow follows the outline. When that is the box of a layer of the background,
             // such as a button's shape inside its inset, the layer is what is raised.
             var target = wireframe
-            if (rect &&
-                !(outlineRect.left == 0 && outlineRect.top == 0 && outlineRect.right == view.width && outlineRect.bottom == view.height)
-            ) {
+            val fromStart = outlineRect.left == 0 && outlineRect.top == 0
+            val toEnd = outlineRect.right == view.width && outlineRect.bottom == view.height
+            if (rect && !(fromStart && toEnd)) {
                 for (layer in layers) {
                     if (layer.type == Wireframe.TYPE_VIEW &&
                         fills(

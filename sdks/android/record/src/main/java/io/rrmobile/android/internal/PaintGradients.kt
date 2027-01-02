@@ -201,16 +201,15 @@ internal object PaintGradients {
             if (!radial) return PaintGradient(PaintGradient.LINEAR, colors, offsets, values[0], values[1], values[2], values[3])
             if (!(values[2] > 0f)) return null
             // A gradient that starts from a circle of its own, or from another point, is not a plain radial one.
-            val kind =
-                if (focal != null &&
-                    (focal[0].getFloat(shader) != values[0] || focal[1].getFloat(shader) != values[1] || focal[2].getFloat(shader) != 0f)
-                ) {
-                    PaintGradient.OTHER
-                } else {
-                    PaintGradient.RADIAL
-                }
+            val kind = if (focal != null && startsElsewhere(focal, shader, values)) PaintGradient.OTHER else PaintGradient.RADIAL
             return PaintGradient(kind, colors, offsets, values[0], values[1], radius = values[2])
         }
+
+        private fun startsElsewhere(
+            focal: Array<Field>,
+            shader: Any,
+            values: FloatArray,
+        ): Boolean = focal[0].getFloat(shader) != values[0] || focal[1].getFloat(shader) != values[1] || focal[2].getFloat(shader) != 0f
 
         companion object {
             /**

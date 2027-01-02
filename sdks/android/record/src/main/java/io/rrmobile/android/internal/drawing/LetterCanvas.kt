@@ -122,7 +122,8 @@ public abstract class LetterCanvas internal constructor(
         matrix.getValues(values)
         val sx = values[Matrix.MSCALE_X]
         val sy = values[Matrix.MSCALE_Y]
-        if (values[Matrix.MSKEW_X] != 0f || values[Matrix.MSKEW_Y] != 0f || !(sx > 0f) || !(sy > 0f)) {
+        val skewed = values[Matrix.MSKEW_X] != 0f || values[Matrix.MSKEW_Y] != 0f
+        if (skewed || !(sx > 0f) || !(sy > 0f)) {
             leftOut = true
             return
         }

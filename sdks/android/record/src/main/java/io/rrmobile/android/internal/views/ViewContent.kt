@@ -97,9 +97,7 @@ internal class ViewContent(
         // A plain box that fills the view is the view's own style, unless the view cuts itself off.
         val cut = if (reactClips) null else view.clipBounds
         val first = shown.firstOrNull()
-        if (cut == null && first != null && first.type == Wireframe.TYPE_VIEW && wireframe.type == Wireframe.TYPE_VIEW &&
-            fills(first.box, 0f, 0f, width.toFloat(), height.toFloat())
-        ) {
+        if (cut == null && first != null && isWholeBox(first, wireframe, view)) {
             first.style?.let { styleOf(wireframe).putAll(it) }
             shown.removeAt(0)
         }
@@ -108,7 +106,8 @@ internal class ViewContent(
         // What the view draws in its own drawing code, behind what is inside it (rule 29). A
         // text view and an image view are read by their widgets, and so is a control.
         var drawing: Wireframe? = null
-        if (trait and ViewTraits.DRAWS != 0 && parts?.ownsDrawing != true && view !is TextView && view !is ImageView) {
+        val readByWidget = parts?.ownsDrawing == true || view is TextView || view is ImageView
+        if (trait and ViewTraits.DRAWS != 0 && !readByWidget) {
             val svg = trait and ViewTraits.REACT_SVG != 0
             val vector = if (svg) svgs.read(view) else drawings.read(view)
             if (vector != null) {
@@ -222,7 +221,8 @@ internal class ViewContent(
             return wireframe
         }
         // Its drawing has nothing recordable left, and it shows nothing else (rule 34).
-        if (leftOut && shown.isEmpty() && wireframe.type == Wireframe.TYPE_VIEW && !Shows.paints(wireframe)) {
+        val isBareView = shown.isEmpty() && wireframe.type == Wireframe.TYPE_VIEW
+        if (leftOut && isBareView && !Shows.paints(wireframe)) {
             wireframe.type = Wireframe.TYPE_PLACEHOLDER
             wireframe.put("label", "drawing")
             showsSomething = true
@@ -234,6 +234,15 @@ internal class ViewContent(
         if (disabled && kept === wireframe) wireframe.put("disabled", true)
         return kept
     }
+
+    /** Whether [first] is a plain box as large as [view], whose own wireframe is a view as well. */
+    private fun isWholeBox(
+        first: Wireframe,
+        wireframe: Wireframe,
+        view: View,
+    ): Boolean =
+        first.type == Wireframe.TYPE_VIEW && wireframe.type == Wireframe.TYPE_VIEW &&
+            fills(first.box, 0f, 0f, view.width.toFloat(), view.height.toFloat())
 
     /** True when one of [list] from [from] to [to] is more than a box: something a view shows. */
     private fun shows(

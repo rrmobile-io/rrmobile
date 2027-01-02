@@ -254,7 +254,9 @@ internal class Pipeline(
         incrementalSinceSnapshot++
         val nth = options.checkoutEveryNth
         val nms = options.checkoutEveryNms
-        if ((nth != null && incrementalSinceSnapshot >= nth) || (nms != null && timestamp - lastSnapshotAt > nms)) checkoutDue = true
+        val afterEvents = nth != null && incrementalSinceSnapshot >= nth
+        val afterTime = nms != null && timestamp - lastSnapshotAt > nms
+        if (afterEvents || afterTime) checkoutDue = true
     }
 
     /**

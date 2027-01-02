@@ -101,11 +101,8 @@ internal class KtorNetwork(
                         // The answer's body is not read: only its first line counts.
                         Answer(response.status.value, response.status.description) to response.headers[HttpHeaders.Location]
                     }
-            if (answer.status !in REDIRECTS || location == null || redirects == AllowedRedirects.NONE ||
-                followed++ >= MOST_REDIRECTS
-            ) {
-                return answer
-            }
+            if (answer.status !in REDIRECTS || location == null || redirects == AllowedRedirects.NONE) return answer
+            if (followed++ >= MOST_REDIRECTS) return answer
             val next =
                 try {
                     URLBuilder().takeFrom(url).takeFrom(location).build()

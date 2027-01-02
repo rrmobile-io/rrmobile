@@ -62,7 +62,7 @@ pnpm --filter "./sdks/react-native/*" lint
 
 The native code has the tools of its platform. CI runs them in the workflows `native-kotlin` and `native-swift`:
 
-- Kotlin: ktlint and detekt, as in the [Android SDK](../android/README.md#lint-and-format), with their defaults. The packages build only inside an app, so the two run from a small Gradle build in `.agents/skills/repo-check/kotlin`, which also checks the Flutter SDK. The `build.gradle` files are Groovy, which neither tool reads.
+- Kotlin: ktlint and detekt, as in the [Android SDK](../android/README.md#lint-and-format), with the same rules. The packages build only inside an app, so the two run from a small Gradle build in `.agents/skills/repo-check/kotlin`, which also checks the Flutter SDK. The `build.gradle` files are Groovy, which neither tool reads.
 - Swift: swift-format, as in the [iOS SDK](../ios/README.md#lint-and-format), with its defaults.
 - Objective-C++: [clang-format](https://clang.llvm.org/docs/ClangFormat.html), which comes with Xcode too, with React Native's own style, in `.clang-format`.
 
@@ -82,7 +82,7 @@ xcrun swift-format lint --strict --recursive --parallel sdks/react-native
 xcrun clang-format --dry-run --Werror sdks/react-native/*/ios/*.{h,mm}
 ```
 
-What detekt found when it was added is listed in `detekt-baseline.xml` in that folder, and does not fail. Do not add to the list: fix what a change brings, or suppress it in the code with `@Suppress("RuleName")` and a reason. After fixing something that is listed, take it out with the task `detektBaseline`, and check that the list only got shorter.
+What detekt found when it was added is listed in `detekt-baseline.xml` in that folder, and does not fail. Do not add to the list: fix what a change brings, or suppress it in the code with `@Suppress("RuleName")` and a reason. After fixing something that is listed, take it out with the task `detektBaseline`, and check that the list only got shorter. A function on the list may not grow either, as in the [Android SDK](../android/README.md#lint-and-format).
 
 ## Release
 

@@ -163,7 +163,8 @@ internal class ParagraphMarks {
         val left = minOf(edge, edge + dir * width).toFloat()
         val right = maxOf(edge, edge + dir * width).toFloat()
         val last = stripes[span]
-        if (last != null && last.left == left && last.right == right && Math.abs(last.bottom - top) < 0.5f) {
+        val goesOn = last != null && last.left == left && last.right == right && Math.abs(last.bottom - top) < 0.5f
+        if (goesOn) {
             last.bottom = bottom
             return
         }

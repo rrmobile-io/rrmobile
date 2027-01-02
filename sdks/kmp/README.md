@@ -148,7 +148,7 @@ On Android the SDK names the Android SDK by its published address, `io.rrmobile.
 
 ## Lint and format
 
-Two tools check the code of every module and every target, both with their defaults, and CI runs them:
+Two tools check the code of every module and every target, and CI runs them:
 
 - [ktlint](https://ktlint.github.io) says how the code and the build scripts are laid out. `./gradlew ktlintFormat` lays it out, and prints the few places it cannot fix itself.
 - [detekt](https://detekt.dev) finds what is known to go wrong in Kotlin code, such as a function that is too complex. It reads the Kotlin code only, not the build scripts.
@@ -158,9 +158,11 @@ Two tools check the code of every module and every target, both with their defau
 ./gradlew ktlintCheck detekt
 ```
 
-What is not a default is in `.editorconfig` and `detekt.yml`: a composable function may have a name like a class, and only ktlint checks the length of a line.
+What is not a default is in `.editorconfig` and `detekt.yml`, which says why beside each rule. The main ones: a composable function may have a name like a class, numbers may stand in the code, and an error may be caught whole, because recording must not crash the app.
 
 What detekt found in the code when it was added is listed in the module's `detekt-baseline.xml`, and does not fail. Do not add to those lists: fix what a change brings, or suppress it in the code with `@Suppress("RuleName")` and a reason. After fixing something that is listed, take it out with `./gradlew detektBaseline`, and check that the list only got shorter.
+
+A function on the list may not grow either: `.agents/skills/repo-check/complex-functions.json` has its complexity and its length, and CI compares them. A change that needs more room in one moves a part of it to a function of its own. After making one smaller, run `node .agents/skills/repo-check/scripts/complex-functions.mjs --lower` from the repo root.
 
 ## The public API
 
@@ -296,7 +298,7 @@ Text, the order nodes are drawn in, a gradient's colors, a vector picture's path
 
 Every such use is in one file, `record-compose/src/skikoMain/kotlin/io/rrmobile/kmp/compose/internal/ComposeInternals.kt`. A Compose release that changes one of those declarations is found there. When you build with another Compose Multiplatform, change `BUILT_WITH` in that file with the version catalog.
 
-On the web the code that talks to JavaScript is in `record/src/wasmJsMain`: `internal/Rrweb.kt` and `internal/Converter.kt` name what is imported from the npm packages, and `internal/WebAttachment.kt` is the guest. It makes no rrweb event itself: the converter does, in JavaScript.
+On the web the code that talks to JavaScript is in `record/src/wasmJsMain`: `internal/RrwebRecord.kt` and `internal/Converter.kt` name what is imported from the npm packages, and `internal/WebAttachment.kt` is the guest. It makes no rrweb event itself: the converter does, in JavaScript.
 
 The reader is in the source set `skikoMain`, which the iOS, desktop and web targets share. Android has none of it: the Android SDK reads the screen there, and the markers of `androidMain` are the Android SDK's.
 

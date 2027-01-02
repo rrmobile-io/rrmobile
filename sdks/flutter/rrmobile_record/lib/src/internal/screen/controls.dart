@@ -152,7 +152,6 @@ extension Controls on ReadingContext {
   static double? _own(RenderObject child) {
     try {
       final dynamic slider = child;
-      // ignore: avoid_dynamic_calls
       final Object? value = slider.value;
       return value is double && value >= 0 && value <= 1 ? value : null;
     } catch (_) {

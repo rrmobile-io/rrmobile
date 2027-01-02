@@ -14,9 +14,7 @@ double? blurOf(ui.ImageFilter? filter) {
   }
   try {
     final dynamic blur = filter;
-    // ignore: avoid_dynamic_calls
     final Object? x = blur.sigmaX;
-    // ignore: avoid_dynamic_calls
     final Object? y = blur.sigmaY;
     if (x is num && y is num) {
       final double sigma = (x + y) / 2;

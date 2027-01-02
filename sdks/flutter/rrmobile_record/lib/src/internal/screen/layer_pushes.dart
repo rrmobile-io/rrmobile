@@ -1,7 +1,3 @@
-// The reading asks render objects what only their parents and Flutter itself ask: to paint, and
-// what they tell accessibility.
-// ignore_for_file: invalid_use_of_protected_member
-
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 

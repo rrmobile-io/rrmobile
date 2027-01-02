@@ -95,7 +95,7 @@ class MeasureTest : RecorderTest() {
                 if (round >= 50) walks += (System.nanoTime() - start) / 1e6
             }
         }
-        val read = tree ?: throw AssertionError("nothing was read")
+        val read = tree ?: error("nothing was read")
         val wireframes = count(read)
 
         // The background thread's part: masking, and comparing with the reading before.
